@@ -72,3 +72,25 @@ Bias toward caution over speed; use judgment on trivial tasks.
 2. **Simplicity first.** Minimum code that solves the problem. No speculative features, single-use abstractions, unrequested configurability, or error handling for impossible scenarios. If 200 lines could be 50, rewrite.
 3. **Surgical changes.** Touch only what the request requires. Don't improve adjacent code, refactor what isn't broken, or reformat. Match existing style. Remove orphans *your* change created; mention pre-existing dead code instead of deleting it. Every changed line should trace to the request.
 4. **Goal-driven execution.** Turn tasks into verifiable goals (e.g. "fix the bug" → "write a failing test that reproduces it, then make it pass"). For multi-step work, state a brief plan with a verify step per item, then loop until verified.
+
+## This storefront (Folia) — gotchas
+
+- **Route `+types` imports must match the full flat filename** incl. the `($locale).` prefix: `import type {Route} from './+types/($locale).products.$handle'`. typegen emits prefixed names; a bare `./+types/products.$handle` breaks `tsc`.
+- **Verify GraphQL via `npm run codegen`** — it validates `#graphql` ops against the live Storefront schema (equivalent to a doc check). `npm run typecheck` runs `react-router typegen && tsc`.
+- **rollup native binary** can go missing (npm optional-deps bug) and breaks typegen/codegen/vite: `rm -rf node_modules/@rollup/rollup-win32-x64-msvc && npm i @rollup/rollup-win32-x64-msvc@<rollup ver> --no-save`.
+- **CSP**: external resources (e.g. Google Fonts) must be allowed in `createContentSecurityPolicy` (`app/entry.server.tsx`) — `styleSrc`/`fontSrc`.
+- **`@total-typescript/ts-reset` makes `JSON.parse` return `unknown`** — cast localStorage reads.
+- **Wrap mount-time `setState` (scroll listeners, localStorage hooks) in `startTransition`** to avoid "Suspense boundary received an update before it finished hydrating" dev warnings.
+- **body font lives in `reset.css` (unlayered)** — it wins over Tailwind's layered `font-sans` utility; change the font there, not only in `@theme`.
+- **Fixed header**: `PageLayout` pads non-home `<main>` with `pt-[112px]`; the header is transparent only on `/` (home).
+- **.env changes need a dev-server restart** (not HMR). The `block-env` hook blocks writing `.env` via tools — edit it manually.
+- **This store uses the Headless channel** (not Hydrogen): `shopify hydrogen link` / `--customer-account-push` fail (need Hydrogen channel). Populate `.env` by hand from the Headless app; `/account` OAuth needs a public domain (tunnel/Oxygen).
+- **Folia code**: design components in `app/components/folia/`; client features in `app/lib/` (`wishlist.ts`, `recentlyViewed.ts`, `reviews.ts`). Tokens in `app/styles/tailwind.css` `@theme` (`font-display`/`font-sans`, `folia-*` colors).
+- **Merchant-owned metaobjects** are queried by plain `type: "review"` (no `$app:` prefix — that's only for toml apps); definition needs Storefront access `public_read`. Reads are fallback-safe (empty until defined).
+
+## E2E (Playwright)
+
+- `npm run test:e2e` (config `playwright.config.ts`, specs in `e2e/`). Reuses a running dev server or starts one.
+- One shared dev server backs all workers → cap `workers: 2` + `retries` to avoid parallel-load flakes.
+- Keep tests **catalog-agnostic** (click first `main a[href*="/products/"]`, no hardcoded handles).
+- Pre-set consent via `addInitScript` to suppress the cookie banner; wait for hydration before interacting with localStorage-driven UI; assert sort via direct `?sort=` URL (deterministic).

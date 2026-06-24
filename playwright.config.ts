@@ -12,7 +12,7 @@ export default defineConfig({
   // One shared dev server backs all workers; retry transient load flakes and
   // cap concurrency so the dev server isn't overwhelmed.
   retries: process.env.CI ? 2 : 1,
-  workers: process.env.CI ? 2 : 4,
+  workers: 2,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:3000',

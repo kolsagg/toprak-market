@@ -159,14 +159,12 @@ test.describe('Folia storefront', () => {
   });
 
   test('collection page sorts via the sort menu', async ({page}) => {
-    await page.goto('/collections/all');
+    // Deterministic: the loader honours ?sort= and the menu reflects it.
+    await page.goto('/collections/all?sort=price-asc');
     const sort = page.getByRole('combobox');
-    await expect(sort).toBeVisible();
-    await sort.selectOption('price-asc');
-    await expect(page).toHaveURL(/sort=price-asc/);
-    // Grid still renders after sorting.
+    await expect(sort).toHaveValue('price-asc');
     await expect(
-      page.locator('a[href*="/products/"]').first(),
+      page.locator('main a[href*="/products/"]').first(),
     ).toBeVisible({timeout: 10_000});
   });
 

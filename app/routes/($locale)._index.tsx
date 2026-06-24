@@ -8,6 +8,7 @@ import type {
 } from 'storefrontapi.generated';
 import {MockShopNotice} from '~/components/MockShopNotice';
 import {WishlistButton} from '~/components/folia/WishlistButton';
+import {getReviews, type Review} from '~/lib/reviews';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Folia | İç Mekân Bitkileri'}];
@@ -38,7 +39,9 @@ function loadDeferredData({context}: Route.LoaderArgs) {
       return null;
     });
 
-  return {recommendedProducts};
+  const reviews = getReviews(context.storefront, {first: 20}).catch(() => []);
+
+  return {recommendedProducts, reviews};
 }
 
 export default function Homepage() {
@@ -56,7 +59,7 @@ export default function Homepage() {
       <BirthdayPromo />
       <Roomscapes />
       <ShopTheLook products={data.recommendedProducts} />
-      <Testimonials />
+      <Testimonials reviews={data.reviews} />
       <GiveawayMarquee />
     </div>
   );
@@ -294,23 +297,55 @@ function ShopTheLook({
   );
 }
 
-function Testimonials() {
+function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
+  // Static fallback shown until approved `review` metaobjects exist.
+  const fallback = {
+    rating: 5,
+    body: 'Bitkiler harika durumda, beklenenden bile iyi ve özenle, güvenli bir şekilde paketlenmiş olarak geldi.',
+    author: 'Ayşe Yılmaz',
+  };
   return (
     <section className="mx-auto max-w-[1320px] px-6 py-20 text-center md:px-12">
       <h2 className="mb-12 font-display text-[clamp(26px,3.4vw,40px)] font-semibold">
         Müşterilerimiz Ne Diyor?
       </h2>
+      <Suspense fallback={<TestimonialCard {...fallback} />}>
+        <Await resolve={reviews}>
+          {(list) => {
+            const r = list?.[0];
+            return r ? (
+              <TestimonialCard rating={r.rating} body={r.body} author={r.author} />
+            ) : (
+              <TestimonialCard {...fallback} />
+            );
+          }}
+        </Await>
+      </Suspense>
+    </section>
+  );
+}
+
+function TestimonialCard({
+  rating,
+  body,
+  author,
+}: {
+  rating: number;
+  body: string;
+  author: string;
+}) {
+  return (
+    <>
       <div className="mb-4 text-[18px] tracking-[4px] text-folia-gold">
-        ★★★★★
+        {'★'.repeat(Math.round(rating)) || '★★★★★'}
       </div>
       <p className="mx-auto mb-6 max-w-[720px] font-sans text-[clamp(18px,2.2vw,22px)] leading-relaxed text-neutral-800">
-        “Bitkiler harika durumda, beklenenden bile iyi ve özenle, güvenli bir
-        şekilde paketlenmiş olarak geldi.”
+        “{body}”
       </p>
       <p className="m-0 font-sans text-[16px] italic text-neutral-600">
-        — Ayşe Yılmaz
+        — {author}
       </p>
-    </section>
+    </>
   );
 }
 

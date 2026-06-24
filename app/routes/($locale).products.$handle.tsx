@@ -18,6 +18,7 @@ import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
 import {recordProductView} from '~/lib/recentlyViewed';
+import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -76,9 +77,15 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
       return null;
     });
 
+  const reviews = getReviews(storefront, {
+    productId: product.id,
+    first: 50,
+  }).catch(() => [] as Review[]);
+
   return {
     product,
     recommended,
+    reviews,
   };
 }
 
@@ -95,7 +102,7 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product, recommended} = useLoaderData<typeof loader>();
+  const {product, recommended, reviews} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -200,9 +207,68 @@ export default function Product() {
           ],
         }}
       />
+      <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
     </div>
+  );
+}
+
+function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
+  return (
+    <section className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h2 className="mb-6 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
+        Değerlendirmeler
+      </h2>
+      <Suspense fallback={null}>
+        <Await resolve={reviews}>
+          {(list) => {
+            if (!list?.length) {
+              return (
+                <p className="font-sans text-[15px] text-folia-mist">
+                  Bu ürün için henüz değerlendirme yok. İlk yorumu sen bırak!
+                </p>
+              );
+            }
+            const avg = averageRating(list);
+            return (
+              <div>
+                <div className="mb-6 flex items-center gap-3">
+                  <span className="text-[18px] tracking-[3px] text-folia-gold">
+                    {'★'.repeat(Math.round(avg ?? 0))}
+                  </span>
+                  <span className="font-sans text-[14px] text-folia-mist">
+                    {avg} / 5 · {list.length} değerlendirme
+                  </span>
+                </div>
+                <ul className="grid gap-6 md:grid-cols-2">
+                  {list.map((r) => (
+                    <li key={r.id} className="border border-neutral-100 p-5">
+                      <div className="mb-1 text-[14px] tracking-[2px] text-folia-gold">
+                        {'★'.repeat(Math.round(r.rating))}
+                      </div>
+                      {r.title && (
+                        <p className="font-display text-[16px] font-medium">
+                          {r.title}
+                        </p>
+                      )}
+                      <p className="mt-1 font-sans text-[14px] leading-relaxed text-neutral-700">
+                        {r.body}
+                      </p>
+                      {r.author && (
+                        <p className="mt-2 font-sans text-[13px] italic text-neutral-500">
+                          — {r.author}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          }}
+        </Await>
+      </Suspense>
+    </section>
   );
 }
 

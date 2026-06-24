@@ -156,6 +156,18 @@ test.describe('Folia storefront', () => {
     await expect(page.locator('a[href*="/products/"]').first()).toBeVisible();
   });
 
+  test('collection page sorts via the sort menu', async ({page}) => {
+    await page.goto('/collections/all');
+    const sort = page.getByRole('combobox');
+    await expect(sort).toBeVisible();
+    await sort.selectOption('price-asc');
+    await expect(page).toHaveURL(/sort=price-asc/);
+    // Grid still renders after sorting.
+    await expect(
+      page.locator('a[href*="/products/"]').first(),
+    ).toBeVisible({timeout: 10_000});
+  });
+
   test('info pages load (SSS, İletişim)', async ({page}) => {
     await page.goto('/sss');
     await expect(

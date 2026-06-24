@@ -127,39 +127,63 @@ export default function Product() {
   }, [product.id, product.handle, product.title, selectedVariant]);
 
   return (
-    <div className="product">
-      <ProductImage image={selectedVariant?.image} />
-      <div className="product-main">
-        <h1>{title}</h1>
-        <ProductPrice
-          price={selectedVariant?.price}
-          compareAtPrice={selectedVariant?.compareAtPrice}
-        />
-        <br />
-        <ProductForm
-          productOptions={productOptions}
-          selectedVariant={selectedVariant}
-        />
-        <div className="mt-4">
-          <WishlistButton
-            item={{
-              id: product.id,
-              handle: product.handle,
-              title: product.title,
-              image: selectedVariant?.image?.url,
-              price: selectedVariant?.price?.amount,
-              currencyCode: selectedVariant?.price?.currencyCode,
-            }}
-          />
+    <div>
+      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2 md:px-12">
+        <div className="md:sticky md:top-[120px] md:self-start">
+          <ProductImage image={selectedVariant?.image} />
         </div>
-        <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
+        <div className="flex flex-col">
+          <h1 className="font-display text-[clamp(26px,3vw,38px)] font-semibold">
+            {title}
+          </h1>
+          <div className="mt-3 text-[20px] text-folia-ink">
+            <ProductPrice
+              price={selectedVariant?.price}
+              compareAtPrice={selectedVariant?.compareAtPrice}
+            />
+          </div>
+
+          <div className="mt-6">
+            <ProductForm
+              productOptions={productOptions}
+              selectedVariant={selectedVariant}
+            />
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <WishlistButton
+              item={{
+                id: product.id,
+                handle: product.handle,
+                title: product.title,
+                image: selectedVariant?.image?.url,
+                price: selectedVariant?.price?.amount,
+                currencyCode: selectedVariant?.price?.currencyCode,
+              }}
+            />
+            <span className="font-sans text-[13px] text-folia-mist">
+              Favorilere ekle
+            </span>
+          </div>
+
+          <ul className="mt-8 grid gap-2 border-y border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
+            <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
+            <li>🚚 1–3 gün içinde teslimat · ₺2.500 üzeri ücretsiz kargo</li>
+            <li>↩️ 30 gün içinde memnuniyet garantisi</li>
+          </ul>
+
+          {descriptionHtml && (
+            <div className="mt-8">
+              <h2 className="mb-3 font-display text-[18px] font-semibold">
+                Ürün Açıklaması
+              </h2>
+              <div
+                className="prose-folia font-sans text-[15px] leading-relaxed text-neutral-700"
+                dangerouslySetInnerHTML={{__html: descriptionHtml}}
+              />
+            </div>
+          )}
+        </div>
       </div>
       <Analytics.ProductView
         data={{

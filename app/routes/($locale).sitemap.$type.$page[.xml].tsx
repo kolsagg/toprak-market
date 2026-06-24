@@ -1,4 +1,4 @@
-import type {Route} from './+types/sitemap.$type.$page[.xml]';
+import type {Route} from './+types/($locale).sitemap.$type.$page[.xml]';
 import {getSitemap} from '@shopify/hydrogen';
 
 export async function loader({
@@ -10,7 +10,7 @@ export async function loader({
     storefront,
     request,
     params,
-    locales: ['EN-US', 'EN-CA', 'FR-CA'],
+    locales: ['TR-TR'],
     getLink: ({type, baseUrl, handle, locale}) => {
       if (!locale) return `${baseUrl}/${type}/${handle}`;
       return `${baseUrl}/${locale}/${type}/${handle}`;

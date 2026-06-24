@@ -1,6 +1,53 @@
 /**
- * Configure Tailwind v4 in this file using CSS variables and directives:
+ * Tailwind v4 — Folia design tokens (CSS-first config)
  * https://tailwindcss.com/docs/v4-beta#css-first-configuration
  */
 
 @import 'tailwindcss';
+
+@theme {
+  /* Typography — Quicksand (headings), Jost (body/nav) */
+  --font-display: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
+
+  /* Folia palette */
+  --color-folia-ink: #222018; /* default text */
+  --color-folia-teal: #3a8a7d; /* rooms / brand accent */
+  --color-folia-teal-dark: #2f6f63;
+  --color-folia-terracotta: #bd6a3e; /* drop / sale accent */
+  --color-folia-terracotta-deep: #b9491f;
+  --color-folia-peach: #ec9d77; /* promo split */
+  --color-folia-gold: #e8b53d; /* underline / stars */
+  --color-folia-mist: #7a6a5d; /* muted body copy */
+  --color-folia-blue: #2f6690; /* shop nav accent */
+}
+
+@layer base {
+  html {
+    /* Folia uses full-bleed marquee strips (w-max) by design; clip horizontal
+       overflow so they never produce a page-level horizontal scrollbar. */
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-folia-ink);
+    background: #fff;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-folia-teal);
+    color: #fff;
+  }
+
+  @keyframes folia-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}

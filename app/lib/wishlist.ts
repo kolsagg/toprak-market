@@ -1,0 +1,68 @@
+import {startTransition, useCallback, useEffect, useState} from 'react';
+
+/**
+ * Guest-first wishlist persisted in localStorage. Stores a minimal product
+ * snapshot so the wishlist page can render without a server query. (Logged-in
+ * sync to a customer metafield is a later enhancement — see plan P1.)
+ */
+export type WishlistItem = {
+  id: string;
+  handle: string;
+  title: string;
+  image?: string | null;
+  price?: string | null;
+  currencyCode?: string | null;
+};
+
+const KEY = 'folia_wishlist_v1';
+const EVENT = 'folia:wishlist-changed';
+
+function read(): WishlistItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return JSON.parse(
+      window.localStorage.getItem(KEY) || '[]',
+    ) as WishlistItem[];
+  } catch {
+    return [];
+  }
+}
+
+function write(items: WishlistItem[]) {
+  window.localStorage.setItem(KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function useWishlist() {
+  const [items, setItems] = useState<WishlistItem[]>([]);
+
+  useEffect(() => {
+    startTransition(() => setItems(read()));
+    const sync = () => setItems(read());
+    window.addEventListener(EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const has = useCallback(
+    (id: string) => items.some((i) => i.id === id),
+    [items],
+  );
+
+  const toggle = useCallback((item: WishlistItem) => {
+    const current = read();
+    const exists = current.some((i) => i.id === item.id);
+    write(
+      exists ? current.filter((i) => i.id !== item.id) : [...current, item],
+    );
+  }, []);
+
+  const remove = useCallback((id: string) => {
+    write(read().filter((i) => i.id !== id));
+  }, []);
+
+  return {items, has, toggle, remove, count: items.length};
+}

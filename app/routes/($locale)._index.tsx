@@ -1,36 +1,27 @@
 import {Await, useLoaderData, Link} from 'react-router';
-import type {Route} from './+types/_index';
+import type {Route} from './+types/($locale)._index';
 import {Suspense} from 'react';
-import {Image} from '@shopify/hydrogen';
+import {Image, Money} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
 } from 'storefrontapi.generated';
-import {ProductItem} from '~/components/ProductItem';
 import {MockShopNotice} from '~/components/MockShopNotice';
+import {WishlistButton} from '~/components/folia/WishlistButton';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Hydrogen | Home'}];
+  return [{title: 'Folia | İç Mekân Bitkileri'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
-
   return {...deferredData, ...criticalData};
 }
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
 async function loadCriticalData({context}: Route.LoaderArgs) {
   const [{collections}] = await Promise.all([
     context.storefront.query(FEATURED_COLLECTION_QUERY),
-    // Add other queries here, so that they are loaded in parallel
   ]);
 
   return {
@@ -39,88 +30,333 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   };
 }
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
 function loadDeferredData({context}: Route.LoaderArgs) {
   const recommendedProducts = context.storefront
     .query(RECOMMENDED_PRODUCTS_QUERY)
     .catch((error: Error) => {
-      // Log query errors, but don't throw them so the page can still render
       console.error(error);
       return null;
     });
 
-  return {
-    recommendedProducts,
-  };
+  return {recommendedProducts};
 }
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   return (
-    <div className="home">
-      {data.isShopLinked ? null : <MockShopNotice />}
-      <FeaturedCollection collection={data.featuredCollection} />
-      <RecommendedProducts products={data.recommendedProducts} />
+    <div>
+      {data.isShopLinked ? null : (
+        <div className="px-6 pt-28 md:px-12">
+          <MockShopNotice />
+        </div>
+      )}
+      <Hero collection={data.featuredCollection} />
+      <WhyFolia />
+      <ProductGrid products={data.recommendedProducts} />
+      <BirthdayPromo />
+      <Roomscapes />
+      <ShopTheLook products={data.recommendedProducts} />
+      <Testimonials />
+      <GiveawayMarquee />
     </div>
   );
 }
 
-function FeaturedCollection({
-  collection,
-}: {
-  collection: FeaturedCollectionFragment;
-}) {
-  if (!collection) return null;
+function Hero({collection}: {collection?: FeaturedCollectionFragment}) {
   const image = collection?.image;
+  const shopHref = collection
+    ? `/collections/${collection.handle}`
+    : '/collections/all';
   return (
-    <Link
-      className="featured-collection"
-      to={`/collections/${collection.handle}`}
-    >
-      {image && (
-        <div className="featured-collection-image">
-          <Image
-            data={image}
-            sizes="100vw"
-            alt={image.altText || collection.title}
-          />
-        </div>
-      )}
-      <h1>{collection.title}</h1>
-    </Link>
+    <section className="relative flex min-h-screen items-center overflow-hidden bg-folia-teal">
+      {image ? (
+        <Image
+          data={image}
+          sizes="100vw"
+          className="absolute inset-0 h-full w-full object-cover"
+          alt={image.altText || 'Folia'}
+        />
+      ) : null}
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(20,18,15,.5) 0%, rgba(20,18,15,.2) 52%, rgba(20,18,15,0) 100%)',
+        }}
+      />
+      <div className="relative z-10 mx-auto w-full max-w-[1560px] px-6 md:px-12">
+        <p className="mb-4 font-sans text-[14px] font-medium tracking-[0.32em] text-white">
+          BİTKİ BAKIMI ARTIK KOLAY
+        </p>
+        <h1 className="m-0 max-w-[760px] font-display text-[clamp(34px,4.4vw,60px)] font-semibold leading-[1.1] text-white text-pretty">
+          Herkes için bitki ve bahçecilik, gezegen dostu bir şekilde.
+        </h1>
+        <Link
+          to={shopHref}
+          prefetch="intent"
+          className="group mt-9 inline-flex items-center gap-3 border-b-2 border-white pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white transition-transform duration-300 hover:-translate-y-[3px]"
+        >
+          HEMEN ALIŞVERİŞ
+          <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="1.6">
+            <line x1="0" y1="7" x2="22" y2="7" />
+            <path d="M16 2 L22 7 L16 12" />
+          </svg>
+        </Link>
+      </div>
+    </section>
   );
 }
 
-function RecommendedProducts({
+const USPS = [
+  {
+    title: 'Eşsiz Kalite',
+    body: 'Doğrudan en iyi yetiştiricilerden tedarik ediyoruz; en kaliteli bitkileri en uygun fiyatlarla sunuyoruz.',
+  },
+  {
+    title: 'Kapına Kadar Teslimat',
+    body: 'Bitkilerini kapına kadar getiriyoruz. %100 memnun kalmazsan 30 gün içinde bize bildir, hemen çözelim.',
+  },
+  {
+    title: 'İhtiyacın Olan Tüm Destek',
+    body: 'Sana ücretsiz bir bitki bakım kursu gönderiyoruz ve bitki doktorlarımız her zaman bir telefon uzağında.',
+  },
+];
+
+function WhyFolia() {
+  return (
+    <section className="mx-auto max-w-[1320px] px-6 pt-24 pb-6 text-center md:px-12">
+      <h2 className="relative m-0 inline-block font-display text-[clamp(28px,4vw,44px)] font-semibold">
+        Neden Biz?
+        <span className="absolute -bottom-3 left-1/3 h-1 w-28 rounded-full bg-folia-gold" />
+      </h2>
+      <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-16">
+        {USPS.map((u) => (
+          <div key={u.title}>
+            <LeafIcon />
+            <h3 className="mt-3 mb-3 font-display text-[21px] font-semibold">
+              {u.title}
+            </h3>
+            <p className="mx-auto max-w-[360px] font-sans text-[15px] leading-relaxed text-folia-mist">
+              {u.body}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProductGrid({
   products,
 }: {
   products: Promise<RecommendedProductsQuery | null>;
 }) {
   return (
-    <section
-      className="recommended-products"
-      aria-labelledby="recommended-products"
-    >
-      <h2 id="recommended-products">Recommended Products</h2>
-      <Suspense fallback={<div>Loading...</div>}>
+    <section className="mx-auto max-w-[1320px] px-6 pt-14 pb-8 md:px-12">
+      <Suspense fallback={<GridSkeleton />}>
         <Await resolve={products}>
           {(response) => (
-            <div className="recommended-products-grid">
-              {response
-                ? response.products.nodes.map((product) => (
-                    <ProductItem key={product.id} product={product} />
-                  ))
-                : null}
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+              {response?.products.nodes.map((product) => (
+                <Link
+                  key={product.id}
+                  to={`/products/${product.handle}`}
+                  prefetch="intent"
+                  className="group block"
+                >
+                  <div className="relative overflow-hidden">
+                    <WishlistButton
+                      floating
+                      item={{
+                        id: product.id,
+                        handle: product.handle,
+                        title: product.title,
+                        image: product.featuredImage?.url,
+                        price: product.priceRange.minVariantPrice.amount,
+                        currencyCode:
+                          product.priceRange.minVariantPrice.currencyCode,
+                      }}
+                    />
+                    {product.featuredImage && (
+                      <Image
+                        data={product.featuredImage}
+                        aspectRatio="3/4"
+                        sizes="(min-width: 768px) 25vw, 50vw"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-[16px] font-medium">
+                    {product.title}
+                  </h3>
+                  <div className="mt-1 font-sans text-[14px] text-folia-mist">
+                    <Money data={product.priceRange.minVariantPrice} />
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </Await>
       </Suspense>
-      <br />
     </section>
+  );
+}
+
+function BirthdayPromo() {
+  return (
+    <section className="mt-14 grid grid-cols-1 md:grid-cols-2">
+      <div className="hidden bg-folia-peach md:block" aria-hidden />
+      <div className="flex flex-col justify-center bg-folia-peach px-8 py-16 md:px-[90px]">
+        <h2 className="m-0 mb-9 max-w-[480px] font-display text-[clamp(28px,3.4vw,40px)] font-semibold leading-tight text-white">
+          %20 doğum günü indirimi Pazar gece yarısı sona eriyor!
+        </h2>
+        <Link
+          to="/collections/all"
+          prefetch="intent"
+          className="self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-peach transition hover:-translate-y-[3px] hover:bg-folia-terracotta hover:text-white hover:shadow-lg"
+        >
+          %20 İNDİRİM AL
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+const ROOMS = ['Oturma Odası', 'Banyo', 'Yatak Odası', 'Çalışma Alanı'];
+
+function Roomscapes() {
+  return (
+    <section className="grid grid-cols-1 md:grid-cols-2">
+      <div className="hidden bg-folia-teal/20 md:block" aria-hidden />
+      <div className="flex flex-col justify-center bg-folia-teal px-8 py-16 text-white md:px-[90px]">
+        <div className="font-display text-[clamp(24px,3vw,34px)] font-semibold leading-snug">
+          <div>Oturma Odası</div>
+          {ROOMS.slice(1).map((r) => (
+            <div key={r} className="text-white/45">
+              {r}
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 max-w-[520px] font-sans text-[15px] leading-loose text-white/90">
+          Oturma odanı yumuşatan dokunuşlar. Tam bir iç mekân ormanı havasından,
+          birkaç iddialı bitkiyle odak noktası yaratmaya kadar; yeşillikler odanı
+          yumuşatır ve karakter katar.
+        </p>
+        <Link
+          to="/collections"
+          prefetch="intent"
+          className="mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:-translate-y-[3px] hover:bg-folia-teal-dark hover:text-white hover:shadow-lg"
+        >
+          KOLEKSİYONU GÖR
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function ShopTheLook({
+  products,
+}: {
+  products: Promise<RecommendedProductsQuery | null>;
+}) {
+  return (
+    <section className="mx-auto max-w-[1320px] px-6 pt-24 pb-10 text-center md:px-12">
+      <h2 className="mb-14 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Görünümü Satın Al
+      </h2>
+      <Suspense fallback={<GridSkeleton />}>
+        <Await resolve={products}>
+          {(response) => (
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+              {response?.products.nodes.map((product) =>
+                product.featuredImage ? (
+                  <Link
+                    key={product.id}
+                    to={`/products/${product.handle}`}
+                    prefetch="intent"
+                    className="group block overflow-hidden"
+                  >
+                    <Image
+                      data={product.featuredImage}
+                      aspectRatio="4/5"
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </Link>
+                ) : null,
+              )}
+            </div>
+          )}
+        </Await>
+      </Suspense>
+    </section>
+  );
+}
+
+function Testimonials() {
+  return (
+    <section className="mx-auto max-w-[1320px] px-6 py-20 text-center md:px-12">
+      <h2 className="mb-12 font-display text-[clamp(26px,3.4vw,40px)] font-semibold">
+        Müşterilerimiz Ne Diyor?
+      </h2>
+      <div className="mb-4 text-[18px] tracking-[4px] text-folia-gold">
+        ★★★★★
+      </div>
+      <p className="mx-auto mb-6 max-w-[720px] font-sans text-[clamp(18px,2.2vw,22px)] leading-relaxed text-neutral-800">
+        “Bitkiler harika durumda, beklenenden bile iyi ve özenle, güvenli bir
+        şekilde paketlenmiş olarak geldi.”
+      </p>
+      <p className="m-0 font-sans text-[16px] italic text-neutral-600">
+        — Ayşe Yılmaz
+      </p>
+    </section>
+  );
+}
+
+function GiveawayMarquee() {
+  const msg = 'Her ay düzenlenen bitki çekilişleri için bizi takip et';
+  return (
+    <div className="overflow-hidden border-y border-neutral-100 py-6">
+      <div className="flex w-max animate-[folia-marquee_32s_linear_infinite] whitespace-nowrap font-display text-[clamp(20px,2.4vw,30px)] font-semibold text-folia-ink">
+        {Array.from({length: 4}).map((_, i) => (
+          <span key={i} className="flex items-center">
+            <span className="px-10">{msg}</span>
+            <span className="opacity-30">✿</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GridSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      {Array.from({length: 4}).map((_, i) => (
+        <div
+          key={i}
+          className="aspect-[3/4] w-full animate-pulse bg-neutral-100"
+        />
+      ))}
+    </div>
+  );
+}
+
+function LeafIcon() {
+  return (
+    <svg
+      width="34"
+      height="34"
+      viewBox="0 0 34 34"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      className="mx-auto mb-2 text-folia-ink"
+    >
+      <path d="M6 28 C 6 12, 22 6, 30 6 C 30 22, 16 28, 6 28 Z" />
+      <path d="M11 24 L26 10" />
+    </svg>
   );
 }
 

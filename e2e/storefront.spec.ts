@@ -1,0 +1,185 @@
+import {test, expect} from '@playwright/test';
+
+/**
+ * Folia storefront end-to-end smoke + UX checks.
+ * Covers the core shopping journey and guards against the common layout
+ * regressions (fixed-header overlap, horizontal overflow, font loading).
+ */
+
+// Pre-set cookie consent so the consent banner doesn't overlap content during
+// functional assertions. The banner's own behaviour is tested separately.
+const SUPPRESS_CONSENT =
+  "try{localStorage.setItem('folia_cookie_consent_v1', JSON.stringify({analytics:true,marketing:true}))}catch(e){}";
+
+// Give the client a moment to hydrate so localStorage-driven UI (wishlist,
+// recently-viewed) and click handlers are wired before we interact/assert.
+async function waitForHydration(page: import('@playwright/test').Page) {
+  await page.waitForLoadState('domcontentloaded');
+  await page.waitForTimeout(1500);
+}
+
+test.describe('Folia storefront', () => {
+  test.beforeEach(async ({page}) => {
+    await page.addInitScript(SUPPRESS_CONSENT);
+  });
+
+  test('home renders all Folia sections without console errors', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+
+    await page.goto('/');
+    await expect(page).toHaveTitle(/Folia/);
+
+    await expect(
+      page.getByRole('heading', {
+        name: /Herkes için bitki ve bahçecilik/i,
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Neden Biz?'})).toBeVisible();
+    await expect(
+      page.getByRole('heading', {name: 'Görünümü Satın Al'}),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', {name: 'Müşterilerimiz Ne Diyor?'}),
+    ).toBeVisible();
+
+    expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
+  });
+
+  test('Folia fonts (Quicksand + Jost) are applied', async ({page}) => {
+    await page.goto('/');
+    const heroFont = await page
+      .getByRole('heading', {name: /Herkes için bitki/i})
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(heroFont).toContain('Quicksand');
+
+    const bodyFont = await page.evaluate(
+      () => getComputedStyle(document.body).fontFamily,
+    );
+    expect(bodyFont).toContain('Jost');
+  });
+
+  test('no horizontal overflow on home', async ({page}) => {
+    await page.goto('/');
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test('inner page content clears the fixed header (no overlap)', async ({
+    page,
+  }) => {
+    await page.goto('/collections/all');
+    const heading = page.getByRole('heading', {level: 1}).first();
+    await expect(heading).toBeVisible();
+
+    const header = page.locator('header').first();
+    const headerBox = await header.boundingBox();
+    const headingBox = await heading.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(headingBox).not.toBeNull();
+    expect(headingBox!.y).toBeGreaterThanOrEqual(
+      headerBox!.y + headerBox!.height - 1,
+    );
+  });
+
+  test('shopping journey: product → add to cart → cart drawer', async ({
+    page,
+  }) => {
+    await page.goto('/products/slides');
+    await expect(page).toHaveURL(/\/products\//);
+    await waitForHydration(page);
+
+    const addToCart = page.getByRole('button', {name: /add to cart/i});
+    await expect(addToCart).toBeEnabled();
+    await addToCart.click();
+
+    // Wait for the add-to-cart mutation to persist the cart cookie, then assert
+    // on the cart page (deterministic — independent of the drawer auto-open).
+    await expect
+      .poll(() => page.evaluate(() => document.cookie), {timeout: 20_000})
+      .toContain('cart');
+    await page.goto('/cart');
+    await expect(
+      page.getByRole('link', {name: /continue to checkout/i}),
+    ).toBeVisible({timeout: 15_000});
+    // Added line is present in the cart.
+    await expect(page.getByRole('link', {name: /slides/i}).first()).toBeVisible();
+  });
+
+  test('product page shows recommendations + records recently viewed', async ({
+    page,
+  }) => {
+    await page.goto('/products/slides');
+    await expect(
+      page.getByRole('heading', {name: 'Benzer Bitkiler'}),
+    ).toBeVisible();
+    await waitForHydration(page);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            localStorage.getItem('folia_recently_viewed_v1'),
+          ),
+        {timeout: 10_000},
+      )
+      .toContain('slides');
+  });
+
+  test('wishlist: add from home, see it on the wishlist page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+    const heart = page
+      .getByRole('button', {name: /favorilere ekle/i})
+      .first();
+    await expect(heart).toBeVisible({timeout: 15_000});
+    await heart.click();
+    await page.waitForFunction(() => {
+      const w = localStorage.getItem('folia_wishlist_v1');
+      return !!w && w.length > 2;
+    });
+
+    await page.goto('/wishlist');
+    await expect(
+      page.getByRole('heading', {name: 'Favorilerim'}),
+    ).toBeVisible();
+    // At least one wishlist card link is present.
+    await expect(page.locator('a[href*="/products/"]').first()).toBeVisible();
+  });
+
+  test('info pages load (SSS, İletişim)', async ({page}) => {
+    await page.goto('/sss');
+    await expect(
+      page.getByRole('heading', {name: 'Sıkça Sorulan Sorular'}),
+    ).toBeVisible();
+
+    await page.goto('/iletisim');
+    await expect(page.getByRole('heading', {name: 'İletişim'})).toBeVisible();
+  });
+});
+
+test.describe('Cookie consent (KVKK)', () => {
+  test('banner shows on first visit and dismisses on accept', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const banner = page.getByRole('dialog', {name: /çerez tercihleri/i});
+    await expect(banner).toBeVisible();
+    await page.getByRole('button', {name: /tümünü kabul et/i}).click();
+    await expect(banner).toBeHidden();
+
+    const stored = await page.evaluate(() =>
+      localStorage.getItem('folia_cookie_consent_v1'),
+    );
+    expect(stored).toContain('marketing');
+  });
+});

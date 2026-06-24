@@ -1,5 +1,6 @@
-import {redirect, useLoaderData} from 'react-router';
-import type {Route} from './+types/products.$handle';
+import {Suspense, useEffect} from 'react';
+import {redirect, useLoaderData, Await, Link} from 'react-router';
+import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
   Analytics,
@@ -7,10 +8,16 @@ import {
   getProductOptions,
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
+  Image,
+  Money,
 } from '@shopify/hydrogen';
+import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
+import {WishlistButton} from '~/components/folia/WishlistButton';
+import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
+import {recordProductView} from '~/lib/recentlyViewed';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -59,8 +66,19 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
+  // Deferred: Shopify product recommendations (not awaited — renders below fold).
+  const recommended = storefront
+    .query(PRODUCT_RECOMMENDATIONS_QUERY, {
+      variables: {productId: product.id},
+    })
+    .catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+
   return {
     product,
+    recommended,
   };
 }
 
@@ -77,7 +95,7 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product} = useLoaderData<typeof loader>();
+  const {product, recommended} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -97,6 +115,17 @@ export default function Product() {
 
   const {title, descriptionHtml} = product;
 
+  useEffect(() => {
+    recordProductView({
+      id: product.id,
+      handle: product.handle,
+      title: product.title,
+      image: selectedVariant?.image?.url,
+      price: selectedVariant?.price?.amount,
+      currencyCode: selectedVariant?.price?.currencyCode,
+    });
+  }, [product.id, product.handle, product.title, selectedVariant]);
+
   return (
     <div className="product">
       <ProductImage image={selectedVariant?.image} />
@@ -111,6 +140,18 @@ export default function Product() {
           productOptions={productOptions}
           selectedVariant={selectedVariant}
         />
+        <div className="mt-4">
+          <WishlistButton
+            item={{
+              id: product.id,
+              handle: product.handle,
+              title: product.title,
+              image: selectedVariant?.image?.url,
+              price: selectedVariant?.price?.amount,
+              currencyCode: selectedVariant?.price?.currencyCode,
+            }}
+          />
+        </div>
         <br />
         <br />
         <p>
@@ -135,7 +176,68 @@ export default function Product() {
           ],
         }}
       />
+      <RecommendedProducts recommended={recommended} />
+      <RecentlyViewed excludeId={product.id} />
     </div>
+  );
+}
+
+function RecommendedProducts({
+  recommended,
+}: {
+  recommended: Promise<ProductRecommendationsQuery | null>;
+}) {
+  return (
+    <section className="mx-auto max-w-[1320px] px-6 py-16 md:px-12">
+      <h2 className="mb-10 font-display text-[clamp(24px,3vw,34px)] font-semibold">
+        Benzer Bitkiler
+      </h2>
+      <Suspense
+        fallback={
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            {Array.from({length: 4}).map((_, i) => (
+              <div key={i} className="aspect-[3/4] animate-pulse bg-neutral-100" />
+            ))}
+          </div>
+        }
+      >
+        <Await resolve={recommended}>
+          {(response) => {
+            const items = response?.productRecommendations?.slice(0, 4) ?? [];
+            if (!items.length) return null;
+            return (
+              <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+                {items.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/products/${p.handle}`}
+                    prefetch="intent"
+                    className="group block"
+                  >
+                    <div className="overflow-hidden">
+                      {p.featuredImage && (
+                        <Image
+                          data={p.featuredImage}
+                          aspectRatio="3/4"
+                          sizes="(min-width: 768px) 25vw, 50vw"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+                    <h3 className="mt-3 font-display text-[16px] font-medium">
+                      {p.title}
+                    </h3>
+                    <div className="mt-1 font-sans text-[14px] text-folia-mist">
+                      <Money data={p.priceRange.minVariantPrice} />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            );
+          }}
+        </Await>
+      </Suspense>
+    </section>
   );
 }
 
@@ -229,4 +331,31 @@ const PRODUCT_QUERY = `#graphql
     }
   }
   ${PRODUCT_FRAGMENT}
+` as const;
+
+const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
+  query ProductRecommendations(
+    $productId: ID!
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    productRecommendations(productId: $productId) {
+      id
+      title
+      handle
+      priceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+      featuredImage {
+        id
+        url
+        altText
+        width
+        height
+      }
+    }
+  }
 ` as const;

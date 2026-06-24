@@ -18,7 +18,13 @@ try {
 }
 
 const filePath = data?.tool_input?.file_path ?? '';
-const name = filePath.replace(/\\/g, '/').split('/').pop() ?? '';
+
+// Normalize to what Windows will actually open before matching, so the check
+// can't be bypassed by case, trailing dots/spaces, or an NTFS ADS suffix.
+const name = (filePath.replace(/\\/g, '/').split('/').pop() ?? '')
+  .replace(/::.*$/, '') // strip alternate data stream (e.g. .env::$DATA)
+  .replace(/[.\s]+$/, '') // strip Windows trailing dots/spaces
+  .toLowerCase(); // Windows filesystem is case-insensitive
 
 // Match .env and .env.* (but allow .env.example / .env.sample templates).
 if (/^\.env(\..+)?$/.test(name) && !/\.(example|sample|template)$/.test(name)) {

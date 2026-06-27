@@ -169,7 +169,7 @@ aside li {
   transition: opacity 400ms ease-in-out;
   transition: opacity 400ms;
   visibility: hidden;
-  z-index: 10;
+  z-index: 60;
 }
 
 .overlay .close-outside {
@@ -204,6 +204,25 @@ aside li {
   transform: translateX(calc(var(--aside-width) * -1));
 }
 
+/* Search renders as a full-width panel sliding down from the top. */
+.overlay.search aside {
+  width: 100vw;
+  height: auto;
+  max-height: 85vh;
+  right: 0;
+  top: 0;
+  transform: translateY(-100%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.14);
+}
+
+.overlay.search.expanded aside {
+  transform: translateY(0);
+}
+
+.overlay.search aside main {
+  margin: 0;
+}
+
 button.reset {
   border: 0;
   background: inherit;
@@ -220,7 +239,6 @@ button.reset:not(:has(> *)) {
 }
 
 button.reset:hover:not(:has(> *)) {
-  text-decoration: underline;
   cursor: pointer;
 }
 

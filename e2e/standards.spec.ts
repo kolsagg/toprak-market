@@ -61,10 +61,10 @@ test.describe('Touch targets (WCAG 2.5.x)', () => {
 
   test('aside close button is >=44px', async ({page}) => {
     await page.goto('/');
-    await page.locator('header.fixed button[aria-label="Ara"]').click();
-    // Scope to the open overlay — there are hidden aside instances for the
-    // cart/mobile drawers too.
-    const close = page.locator('.overlay.expanded .close');
+    // The cart/mobile drawers use the standard header close; search is a
+    // full-width panel with its own close.
+    await page.locator('header.fixed a[aria-label^="Sepet"]').click();
+    const close = page.locator('.overlay.cart.expanded .close');
     await expect(close).toBeVisible();
     await expectMinTarget(close, 44, 'aside close');
   });

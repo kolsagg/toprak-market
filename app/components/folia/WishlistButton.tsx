@@ -33,14 +33,15 @@ export function WishlistButton({
       }}
     >
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
-        fill={active ? '#bd6a3e' : 'none'}
-        stroke={active ? '#bd6a3e' : 'currentColor'}
-        strokeWidth="1.6"
+        fill={active ? '#3a8a7d' : 'none'}
+        stroke={active ? '#3a8a7d' : 'currentColor'}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
       >
-        <path d="M12 21s-7.5-4.6-10-9.2C.8 9 2 5.5 5.2 5.5c1.9 0 3.1 1.1 3.8 2.2C9.7 6.6 10.9 5.5 12.8 5.5 16 5.5 17.2 9 16 11.8 13.5 16.4 12 21 12 21z" />
+        <path d="M19.5 12.6 12 20l-7.5-7.4a4.6 4.6 0 0 1 0-6.6 4.8 4.8 0 0 1 6.7 0l.8.8.8-.8a4.8 4.8 0 0 1 6.7 0 4.6 4.6 0 0 1 0 6.6Z" />
       </svg>
     </button>
   );

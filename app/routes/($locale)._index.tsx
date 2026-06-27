@@ -1,6 +1,6 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/($locale)._index';
-import {Suspense} from 'react';
+import {Suspense, useState} from 'react';
 import {Image, Money} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
@@ -80,10 +80,10 @@ export default function Homepage() {
         <ProductGrid products={data.recommendedProducts} />
       </Reveal>
       <Reveal>
-        <BirthdayPromo />
+        <GiftingSection />
       </Reveal>
       <Reveal>
-        <Categories collections={data.collections} />
+        <CategoryShowcase collections={data.collections} />
       </Reveal>
       <Reveal>
         <Testimonials reviews={data.reviews} />
@@ -148,13 +148,14 @@ function Hero({
         <Link
           to={shopHref}
           prefetch="intent"
-          className="group mt-9 inline-flex items-center gap-3 border-b-2 border-white pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white transition-transform duration-300 hover:-translate-y-[3px]"
+          className="folia-cta mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
         >
-          {ctaLabel}
+          <span className="folia-cta-text">{ctaLabel}</span>
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="1.6">
             <line x1="0" y1="7" x2="22" y2="7" />
             <path d="M16 2 L22 7 L16 12" />
           </svg>
+          <span className="folia-cta-line" />
         </Link>
       </div>
     </section>
@@ -222,6 +223,15 @@ function ProductGrid({
           )}
         </Await>
       </Suspense>
+      <div className="mt-12 flex justify-center">
+        <Link
+          to="/collections/all"
+          prefetch="intent"
+          className="folia-shine bg-folia-ink px-12 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-teal"
+        >
+          Tümünü Gör
+        </Link>
+      </div>
     </section>
   );
 }
@@ -255,22 +265,26 @@ function ProductCard({product}: {product: RecommendedProductFragment}) {
             currencyCode: product.priceRange.minVariantPrice.currencyCode,
           }}
         />
-        {variant?.availableForSale && (
+        {variant?.availableForSale ? (
           <div className="absolute inset-x-0 bottom-0 translate-y-0 transition-transform duration-300 md:translate-y-full md:group-hover:translate-y-0">
             <AddToCartButton
               lines={[{merchandiseId: variant.id, quantity: 1}]}
               onClick={() => open('cart')}
-              className="w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-folia-teal"
+              className="folia-shine w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-folia-teal"
             >
               Sepete Ekle
             </AddToCartButton>
+          </div>
+        ) : (
+          <div className="absolute inset-x-0 bottom-0 bg-neutral-900/80 py-3 text-center font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white">
+            Stokta Yok
           </div>
         )}
       </div>
       <Link to={pdp} prefetch="intent" className="mt-3 inline-block">
         <h3 className="relative inline-block font-display text-[16px] font-medium">
           {product.title}
-          <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
+          <span className="nav-underline" />
         </h3>
       </Link>
       <div className="mt-1 font-sans text-[14px] text-folia-mist">
@@ -280,123 +294,173 @@ function ProductCard({product}: {product: RecommendedProductFragment}) {
   );
 }
 
-function BirthdayPromo() {
+const GIFTING_IMAGES = [
+  'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=640&q=70',
+  'https://images.unsplash.com/photo-1462530260150-162092dbf011?auto=format&fit=crop&w=640&q=70',
+  'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=640&q=70',
+];
+
+function GiftingSection() {
   return (
-    <section className="mt-14 grid grid-cols-1 md:grid-cols-2">
-      <div className="hidden bg-folia-peach md:block" aria-hidden />
-      <div className="flex flex-col justify-center bg-folia-peach px-8 py-16 md:px-[90px]">
-        <h2 className="m-0 mb-9 max-w-[480px] font-display text-[clamp(28px,3.4vw,40px)] font-semibold leading-tight text-white">
-          %20 doğum günü indirimi Pazar gece yarısı sona eriyor!
-        </h2>
+    <section className="mx-auto max-w-[1320px] px-6 py-20 md:px-12">
+      <div className="grid items-center gap-12 md:grid-cols-2">
+        <div>
+          <p className="mb-3 font-sans text-[13px] font-medium tracking-[0.3em] text-folia-terracotta">
+            DOĞAYA BİR ARMAĞAN
+          </p>
+          <h2 className="font-display text-[clamp(28px,3.6vw,44px)] font-semibold">
+            Bahçenize İyilik Yapın
+          </h2>
+          <p className="mt-5 max-w-[460px] font-sans text-[15px] leading-relaxed text-folia-mist">
+            Doğru tohum, sağlıklı fide ve özenli bakım ürünleriyle bahçenizi
+            besleyin. Toprağa dokunun, emeğinizin meyvesini birlikte toplayalım.
+          </p>
+          <Link
+            to="/collections/all"
+            prefetch="intent"
+            className="folia-shine mt-8 inline-block bg-folia-ink px-10 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-teal"
+          >
+            Keşfetmeye Başla
+          </Link>
+        </div>
+        <div className="relative h-[380px] md:h-[460px]">
+          <img
+            src={GIFTING_IMAGES[0]}
+            alt=""
+            aria-hidden
+            className="absolute left-0 top-8 h-[60%] w-[56%] rounded-md object-cover shadow-2xl animate-[folia-float_7s_ease-in-out_infinite]"
+          />
+          <img
+            src={GIFTING_IMAGES[1]}
+            alt=""
+            aria-hidden
+            className="absolute right-2 top-0 h-[50%] w-[40%] rounded-md object-cover shadow-2xl animate-[folia-float_8s_ease-in-out_infinite_0.6s]"
+          />
+          <img
+            src={GIFTING_IMAGES[2]}
+            alt=""
+            aria-hidden
+            className="absolute bottom-0 right-12 h-[46%] w-[50%] rounded-md object-cover shadow-2xl animate-[folia-float_6.5s_ease-in-out_infinite_0.3s]"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CategoryShowcase({
+  collections,
+}: {
+  collections: FeaturedCollectionFragment[];
+}) {
+  const items = collections.slice(0, 5);
+  const [active, setActive] = useState(0);
+  if (!items.length) return null;
+  const current = items[active] ?? items[0];
+  return (
+    <section className="grid grid-cols-1 md:grid-cols-2">
+      <div className="relative min-h-[340px] overflow-hidden bg-folia-teal/10 md:min-h-[460px]">
+        {items.map((c, i) =>
+          c.image ? (
+            <Image
+              key={c.id}
+              data={c.image}
+              sizes="50vw"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                i === active ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ) : null,
+        )}
+      </div>
+      <div className="flex flex-col justify-center bg-folia-teal px-8 py-16 text-white md:px-[80px]">
+        <div className="font-display text-[clamp(24px,3vw,34px)] font-semibold leading-snug">
+          {items.map((c, i) => (
+            <button
+              key={c.id}
+              type="button"
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              className={`block text-left transition-opacity ${
+                i === active ? 'opacity-100' : 'opacity-45 hover:opacity-80'
+              }`}
+            >
+              {c.title}
+            </button>
+          ))}
+        </div>
+        <p className="mt-8 max-w-[460px] font-sans text-[15px] leading-loose text-white/90">
+          Bahçenizin her köşesi için özenle seçilmiş ürünler. Bir kategoriye göz
+          atın, size en uygun olanı keşfedin.
+        </p>
         <Link
-          to="/collections/all"
+          to={`/collections/${current.handle}`}
           prefetch="intent"
-          className="self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-peach transition hover:-translate-y-[3px] hover:bg-folia-terracotta hover:text-white hover:shadow-lg"
+          className="folia-shine mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:bg-folia-ink hover:text-white"
         >
-          %20 İNDİRİM AL
+          KOLEKSİYONU GÖR
         </Link>
       </div>
     </section>
   );
 }
 
-function Categories({
-  collections,
-}: {
-  collections: FeaturedCollectionFragment[];
-}) {
-  if (!collections.length) return null;
-  return (
-    <section className="mx-auto max-w-[1320px] px-6 pt-20 pb-10 md:px-12">
-      <div className="mb-12 text-center">
-        <h2 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
-          Kategorilere Göz At
-        </h2>
-        <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] text-folia-mist">
-          Tohumdan bahçe aletlerine, bahçenin ihtiyacı olan her şey tek yerde.
-        </p>
-      </div>
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-        {collections.slice(0, 8).map((collection) => (
-          <Link
-            key={collection.id}
-            to={`/collections/${collection.handle}`}
-            prefetch="intent"
-            className="group relative block overflow-hidden"
-          >
-            {collection.image ? (
-              <Image
-                data={collection.image}
-                aspectRatio="4/5"
-                sizes="(min-width: 768px) 25vw, 50vw"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            ) : (
-              <div className="aspect-[4/5] w-full bg-folia-teal/15" />
-            )}
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent"
-            />
-            <span className="absolute bottom-4 left-4 right-4 font-display text-[18px] font-semibold text-white">
-              {collection.title}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
+type TestimonialItem = {rating: number; body: string; author: string};
 
-function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
-  // Static fallback shown until approved `review` metaobjects exist.
-  const fallback = {
+const TESTIMONIAL_FALLBACK: TestimonialItem[] = [
+  {
     rating: 5,
     body: 'Ürünler harika durumda, beklenenden bile iyi ve özenle, güvenli bir şekilde paketlenmiş olarak geldi.',
     author: 'Ayşe Yılmaz',
-  };
+  },
+];
+
+function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
   return (
     <section className="mx-auto max-w-[1320px] px-6 py-20 text-center md:px-12">
       <h2 className="mb-12 font-display text-[clamp(26px,3.4vw,40px)] font-semibold">
         Müşterilerimiz Ne Diyor?
       </h2>
-      <Suspense fallback={<TestimonialCard {...fallback} />}>
+      <Suspense fallback={<TestimonialGrid items={TESTIMONIAL_FALLBACK} />}>
         <Await resolve={reviews}>
-          {(list) => {
-            const r = list?.[0];
-            return r ? (
-              <TestimonialCard rating={r.rating} body={r.body} author={r.author} />
-            ) : (
-              <TestimonialCard {...fallback} />
-            );
-          }}
+          {(list) => (
+            <TestimonialGrid
+              items={list?.length ? list.slice(0, 3) : TESTIMONIAL_FALLBACK}
+            />
+          )}
         </Await>
       </Suspense>
     </section>
   );
 }
 
-function TestimonialCard({
-  rating,
-  body,
-  author,
-}: {
-  rating: number;
-  body: string;
-  author: string;
-}) {
+function TestimonialGrid({items}: {items: TestimonialItem[]}) {
   return (
-    <>
-      <div className="mb-4 text-[18px] tracking-[4px] text-folia-gold">
+    <div
+      className={`mx-auto grid max-w-[1100px] gap-10 ${
+        items.length > 1 ? 'md:grid-cols-3' : 'max-w-[760px]'
+      }`}
+    >
+      {items.map((r, i) => (
+        <TestimonialCard key={i} {...r} />
+      ))}
+    </div>
+  );
+}
+
+function TestimonialCard({rating, body, author}: TestimonialItem) {
+  return (
+    <figure className="flex flex-col items-center text-center">
+      <div className="mb-4 text-[16px] tracking-[3px] text-folia-gold">
         {'★'.repeat(Math.round(rating)) || '★★★★★'}
       </div>
-      <p className="mx-auto mb-6 max-w-[720px] font-sans text-[clamp(18px,2.2vw,22px)] leading-relaxed text-neutral-800">
+      <blockquote className="mb-5 font-sans text-[clamp(15px,1.5vw,18px)] leading-relaxed text-neutral-800">
         “{body}”
-      </p>
-      <p className="m-0 font-sans text-[16px] italic text-neutral-600">
+      </blockquote>
+      <figcaption className="font-sans text-[15px] italic text-neutral-600">
         — {author}
-      </p>
-    </>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -416,7 +480,19 @@ function GiveawayMarquee({section}: {section?: HomeSection}) {
           Array.from({length: perHalf}).map((_, i) => (
             <span key={`${side}-${i}`} className="flex items-center">
               <span className="px-10">{msg}</span>
-              <span className="opacity-30">✿</span>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 34 34"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="shrink-0 text-folia-teal opacity-50"
+                aria-hidden
+              >
+                <path d="M6 28 C 6 12, 22 6, 30 6 C 30 22, 16 28, 6 28 Z" />
+                <path d="M11 24 L26 10" />
+              </svg>
             </span>
           )),
         )}

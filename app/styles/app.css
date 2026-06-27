@@ -665,3 +665,106 @@ button.reset:hover:not(:has(> *)) {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+/*
+* --------------------------------------------------
+* Folia interactions
+* --------------------------------------------------
+*/
+
+/* Metallic shine sweep on hover (primary buttons). */
+.folia-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.folia-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.folia-shine:hover::after {
+  animation: folia-shine 0.85s ease;
+}
+
+/* Section CTA: text nudges right on hover; underline wipes out→in L→R.
+   Colour comes from the element's own text-colour utility. */
+.folia-cta {
+  position: relative;
+}
+
+.folia-cta .folia-cta-text {
+  display: inline-block;
+  transition: transform 0.35s ease;
+}
+
+.folia-cta:hover .folia-cta-text {
+  transform: translateX(5px);
+}
+
+.folia-cta .folia-cta-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.folia-cta:hover .folia-cta-line {
+  animation: folia-cta-line 0.6s ease;
+}
+
+/* Cart drawer: pin the order summary + checkout to the bottom. */
+.overlay.cart aside main {
+  margin: 0;
+  height: calc(100vh - var(--header-height));
+  display: flex;
+  flex-direction: column;
+}
+
+/* White X cursor when hovering outside an open aside panel. */
+.overlay.expanded {
+  cursor:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='30'%20height='30'%20viewBox='0%200%2030%2030'%3E%3Cg%20stroke='white'%20stroke-width='2.4'%20stroke-linecap='round'%3E%3Cline%20x1='9'%20y1='9'%20x2='21'%20y2='21'/%3E%3Cline%20x1='21'%20y1='9'%20x2='9'%20y2='21'/%3E%3C/g%3E%3C/svg%3E")
+      15 15,
+    pointer;
+}
+
+.overlay.expanded aside {
+  cursor: auto;
+}
+
+/* Underline that wipes IN left→right on hover and OUT left→right on leave
+   (origin flips between the two states). Parent must be a `.group`. */
+.nav-underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s ease;
+}
+
+.group:hover .nav-underline {
+  transform: scaleX(1);
+  transform-origin: left;
+}

@@ -76,4 +76,57 @@
       transform: translateY(0);
     }
   }
+
+  /* Metallic shine sweep across primary buttons on hover. */
+  @keyframes folia-shine {
+    from {
+      transform: translateX(-130%) skewX(-18deg);
+    }
+    to {
+      transform: translateX(130%) skewX(-18deg);
+    }
+  }
+
+  /* CTA underline: wipes out left→right then back in left→right. */
+  @keyframes folia-cta-line {
+    0% {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    45% {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    55% {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    100% {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  /* Header/nav underline wiping away left→right when the cursor leaves. */
+  @keyframes folia-underline-out {
+    from {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    to {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+  }
+
+  /* Very slight idle float for the gifting collage images. */
+  @keyframes folia-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+  }
 }

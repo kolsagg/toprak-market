@@ -27,6 +27,13 @@ const MORE_LINKS: FooterLink[] = [
   {label: 'Mesafeli Satış Sözleşmesi', url: '/policies/subscription-policy'},
 ];
 
+const SHOP_LINKS: FooterLink[] = [
+  {label: 'Tüm Ürünler', url: '/collections/all'},
+  {label: 'Kategoriler', url: '/collections'},
+  {label: 'Fırsatlar', url: '/firsatlar'},
+  {label: 'Favorilerim', url: '/wishlist'},
+];
+
 export function Footer({
   footer: footerPromise,
   header,
@@ -39,11 +46,7 @@ export function Footer({
           <footer className="border-t border-neutral-100 bg-white">
             <div className="mx-auto max-w-[1320px] px-6 py-16 md:px-12">
               <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 md:gap-x-12">
-                <ShopColumn
-                  footer={footer}
-                  primaryDomainUrl={header.shop.primaryDomain?.url}
-                  publicStoreDomain={publicStoreDomain}
-                />
+                <FooterColumn title="Mağaza" links={SHOP_LINKS} />
                 <FooterColumn title="Keşfet" links={EXPLORE_LINKS} />
                 <FooterColumn title="Daha Fazla" links={MORE_LINKS} />
                 <NewsletterColumn />
@@ -76,33 +79,6 @@ export function Footer({
       </Await>
     </Suspense>
   );
-}
-
-function ShopColumn({
-  footer,
-  primaryDomainUrl,
-  publicStoreDomain,
-}: {
-  footer: FooterQuery | null;
-  primaryDomainUrl?: string;
-  publicStoreDomain: string;
-}) {
-  const items = footer?.menu?.items?.length
-    ? footer.menu.items
-        .map((item) => {
-          if (!item.url) return null;
-          const url =
-            item.url.includes('myshopify.com') ||
-            item.url.includes(publicStoreDomain) ||
-            (primaryDomainUrl && item.url.includes(primaryDomainUrl))
-              ? new URL(item.url).pathname
-              : item.url;
-          return {label: item.title, url};
-        })
-        .filter((x): x is FooterLink => x !== null)
-    : FALLBACK_SHOP_LINKS;
-
-  return <FooterColumn title="Mağaza" links={items} />;
 }
 
 function FooterColumn({title, links}: {title: string; links: FooterLink[]}) {
@@ -172,10 +148,3 @@ function NewsletterColumn() {
   );
 }
 
-const FALLBACK_SHOP_LINKS: FooterLink[] = [
-  {label: 'Yeni Gelenler', url: '/collections/all'},
-  {label: 'Çok Satanlar', url: '/collections/all'},
-  {label: 'Hediyeler', url: '/collections/all'},
-  {label: 'İndirimler', url: '/collections/all'},
-  {label: 'Fırsatlar', url: '/firsatlar'},
-];

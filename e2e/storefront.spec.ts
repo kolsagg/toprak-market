@@ -96,7 +96,7 @@ test.describe('Folia storefront', () => {
     await expect(page).toHaveURL(/\/products\//);
     await waitForHydration(page);
 
-    const addToCart = page.getByRole('button', {name: /add to cart/i});
+    const addToCart = page.getByRole('button', {name: /sepete ekle/i});
     await expect(addToCart).toBeEnabled();
     await addToCart.click();
 
@@ -119,7 +119,7 @@ test.describe('Folia storefront', () => {
     await page.locator('main a[href*="/products/"]').first().click();
     await expect(page).toHaveURL(/\/products\//);
     await expect(
-      page.getByRole('heading', {name: 'Benzer Bitkiler'}),
+      page.getByRole('heading', {name: 'Benzer Ürünler'}),
     ).toBeVisible();
     await waitForHydration(page);
     await expect

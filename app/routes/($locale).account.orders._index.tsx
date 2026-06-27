@@ -30,7 +30,7 @@ type OrdersLoaderData = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Orders'}];
+  return [{title: 'Folia | Siparişlerim'}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -63,9 +63,12 @@ export default function Orders() {
   const {orders} = customer;
 
   return (
-    <div className="orders">
-      <OrderSearchForm currentFilters={filters} />
-      <OrdersTable orders={orders} filters={filters} />
+    <div>
+      <h2 className="font-display text-[20px] font-semibold">Siparişlerim</h2>
+      <div className="mt-6">
+        <OrderSearchForm currentFilters={filters} />
+        <OrdersTable orders={orders} filters={filters} />
+      </div>
     </div>
   );
 }
@@ -80,11 +83,13 @@ function OrdersTable({
   const hasFilters = !!(filters.name || filters.confirmationNumber);
 
   return (
-    <div className="acccount-orders" aria-live="polite">
+    <div className="mt-8" aria-live="polite">
       {orders?.nodes.length ? (
-        <PaginatedResourceSection connection={orders}>
-          {({node: order}) => <OrderItem key={order.id} order={order} />}
-        </PaginatedResourceSection>
+        <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+          <PaginatedResourceSection connection={orders}>
+            {({node: order}) => <OrderItem key={order.id} order={order} />}
+          </PaginatedResourceSection>
+        </div>
       ) : (
         <EmptyOrders hasFilters={hasFilters} />
       )}
@@ -94,21 +99,31 @@ function OrdersTable({
 
 function EmptyOrders({hasFilters = false}: {hasFilters?: boolean}) {
   return (
-    <div>
+    <div className="font-sans text-[14px]">
       {hasFilters ? (
         <>
-          <p>No orders found matching your search.</p>
-          <br />
-          <p>
-            <Link to="/account/orders">Clear filters →</Link>
+          <p className="text-folia-mist">
+            Aramanızla eşleşen sipariş bulunamadı.
+          </p>
+          <p className="mt-3">
+            <Link
+              to="/account/orders"
+              className="text-folia-teal hover:text-folia-teal-dark"
+            >
+              Filtreleri temizle →
+            </Link>
           </p>
         </>
       ) : (
         <>
-          <p>You haven&apos;t placed any orders yet.</p>
-          <br />
-          <p>
-            <Link to="/collections">Start Shopping →</Link>
+          <p className="text-folia-mist">Henüz siparişin yok.</p>
+          <p className="mt-3">
+            <Link
+              to="/collections"
+              className="text-folia-teal hover:text-folia-teal-dark"
+            >
+              Alışverişe başla →
+            </Link>
           </p>
         </>
       )}
@@ -152,34 +167,39 @@ function OrderSearchForm({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="order-search-form"
-      aria-label="Search orders"
+      aria-label="Siparişleri ara"
     >
-      <fieldset className="order-search-fieldset">
-        <legend className="order-search-legend">Filter Orders</legend>
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="mb-3 font-sans text-[12px] font-semibold tracking-wide text-folia-mist uppercase">
+          Siparişleri Filtrele
+        </legend>
 
-        <div className="order-search-inputs">
+        <div className="flex flex-col gap-3 sm:flex-row">
           <input
             type="search"
             name={ORDER_FILTER_FIELDS.NAME}
-            placeholder="Order #"
-            aria-label="Order number"
+            placeholder="Sipariş No"
+            aria-label="Sipariş numarası"
             defaultValue={currentFilters.name || ''}
-            className="order-search-input"
+            className="w-full border border-neutral-300 bg-white px-3 py-2.5 font-sans text-base outline-none focus:border-folia-teal sm:max-w-[220px]"
           />
           <input
             type="search"
             name={ORDER_FILTER_FIELDS.CONFIRMATION_NUMBER}
-            placeholder="Confirmation #"
-            aria-label="Confirmation number"
+            placeholder="Onay Numarası"
+            aria-label="Onay numarası"
             defaultValue={currentFilters.confirmationNumber || ''}
-            className="order-search-input"
+            className="w-full border border-neutral-300 bg-white px-3 py-2.5 font-sans text-base outline-none focus:border-folia-teal sm:max-w-[220px]"
           />
         </div>
 
-        <div className="order-search-buttons">
-          <button type="submit" disabled={isSearching}>
-            {isSearching ? 'Searching' : 'Search'}
+        <div className="mt-3 flex gap-3">
+          <button
+            type="submit"
+            disabled={isSearching}
+            className="bg-folia-teal px-8 py-3 font-sans text-[13px] font-semibold tracking-[0.18em] text-white transition hover:bg-folia-teal-dark disabled:opacity-50"
+          >
+            {isSearching ? 'ARANIYOR' : 'ARA'}
           </button>
           {hasFilters && (
             <button
@@ -189,8 +209,9 @@ function OrderSearchForm({
                 setSearchParams(new URLSearchParams());
                 formRef.current?.reset();
               }}
+              className="border border-neutral-300 px-6 py-3 font-sans text-[13px] font-semibold tracking-[0.1em] transition hover:bg-neutral-50 disabled:opacity-50"
             >
-              Clear
+              Temizle
             </button>
           )}
         </div>
@@ -202,21 +223,36 @@ function OrderSearchForm({
 function OrderItem({order}: {order: OrderItemFragment}) {
   const fulfillmentStatus = flattenConnection(order.fulfillments)[0]?.status;
   return (
-    <>
-      <fieldset>
-        <Link to={`/account/orders/${btoa(order.id)}`}>
-          <strong>#{order.number}</strong>
+    <div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="font-sans text-[14px]">
+        <Link
+          to={`/account/orders/${btoa(order.id)}`}
+          className="font-display text-[16px] font-semibold text-folia-ink hover:text-folia-teal"
+        >
+          Sipariş No #{order.number}
         </Link>
-        <p>{new Date(order.processedAt).toDateString()}</p>
+        <p className="mt-1 text-folia-mist">
+          {new Date(order.processedAt).toLocaleDateString('tr-TR')}
+        </p>
         {order.confirmationNumber && (
-          <p>Confirmation: {order.confirmationNumber}</p>
+          <p className="text-folia-mist">Onay: {order.confirmationNumber}</p>
         )}
-        <p>{order.financialStatus}</p>
-        {fulfillmentStatus && <p>{fulfillmentStatus}</p>}
-        <Money data={order.totalPrice} />
-        <Link to={`/account/orders/${btoa(order.id)}`}>View Order →</Link>
-      </fieldset>
-      <br />
-    </>
+        <p className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-folia-mist">
+          <span>{order.financialStatus}</span>
+          {fulfillmentStatus && <span>{fulfillmentStatus}</span>}
+        </p>
+      </div>
+      <div className="flex items-center gap-6 font-sans text-[14px]">
+        <span className="font-semibold text-folia-ink">
+          <Money data={order.totalPrice} />
+        </span>
+        <Link
+          to={`/account/orders/${btoa(order.id)}`}
+          className="text-folia-teal hover:text-folia-teal-dark"
+        >
+          Detay →
+        </Link>
+      </div>
+    </div>
   );
 }

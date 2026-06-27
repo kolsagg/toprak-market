@@ -14,16 +14,16 @@ export async function loader({context}: Route.LoaderArgs) {
 // Shown when the `faq_item` metaobject type is undefined or empty.
 const FAQS_FALLBACK: Faq[] = [
   {
-    q: 'Bitkilerim nasıl paketlenip gönderiliyor?',
-    a: 'Her bitki, taşıma sırasında zarar görmemesi için özel olarak tasarlanmış kutularda, toprağı sabitlenmiş şekilde gönderilir. Siparişler 1–3 iş günü içinde kargoya verilir.',
+    q: 'Ürünlerim nasıl paketlenip gönderiliyor?',
+    a: 'Her ürün, taşıma sırasında zarar görmemesi için özel olarak tasarlanmış kutularda, sağlam şekilde paketlenerek gönderilir. Siparişler 1–3 iş günü içinde kargoya verilir.',
   },
   {
-    q: 'Bitkim hasarlı gelirse ne yapmalıyım?',
+    q: 'Ürünüm hasarlı gelirse ne yapmalıyım?',
     a: 'Teslimattan sonraki 7 gün içinde fotoğrafla bize ulaş; ürünü ücretsiz değiştirelim veya iade edelim.',
   },
   {
-    q: 'Bitki bakımı konusunda destek alabilir miyim?',
-    a: 'Evet. Her siparişe ücretsiz bakım rehberi ekliyoruz ve bitki doktorlarımıza WhatsApp üzerinden ulaşabilirsin.',
+    q: 'Ürün bakımı ve kullanımı konusunda destek alabilir miyim?',
+    a: 'Evet. Her siparişe ücretsiz bakım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin.',
   },
   {
     q: 'Hangi bölgelere teslimat yapıyorsunuz?',

@@ -165,7 +165,7 @@ function NewsletterColumn() {
         </button>
       </form>
       <p className="mt-4 max-w-[330px] font-sans text-[13px] leading-relaxed text-neutral-400">
-        Ücretsiz üyeliğimize katıl; özel fırsatlar, yeni bitkiler ve
+        Ücretsiz üyeliğimize katıl; özel fırsatlar, yeni ürünler ve
         etkinliklerden ilk sen haberdar ol.
       </p>
     </div>

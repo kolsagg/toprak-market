@@ -24,15 +24,17 @@ export function PaginatedResourceSection<NodesType>({
 
         return (
           <div>
-            <PreviousLink>
-              {isLoading ? (
-                'Loading...'
-              ) : (
-                <span>
-                  <span aria-hidden="true">↑</span> Load previous
-                </span>
-              )}
-            </PreviousLink>
+            <div className="mb-6 flex justify-center">
+              <PreviousLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist transition hover:text-folia-ink">
+                {isLoading ? (
+                  'Yükleniyor…'
+                ) : (
+                  <span>
+                    <span aria-hidden="true">↑</span> Öncekiler
+                  </span>
+                )}
+              </PreviousLink>
+            </div>
             {resourcesClassName ? (
               <div
                 aria-label={ariaLabel}
@@ -44,15 +46,17 @@ export function PaginatedResourceSection<NodesType>({
             ) : (
               resourcesMarkup
             )}
-            <NextLink>
-              {isLoading ? (
-                'Loading...'
-              ) : (
-                <span>
-                  Load more <span aria-hidden="true">↓</span>
-                </span>
-              )}
-            </NextLink>
+            <div className="mt-10 flex justify-center">
+              <NextLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist transition hover:text-folia-ink">
+                {isLoading ? (
+                  'Yükleniyor…'
+                ) : (
+                  <span>
+                    Daha fazla <span aria-hidden="true">↓</span>
+                  </span>
+                )}
+              </NextLink>
+            </div>
           </div>
         );
       }}

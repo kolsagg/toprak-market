@@ -7,7 +7,7 @@ import {ProductItem} from '~/components/ProductItem';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Folia | Tüm Bitkiler`}];
+  return [{title: `Folia | Tüm Ürünler`}];
 };
 
 const SORT_OPTIONS: Record<
@@ -59,7 +59,7 @@ export default function Collection() {
     <div className="mx-auto max-w-[1320px] px-6 py-10 md:px-12">
       <div className="mb-8 flex flex-col gap-4 border-b border-neutral-100 pb-6 md:flex-row md:items-end md:justify-between">
         <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
-          Tüm Bitkiler
+          Tüm Ürünler
         </h1>
         <label className="flex items-center gap-2 font-sans text-[14px] text-neutral-600">
           Sırala

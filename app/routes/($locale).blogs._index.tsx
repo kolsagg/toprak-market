@@ -7,7 +7,7 @@ import type {BlogsQuery} from 'storefrontapi.generated';
 type BlogNode = BlogsQuery['blogs']['nodes'][0];
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Blogs`}];
+  return [{title: `Folia | Keşfet`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -54,18 +54,28 @@ export default function Blogs() {
   const {blogs} = useLoaderData<typeof loader>();
 
   return (
-    <div className="blogs">
-      <h1>Blogs</h1>
-      <div className="blogs-grid">
+    <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h1 className="mb-3 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Keşfet
+      </h1>
+      <p className="mb-10 max-w-[640px] font-sans text-[15px] leading-relaxed text-folia-mist">
+        Bitki bakımı, ilham ve rehberler — Folia dünyasından yazılar.
+      </p>
+      <div className="divide-y divide-neutral-200 border-y border-neutral-200">
         <PaginatedResourceSection<BlogNode> connection={blogs}>
           {({node: blog}) => (
             <Link
-              className="blog"
+              className="flex items-center justify-between py-4 font-sans text-[15px] transition hover:text-folia-teal"
               key={blog.handle}
               prefetch="intent"
               to={`/blogs/${blog.handle}`}
             >
-              <h2>{blog.title}</h2>
+              <span className="font-display text-[18px] font-medium">
+                {blog.title}
+              </span>
+              <span aria-hidden="true" className="text-folia-mist">
+                →
+              </span>
             </Link>
           )}
         </PaginatedResourceSection>

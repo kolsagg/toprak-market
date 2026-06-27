@@ -39,50 +39,47 @@ export default function AccountLayout() {
 
   const heading = customer
     ? customer.firstName
-      ? `Welcome, ${customer.firstName}`
-      : `Welcome to your account.`
-    : 'Account Details';
+      ? `Hoş geldin, ${customer.firstName}`
+      : `Hesabıma hoş geldin.`
+    : 'Hesabım';
 
   return (
-    <div className="account">
-      <h1>{heading}</h1>
-      <br />
+    <div className="mx-auto max-w-[1100px] px-6 py-12 md:px-12">
+      <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        {heading}
+      </h1>
       <AccountMenu />
-      <br />
-      <br />
-      <Outlet context={{customer}} />
+      <div className="mt-10">
+        <Outlet context={{customer}} />
+      </div>
     </div>
   );
 }
 
 function AccountMenu() {
-  function isActiveStyle({
-    isActive,
-    isPending,
-  }: {
-    isActive: boolean;
-    isPending: boolean;
-  }) {
-    return {
-      fontWeight: isActive ? 'bold' : undefined,
-      color: isPending ? 'grey' : 'black',
-    };
+  function navLinkClass({isActive}: {isActive: boolean; isPending: boolean}) {
+    return [
+      'pb-2 font-sans text-[14px] transition',
+      isActive
+        ? 'border-b-2 border-folia-teal font-semibold text-folia-ink'
+        : 'text-folia-mist hover:text-folia-ink',
+    ].join(' ');
   }
 
   return (
-    <nav role="navigation">
-      <NavLink to="/account/orders" style={isActiveStyle}>
-        Orders &nbsp;
+    <nav
+      role="navigation"
+      className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-neutral-200"
+    >
+      <NavLink to="/account/orders" className={navLinkClass}>
+        Siparişlerim
       </NavLink>
-      &nbsp;|&nbsp;
-      <NavLink to="/account/profile" style={isActiveStyle}>
-        &nbsp; Profile &nbsp;
+      <NavLink to="/account/profile" className={navLinkClass}>
+        Profil
       </NavLink>
-      &nbsp;|&nbsp;
-      <NavLink to="/account/addresses" style={isActiveStyle}>
-        &nbsp; Addresses &nbsp;
+      <NavLink to="/account/addresses" className={navLinkClass}>
+        Adreslerim
       </NavLink>
-      &nbsp;|&nbsp;
       <Logout />
     </nav>
   );
@@ -90,8 +87,17 @@ function AccountMenu() {
 
 function Logout() {
   return (
-    <Form className="account-logout" method="POST" action="/account/logout">
-      &nbsp;<button type="submit">Sign out</button>
+    <Form
+      className="ml-auto"
+      method="POST"
+      action="/account/logout"
+    >
+      <button
+        type="submit"
+        className="pb-2 font-sans text-[14px] text-folia-terracotta transition hover:text-folia-terracotta-deep"
+      >
+        Çıkış Yap
+      </button>
     </Form>
   );
 }

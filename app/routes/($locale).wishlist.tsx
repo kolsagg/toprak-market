@@ -15,14 +15,14 @@ export default function Wishlist() {
       {items.length === 0 ? (
         <div className="py-16 text-center">
           <p className="mb-6 font-sans text-[16px] text-folia-mist">
-            Henüz favori bitkin yok.
+            Henüz favori ürünün yok.
           </p>
           <Link
             to="/collections/all"
             prefetch="intent"
             className="inline-block bg-folia-teal px-8 py-3 font-sans text-[13px] font-semibold tracking-wide text-white transition hover:bg-folia-teal-dark"
           >
-            BİTKİLERİ KEŞFET
+            ÜRÜNLERİ KEŞFET
           </Link>
         </div>
       ) : (

@@ -16,7 +16,7 @@ export type ActionResponse = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Profile'}];
+  return [{title: 'Folia | Profil'}];
 };
 
 export async function loader({context}: Route.LoaderArgs) {
@@ -86,46 +86,60 @@ export default function AccountProfile() {
   const customer = action?.customer ?? account?.customer;
 
   return (
-    <div className="account-profile">
-      <h2>My profile</h2>
-      <br />
-      <Form method="PUT">
-        <legend>Personal information</legend>
-        <fieldset>
-          <label htmlFor="firstName">First name</label>
-          <input
-            id="firstName"
-            name="firstName"
-            type="text"
-            autoComplete="given-name"
-            placeholder="First name"
-            aria-label="First name"
-            defaultValue={customer.firstName ?? ''}
-            minLength={2}
-          />
-          <label htmlFor="lastName">Last name</label>
-          <input
-            id="lastName"
-            name="lastName"
-            type="text"
-            autoComplete="family-name"
-            placeholder="Last name"
-            aria-label="Last name"
-            defaultValue={customer.lastName ?? ''}
-            minLength={2}
-          />
+    <div className="max-w-[560px]">
+      <h2 className="font-display text-[20px] font-semibold">Profil</h2>
+      <Form method="PUT" className="mt-6">
+        <fieldset className="m-0 grid grid-cols-1 gap-5 border-0 p-0 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="firstName"
+              className="mb-1 block font-sans text-[13px] font-medium text-folia-mist"
+            >
+              Ad
+            </label>
+            <input
+              id="firstName"
+              name="firstName"
+              type="text"
+              autoComplete="given-name"
+              placeholder="Ad"
+              aria-label="Ad"
+              defaultValue={customer.firstName ?? ''}
+              minLength={2}
+              className="w-full border border-neutral-300 bg-white px-3 py-2.5 font-sans text-base outline-none focus:border-folia-teal"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="lastName"
+              className="mb-1 block font-sans text-[13px] font-medium text-folia-mist"
+            >
+              Soyad
+            </label>
+            <input
+              id="lastName"
+              name="lastName"
+              type="text"
+              autoComplete="family-name"
+              placeholder="Soyad"
+              aria-label="Soyad"
+              defaultValue={customer.lastName ?? ''}
+              minLength={2}
+              className="w-full border border-neutral-300 bg-white px-3 py-2.5 font-sans text-base outline-none focus:border-folia-teal"
+            />
+          </div>
         </fieldset>
         {action?.error ? (
-          <p>
-            <mark>
-              <small>{action.error}</small>
-            </mark>
+          <p className="mt-4 font-sans text-[14px] text-folia-terracotta">
+            {action.error}
           </p>
-        ) : (
-          <br />
-        )}
-        <button type="submit" disabled={state !== 'idle'}>
-          {state !== 'idle' ? 'Updating' : 'Update'}
+        ) : null}
+        <button
+          type="submit"
+          disabled={state !== 'idle'}
+          className="mt-6 bg-folia-teal px-8 py-3 font-sans text-[13px] font-semibold tracking-[0.18em] text-white transition hover:bg-folia-teal-dark disabled:opacity-50"
+        >
+          {state !== 'idle' ? 'KAYDEDİLİYOR' : 'KAYDET'}
         </button>
       </Form>
     </div>

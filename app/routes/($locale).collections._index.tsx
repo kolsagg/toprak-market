@@ -4,6 +4,10 @@ import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 
+export const meta: Route.MetaFunction = () => {
+  return [{title: 'Folia | Koleksiyonlar'}];
+};
+
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
@@ -46,11 +50,13 @@ export default function Collections() {
   const {collections} = useLoaderData<typeof loader>();
 
   return (
-    <div className="collections">
-      <h1>Collections</h1>
+    <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h1 className="mb-10 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Koleksiyonlar
+      </h1>
       <PaginatedResourceSection<CollectionFragment>
         connection={collections}
-        resourcesClassName="collections-grid"
+        resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-3"
       >
         {({node: collection, index}) => (
           <CollectionItem
@@ -73,21 +79,26 @@ function CollectionItem({
 }) {
   return (
     <Link
-      className="collection-item"
+      className="group block"
       key={collection.id}
       to={`/collections/${collection.handle}`}
       prefetch="intent"
     >
       {collection?.image && (
-        <Image
-          alt={collection.image.altText || collection.title}
-          aspectRatio="1/1"
-          data={collection.image}
-          loading={index < 3 ? 'eager' : undefined}
-          sizes="(min-width: 45em) 400px, 100vw"
-        />
+        <div className="overflow-hidden">
+          <Image
+            alt={collection.image.altText || collection.title}
+            aspectRatio="3/4"
+            data={collection.image}
+            loading={index < 3 ? 'eager' : undefined}
+            sizes="(min-width: 45em) 400px, 100vw"
+            className="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
       )}
-      <h5>{collection.title}</h5>
+      <h2 className="mt-3 font-display text-[16px] font-medium">
+        {collection.title}
+      </h2>
     </Link>
   );
 }

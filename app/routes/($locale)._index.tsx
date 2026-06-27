@@ -17,7 +17,7 @@ import {
 } from '~/lib/homeSections';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Folia | İç Mekân Bitkileri'}];
+  return [{title: 'Folia | Tarım & Bahçe Market'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -89,10 +89,10 @@ function Hero({
   const shopHref =
     section?.ctaUrl ||
     (collection ? `/collections/${collection.handle}` : '/collections/all');
-  const eyebrow = section?.eyebrow || 'BİTKİ BAKIMI ARTIK KOLAY';
+  const eyebrow = section?.eyebrow || 'TARIM VE BAHÇE ARTIK KOLAY';
   const heading =
     section?.heading ||
-    'Herkes için bitki ve bahçecilik, gezegen dostu bir şekilde.';
+    'Herkes için tarım ve bahçe, gezegen dostu bir şekilde.';
   const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
   return (
     <section className="relative flex min-h-screen items-center overflow-hidden bg-folia-teal">
@@ -139,15 +139,15 @@ function Hero({
 const USPS_FALLBACK = [
   {
     title: 'Eşsiz Kalite',
-    body: 'Doğrudan en iyi yetiştiricilerden tedarik ediyoruz; en kaliteli bitkileri en uygun fiyatlarla sunuyoruz.',
+    body: 'Doğrudan en iyi üreticilerden tedarik ediyoruz; en kaliteli ürünleri en uygun fiyatlarla sunuyoruz.',
   },
   {
     title: 'Kapına Kadar Teslimat',
-    body: 'Bitkilerini kapına kadar getiriyoruz. %100 memnun kalmazsan 30 gün içinde bize bildir, hemen çözelim.',
+    body: 'Ürünlerini kapına kadar getiriyoruz. %100 memnun kalmazsan 30 gün içinde bize bildir, hemen çözelim.',
   },
   {
     title: 'İhtiyacın Olan Tüm Destek',
-    body: 'Sana ücretsiz bir bitki bakım kursu gönderiyoruz ve bitki doktorlarımız her zaman bir telefon uzağında.',
+    body: 'Sana ücretsiz bir bakım rehberi gönderiyoruz ve uzmanlarımız her zaman bir telefon uzağında.',
   },
 ];
 
@@ -290,7 +290,7 @@ function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
   // Static fallback shown until approved `review` metaobjects exist.
   const fallback = {
     rating: 5,
-    body: 'Bitkiler harika durumda, beklenenden bile iyi ve özenle, güvenli bir şekilde paketlenmiş olarak geldi.',
+    body: 'Ürünler harika durumda, beklenenden bile iyi ve özenle, güvenli bir şekilde paketlenmiş olarak geldi.',
     author: 'Ayşe Yılmaz',
   };
   return (
@@ -341,7 +341,7 @@ function TestimonialCard({
 function GiveawayMarquee({section}: {section?: HomeSection}) {
   const msg =
     section?.heading ||
-    'Her ay düzenlenen bitki çekilişleri için bizi takip et';
+    'Her ay düzenlenen bahçe ürünü çekilişleri için bizi takip et';
   // The marquee animates translateX(0 → -50%), so the track must be two
   // identical halves and each half must be wider than the viewport. Repeat the
   // message enough times that one half stays wide even for a short message

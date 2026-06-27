@@ -53,21 +53,28 @@ export function Aside({
     return () => abortController.abort();
   }, [close, expanded]);
 
+  // Search renders as a full-width top panel whose children supply their own
+  // search-bar + close, so it skips the standard drawer header.
+  const showHeader = heading != null;
+
   return (
     <div
       aria-modal
-      className={`overlay ${expanded ? 'expanded' : ''}`}
+      className={`overlay ${type} ${expanded ? 'expanded' : ''}`}
       role="dialog"
-      aria-labelledby={id}
+      aria-labelledby={showHeader ? id : undefined}
+      aria-label={showHeader ? undefined : 'Arama'}
     >
       <button className="close-outside" onClick={close} />
       <aside>
-        <header>
-          <h3 id={id}>{heading}</h3>
-          <button className="close reset" onClick={close} aria-label="Close">
-            &times;
-          </button>
-        </header>
+        {showHeader && (
+          <header>
+            <h3 id={id}>{heading}</h3>
+            <button className="close reset" onClick={close} aria-label="Kapat">
+              &times;
+            </button>
+          </header>
+        )}
         <main>{children}</main>
       </aside>
     </div>

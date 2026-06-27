@@ -178,10 +178,10 @@ export function HeaderMenu({
             end
             prefetch="intent"
             to={url}
-            className="group relative pb-2 uppercase transition-transform duration-300 hover:-translate-y-[3px]"
+            className="group relative pb-2 uppercase transition-opacity duration-300 hover:opacity-60"
           >
             {item.title}
-            <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
+            <span className="absolute bottom-0 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
           </NavLink>
         );
       })}

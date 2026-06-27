@@ -5,7 +5,7 @@ import type {
   FooterQuery,
   HeaderQuery,
 } from 'storefrontapi.generated';
-import {Aside} from '~/components/Aside';
+import {Aside, useAside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {WhatsAppButton} from '~/components/folia/WhatsAppButton';
 import {CookieConsent} from '~/components/folia/CookieConsent';
@@ -83,32 +83,60 @@ function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
 
 function SearchAside() {
   const queriesDatalistId = useId();
+  const {close} = useAside();
   return (
-    <Aside type="search" heading="ARAMA">
-      <div className="predictive-search">
-        <SearchFormPredictive>
-          {({fetchResults, goToSearch, inputRef}) => (
-            <div className="flex items-center gap-3 border-b border-neutral-300 pb-2">
+    <Aside type="search" heading={null}>
+      <SearchFormPredictive>
+        {({fetchResults, inputRef}) => (
+          <div className="border-b border-neutral-200">
+            <div className="mx-auto flex max-w-[1000px] items-center gap-4 px-6 py-5">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className="shrink-0 text-folia-mist"
+                aria-hidden
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" />
+              </svg>
               <input
                 name="q"
                 onChange={fetchResults}
                 onFocus={fetchResults}
-                placeholder="Ürün, kategori veya rehber ara…"
+                placeholder="Ara…"
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
-                className="flex-1 bg-transparent font-sans text-base outline-none"
+                className="m-0 flex-1 border-0 bg-transparent p-0 font-sans text-[18px] outline-none placeholder:text-neutral-400"
               />
               <button
-                onClick={goToSearch}
-                className="font-sans text-[13px] font-semibold tracking-[0.18em] text-folia-teal transition hover:text-folia-teal-dark"
+                onClick={close}
+                aria-label="Kapat"
+                className="flex h-11 w-11 shrink-0 items-center justify-center text-folia-ink/60 transition hover:text-folia-ink"
               >
-                ARA
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  aria-hidden
+                >
+                  <line x1="5" y1="5" x2="19" y2="19" />
+                  <line x1="19" y1="5" x2="5" y2="19" />
+                </svg>
               </button>
             </div>
-          )}
-        </SearchFormPredictive>
+          </div>
+        )}
+      </SearchFormPredictive>
 
+      <div className="mx-auto max-h-[68vh] max-w-[1000px] overflow-y-auto px-6 py-6">
         <SearchResultsPredictive>
           {({items, total, term, state, closeSearch}) => {
             const {articles, collections, pages, products, queries} = items;

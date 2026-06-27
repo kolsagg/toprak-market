@@ -50,4 +50,30 @@
       transform: translateX(-50%);
     }
   }
+
+  /* Indeterminate route-transition bar: a thin line sweeping left→right,
+     pulsing thicker as it crosses. */
+  @keyframes route-progress {
+    0% {
+      transform: translateX(-110%) scaleY(0.5);
+    }
+    50% {
+      transform: translateX(150%) scaleY(1.6);
+    }
+    100% {
+      transform: translateX(420%) scaleY(0.5);
+    }
+  }
+
+  /* Generic fade-up entrance for scroll-revealed sections. */
+  @keyframes folia-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }

@@ -9,6 +9,7 @@ import {Aside, useAside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {WhatsAppButton} from '~/components/folia/WhatsAppButton';
 import {CookieConsent} from '~/components/folia/CookieConsent';
+import {RouteProgress} from '~/components/folia/RouteProgress';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {
@@ -17,11 +18,14 @@ import {
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 
+export type HeaderCollection = {id: string; title: string; handle: string};
+
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
   announcements: string[];
+  headerCollections: HeaderCollection[];
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
   children?: React.ReactNode;
@@ -33,6 +37,7 @@ export function PageLayout({
   footer,
   header,
   announcements,
+  headerCollections,
   isLoggedIn,
   publicStoreDomain,
 }: PageLayoutProps) {
@@ -43,9 +48,12 @@ export function PageLayout({
 
   return (
     <Aside.Provider>
+      <RouteProgress />
       <CartAside cart={cart} />
       <SearchAside />
-      <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
+      <MobileMenuAside />
+      <CategoriesAside collections={headerCollections} />
+      <AboutAside />
       {header && (
         <Header
           header={header}
@@ -70,7 +78,7 @@ export function PageLayout({
 function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   return (
     <Aside type="cart" heading="SEPET">
-      <Suspense fallback={<p>Loading cart ...</p>}>
+      <Suspense fallback={<p className="p-4 font-sans text-sm text-folia-mist">Sepet yükleniyor…</p>}>
         <Await resolve={cart}>
           {(cart) => {
             return <CartMain cart={cart} layout="aside" />;
@@ -113,6 +121,20 @@ function SearchAside() {
                 list={queriesDatalistId}
                 className="m-0 flex-1 border-0 bg-transparent p-0 font-sans text-[18px] outline-none placeholder:text-neutral-400"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  const el = inputRef.current;
+                  if (el) {
+                    el.value = '';
+                    el.dispatchEvent(new Event('input', {bubbles: true}));
+                    el.focus();
+                  }
+                }}
+                className="shrink-0 font-sans text-[13px] text-folia-mist transition hover:text-folia-ink"
+              >
+                Temizle
+              </button>
               <button
                 onClick={close}
                 aria-label="Kapat"
@@ -183,9 +205,9 @@ function SearchAside() {
                   <Link
                     onClick={closeSearch}
                     to={`${SEARCH_ENDPOINT}?q=${term.current}`}
-                    className="mt-4 inline-block font-sans text-[14px] font-medium text-folia-teal"
+                    className="mt-4 block bg-folia-ink py-3.5 text-center font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-ink/90"
                   >
-                    <q>{term.current}</q> için tüm sonuçlar &rarr;
+                    “{term.current}” için ara
                   </Link>
                 ) : null}
               </>
@@ -197,24 +219,69 @@ function SearchAside() {
   );
 }
 
-function MobileMenuAside({
-  header,
-  publicStoreDomain,
-}: {
-  header: PageLayoutProps['header'];
-  publicStoreDomain: PageLayoutProps['publicStoreDomain'];
-}) {
+function MobileMenuAside() {
   return (
-    header.menu &&
-    header.shop.primaryDomain?.url && (
-      <Aside type="mobile" heading="MENÜ">
-        <HeaderMenu
-          menu={header.menu}
-          viewport="mobile"
-          primaryDomainUrl={header.shop.primaryDomain.url}
-          publicStoreDomain={publicStoreDomain}
-        />
-      </Aside>
-    )
+    <Aside type="mobile" heading="MENÜ">
+      <HeaderMenu viewport="mobile" />
+    </Aside>
+  );
+}
+
+function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
+  const {close} = useAside();
+  return (
+    <Aside type="categories" heading="KATEGORİLER">
+      <nav className="flex flex-col" role="navigation">
+        {collections.length ? (
+          collections.map((collection) => (
+            <Link
+              key={collection.id}
+              to={`/collections/${collection.handle}`}
+              prefetch="intent"
+              onClick={close}
+              className="border-b border-neutral-100 py-3.5 font-sans text-[15px] transition-colors hover:text-folia-teal"
+            >
+              {collection.title}
+            </Link>
+          ))
+        ) : (
+          <Link
+            to="/collections"
+            prefetch="intent"
+            onClick={close}
+            className="py-3.5 font-sans text-[15px] hover:text-folia-teal"
+          >
+            Tüm Koleksiyonlar
+          </Link>
+        )}
+      </nav>
+    </Aside>
+  );
+}
+
+function AboutAside() {
+  const {close} = useAside();
+  const links: Array<[string, string]> = [
+    ['Hikayemiz', '/pages/hakkimizda'],
+    ['İletişime Geç', '/iletisim'],
+    ['SSS', '/sss'],
+    ['Blog', '/blogs'],
+  ];
+  return (
+    <Aside type="about" heading="HAKKIMIZDA">
+      <nav className="flex flex-col" role="navigation">
+        {links.map(([label, to]) => (
+          <Link
+            key={to}
+            to={to}
+            prefetch="intent"
+            onClick={close}
+            className="border-b border-neutral-100 py-3.5 font-sans text-[15px] transition-colors hover:text-folia-teal"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </Aside>
   );
 }

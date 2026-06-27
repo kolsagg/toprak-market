@@ -5,9 +5,13 @@ import {Image, Money} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
+  RecommendedProductFragment,
 } from 'storefrontapi.generated';
 import {MockShopNotice} from '~/components/MockShopNotice';
 import {WishlistButton} from '~/components/folia/WishlistButton';
+import {AddToCartButton} from '~/components/AddToCartButton';
+import {useAside} from '~/components/Aside';
+import {Reveal} from '~/components/folia/Reveal';
 import {getReviews, type Review} from '~/lib/reviews';
 import {
   getHomeSections,
@@ -69,15 +73,29 @@ export default function Homepage() {
         </div>
       )}
       <Hero collection={data.featuredCollection} section={hero} />
-      <WhyFolia usps={usps} />
-      <ProductGrid products={data.recommendedProducts} />
-      <BirthdayPromo />
-      <Categories collections={data.collections} />
-      <Testimonials reviews={data.reviews} />
+      <Reveal>
+        <WhyFolia usps={usps} />
+      </Reveal>
+      <Reveal>
+        <ProductGrid products={data.recommendedProducts} />
+      </Reveal>
+      <Reveal>
+        <BirthdayPromo />
+      </Reveal>
+      <Reveal>
+        <Categories collections={data.collections} />
+      </Reveal>
+      <Reveal>
+        <Testimonials reviews={data.reviews} />
+      </Reveal>
       <GiveawayMarquee section={giveaway} />
     </div>
   );
 }
+
+// Shown behind the hero when the featured collection has no image of its own.
+const DEFAULT_HERO_IMAGE =
+  'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1920&q=70';
 
 function Hero({
   collection,
@@ -96,7 +114,7 @@ function Hero({
     'Herkes için tarım ve bahçe, gezegen dostu bir şekilde.';
   const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden bg-folia-teal">
+    <section className="relative flex min-h-[75vh] items-center overflow-hidden bg-folia-teal">
       {image ? (
         <Image
           data={image}
@@ -104,13 +122,20 @@ function Hero({
           className="absolute inset-0 h-full w-full object-cover"
           alt={image.altText || 'Folia'}
         />
-      ) : null}
+      ) : (
+        <img
+          src={DEFAULT_HERO_IMAGE}
+          alt="Folia bahçe"
+          className="absolute inset-0 h-full w-full object-cover"
+          loading="eager"
+        />
+      )}
       <div
         aria-hidden
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(90deg, rgba(20,18,15,.5) 0%, rgba(20,18,15,.2) 52%, rgba(20,18,15,0) 100%)',
+            'linear-gradient(90deg, rgba(20,18,15,.62) 0%, rgba(20,18,15,.3) 52%, rgba(20,18,15,.05) 100%)',
         }}
       />
       <div className="relative z-10 mx-auto w-full max-w-[1560px] px-6 md:px-12">
@@ -191,47 +216,67 @@ function ProductGrid({
           {(response) => (
             <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
               {response?.products.nodes.map((product) => (
-                <Link
-                  key={product.id}
-                  to={`/products/${product.handle}`}
-                  prefetch="intent"
-                  className="group block"
-                >
-                  <div className="relative overflow-hidden">
-                    <WishlistButton
-                      floating
-                      item={{
-                        id: product.id,
-                        handle: product.handle,
-                        title: product.title,
-                        image: product.featuredImage?.url,
-                        price: product.priceRange.minVariantPrice.amount,
-                        currencyCode:
-                          product.priceRange.minVariantPrice.currencyCode,
-                      }}
-                    />
-                    {product.featuredImage && (
-                      <Image
-                        data={product.featuredImage}
-                        aspectRatio="3/4"
-                        sizes="(min-width: 768px) 25vw, 50vw"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
-                  <h3 className="mt-3 font-display text-[16px] font-medium">
-                    {product.title}
-                  </h3>
-                  <div className="mt-1 font-sans text-[14px] text-folia-mist">
-                    <Money data={product.priceRange.minVariantPrice} />
-                  </div>
-                </Link>
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           )}
         </Await>
       </Suspense>
     </section>
+  );
+}
+
+function ProductCard({product}: {product: RecommendedProductFragment}) {
+  const {open} = useAside();
+  const variant = product.selectedOrFirstAvailableVariant;
+  const pdp = `/products/${product.handle}`;
+  return (
+    <div className="group relative">
+      <div className="relative overflow-hidden">
+        <Link to={pdp} prefetch="intent" className="block">
+          {product.featuredImage && (
+            <Image
+              data={product.featuredImage}
+              aspectRatio="3/4"
+              sizes="(min-width: 768px) 25vw, 50vw"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          )}
+        </Link>
+        <WishlistButton
+          floating
+          className="opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100"
+          item={{
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            image: product.featuredImage?.url,
+            price: product.priceRange.minVariantPrice.amount,
+            currencyCode: product.priceRange.minVariantPrice.currencyCode,
+          }}
+        />
+        {variant?.availableForSale && (
+          <div className="absolute inset-x-0 bottom-0 translate-y-0 transition-transform duration-300 md:translate-y-full md:group-hover:translate-y-0">
+            <AddToCartButton
+              lines={[{merchandiseId: variant.id, quantity: 1}]}
+              onClick={() => open('cart')}
+              className="w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-folia-teal"
+            >
+              Sepete Ekle
+            </AddToCartButton>
+          </div>
+        )}
+      </div>
+      <Link to={pdp} prefetch="intent" className="mt-3 inline-block">
+        <h3 className="relative inline-block font-display text-[16px] font-medium">
+          {product.title}
+          <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
+        </h3>
+      </Link>
+      <div className="mt-1 font-sans text-[14px] text-folia-mist">
+        <Money data={product.priceRange.minVariantPrice} />
+      </div>
+    </div>
   );
 }
 
@@ -450,6 +495,14 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
       altText
       width
       height
+    }
+    selectedOrFirstAvailableVariant(
+      selectedOptions: []
+      ignoreUnknownOptions: true
+      caseInsensitiveMatch: true
+    ) {
+      id
+      availableForSale
     }
   }
   query RecommendedProducts ($country: CountryCode, $language: LanguageCode)

@@ -1,4 +1,4 @@
-import {startTransition, Suspense, useEffect, useState} from 'react';
+import {startTransition, Suspense, useEffect, useRef, useState} from 'react';
 import {Await, NavLink, useAsyncValue, useLocation} from 'react-router';
 import {
   type CartViewPayload,
@@ -60,8 +60,18 @@ export function Header({
   cart,
   publicStoreDomain,
 }: HeaderProps) {
-  const {menu} = header;
   const {solid, scrolled, setHovered} = useHeaderSolid();
+  // Keep the curtain open briefly after the cursor leaves, so it doesn't snap
+  // shut the instant the pointer crosses out of the header.
+  const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const onEnter = () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    setHovered(true);
+  };
+  const onLeave = () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    leaveTimer.current = setTimeout(() => setHovered(false), 320);
+  };
   const messages = announcements?.length
     ? announcements
     : ANNOUNCEMENTS_FALLBACK;
@@ -76,8 +86,8 @@ export function Header({
 
   return (
     <header
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
       className="fixed inset-x-0 top-0 z-50"
       style={{color: solid ? 'var(--color-folia-ink)' : '#fff'}}
     >
@@ -118,12 +128,7 @@ export function Header({
             <FoliaLogo />
           </NavLink>
 
-          <HeaderMenu
-            menu={menu}
-            viewport="desktop"
-            primaryDomainUrl={header.shop.primaryDomain.url}
-            publicStoreDomain={publicStoreDomain}
-          />
+          <HeaderMenu viewport="desktop" />
 
           <HeaderCtas isLoggedIn={isLoggedIn} cart={cart} />
         </div>
@@ -132,34 +137,38 @@ export function Header({
   );
 }
 
-export function HeaderMenu({
-  menu,
-  primaryDomainUrl,
-  viewport,
-  publicStoreDomain,
-}: {
-  menu: HeaderProps['header']['menu'];
-  primaryDomainUrl: HeaderProps['header']['shop']['primaryDomain']['url'];
-  viewport: Viewport;
-  publicStoreDomain: HeaderProps['publicStoreDomain'];
-}) {
-  const {close} = useAside();
+const NAV_ITEM =
+  'group relative pb-2 uppercase transition-opacity duration-300 hover:opacity-60';
+
+function NavUnderline() {
+  return (
+    <span className="absolute bottom-0 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
+  );
+}
+
+export function HeaderMenu({viewport}: {viewport: Viewport}) {
+  const {close, open} = useAside();
 
   if (viewport === 'mobile') {
+    const mobileLinks: Array<[string, string]> = [
+      ['Ana Sayfa', '/'],
+      ['Kategoriler', '/collections'],
+      ['Fırsatlar', '/firsatlar'],
+      ['Hikayemiz', '/pages/hakkimizda'],
+      ['İletişim', '/iletisim'],
+      ['SSS', '/sss'],
+      ['Blog', '/blogs'],
+    ];
     return (
-      <nav className="flex flex-col gap-5 p-6 font-sans text-base" role="navigation">
-        <NavLink end onClick={close} prefetch="intent" to="/">
-          Anasayfa
-        </NavLink>
-        {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-          const url = internalUrl(item.url, primaryDomainUrl, publicStoreDomain);
-          if (!url) return null;
-          return (
-            <NavLink end key={item.id} onClick={close} prefetch="intent" to={url}>
-              {item.title}
-            </NavLink>
-          );
-        })}
+      <nav
+        className="flex flex-col gap-5 p-6 font-sans text-base uppercase tracking-[0.08em]"
+        role="navigation"
+      >
+        {mobileLinks.map(([label, to]) => (
+          <NavLink key={to} end onClick={close} prefetch="intent" to={to}>
+            {label}
+          </NavLink>
+        ))}
       </nav>
     );
   }
@@ -169,22 +178,26 @@ export function HeaderMenu({
       className="hidden justify-self-center font-sans text-[13px] font-medium tracking-[0.17em] md:flex md:items-center md:gap-[clamp(16px,2vw,38px)]"
       role="navigation"
     >
-      {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
-        const url = internalUrl(item.url, primaryDomainUrl, publicStoreDomain);
-        if (!url) return null;
-        return (
-          <NavLink
-            key={item.id}
-            end
-            prefetch="intent"
-            to={url}
-            className="group relative pb-2 uppercase transition-opacity duration-300 hover:opacity-60"
-          >
-            {item.title}
-            <span className="absolute bottom-0 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
-          </NavLink>
-        );
-      })}
+      <NavLink to="/" end prefetch="intent" className={NAV_ITEM}>
+        Ana Sayfa
+        <NavUnderline />
+      </NavLink>
+      <button
+        type="button"
+        onClick={() => open('categories')}
+        className={NAV_ITEM}
+      >
+        Kategoriler
+        <NavUnderline />
+      </button>
+      <button
+        type="button"
+        onClick={() => open('about')}
+        className={NAV_ITEM}
+      >
+        Hakkımızda
+        <NavUnderline />
+      </button>
     </nav>
   );
 }
@@ -289,7 +302,7 @@ function CartBadge({count}: {count: number}) {
         <path d="M9 8 V6.5 a3 3 0 0 1 6 0 V8" />
       </svg>
       {count > 0 && (
-        <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-folia-terracotta px-1 text-[10px] font-semibold text-white">
+        <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-folia-teal px-1 text-[10px] font-semibold text-white">
           {count}
         </span>
       )}
@@ -352,58 +365,3 @@ function UserIcon() {
   );
 }
 
-/** Strip the shop domain from internal menu URLs so they route client-side. */
-function internalUrl(
-  url: string | null | undefined,
-  primaryDomainUrl: string,
-  publicStoreDomain: string,
-) {
-  if (!url) return null;
-  return url.includes('myshopify.com') ||
-    url.includes(publicStoreDomain) ||
-    url.includes(primaryDomainUrl)
-    ? new URL(url).pathname
-    : url;
-}
-
-const FALLBACK_HEADER_MENU = {
-  id: 'gid://shopify/Menu/folia-fallback',
-  items: [
-    {
-      id: 'folia-shop',
-      resourceId: null,
-      tags: [],
-      title: 'Mağaza',
-      type: 'HTTP',
-      url: '/collections/all',
-      items: [],
-    },
-    {
-      id: 'folia-rooms',
-      resourceId: null,
-      tags: [],
-      title: 'Mekânlar',
-      type: 'HTTP',
-      url: '/collections',
-      items: [],
-    },
-    {
-      id: 'folia-drop',
-      resourceId: null,
-      tags: [],
-      title: 'Fırsatlar',
-      type: 'HTTP',
-      url: '/firsatlar',
-      items: [],
-    },
-    {
-      id: 'folia-explore',
-      resourceId: null,
-      tags: [],
-      title: 'Keşfet',
-      type: 'HTTP',
-      url: '/blogs',
-      items: [],
-    },
-  ],
-};

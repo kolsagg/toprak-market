@@ -112,7 +112,7 @@ export async function loader(args: Route.LoaderArgs) {
 async function loadCriticalData({context}: Route.LoaderArgs) {
   const {storefront} = context;
 
-  const [header, announcements] = await Promise.all([
+  const [header, announcements, headerCollectionsData] = await Promise.all([
     storefront.query(HEADER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
@@ -122,10 +122,16 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Folia announcement marquee — falls back to static messages when the
     // `announcement` metaobject type is not defined yet.
     getAnnouncements(storefront),
+    // Collections that fill the header "Kategoriler" panel.
+    storefront
+      .query(HEADER_COLLECTIONS_QUERY, {cache: storefront.CacheLong()})
+      .catch(() => null),
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  return {header, announcements};
+  const headerCollections = headerCollectionsData?.collections?.nodes ?? [];
+
+  return {header, announcements, headerCollections};
 }
 
 /**
@@ -155,6 +161,19 @@ function loadDeferredData({context}: Route.LoaderArgs) {
     footer,
   };
 }
+
+const HEADER_COLLECTIONS_QUERY = `#graphql
+  query HeaderCollections($country: CountryCode, $language: LanguageCode)
+    @inContext(country: $country, language: $language) {
+    collections(first: 12, sortKey: TITLE) {
+      nodes {
+        id
+        title
+        handle
+      }
+    }
+  }
+` as const;
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();

@@ -14,7 +14,7 @@ import type {
 } from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Search`}];
+  return [{title: `Folia | Arama`}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -41,37 +41,48 @@ export default function SearchPage() {
   if (type === 'predictive') return null;
 
   return (
-    <div className="search">
-      <h1>Search</h1>
+    <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h1 className="mb-8 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Ara
+      </h1>
       <SearchForm>
         {({inputRef}) => (
-          <>
+          <div className="flex max-w-[560px] items-center gap-4 border-b border-neutral-300 pb-2">
             <input
               defaultValue={term}
               name="q"
-              placeholder="Search…"
+              placeholder="Ürün, kategori veya rehber ara…"
               ref={inputRef}
               type="search"
+              className="flex-1 bg-transparent font-sans text-base outline-none"
             />
-            &nbsp;
-            <button type="submit">Search</button>
-          </>
+            <button
+              type="submit"
+              className="font-sans text-[13px] font-semibold tracking-[0.18em] text-folia-teal transition hover:text-folia-teal-dark"
+            >
+              ARA
+            </button>
+          </div>
         )}
       </SearchForm>
-      {error && <p style={{color: 'red'}}>{error}</p>}
-      {!term || !result?.total ? (
-        <SearchResults.Empty />
-      ) : (
-        <SearchResults result={result} term={term}>
-          {({articles, pages, products, term}) => (
-            <div>
-              <SearchResults.Products products={products} term={term} />
-              <SearchResults.Pages pages={pages} term={term} />
-              <SearchResults.Articles articles={articles} term={term} />
-            </div>
-          )}
-        </SearchResults>
+      {error && (
+        <p className="mt-4 font-sans text-sm text-folia-terracotta">{error}</p>
       )}
+      <div className="mt-12">
+        {!term || !result?.total ? (
+          <SearchResults.Empty />
+        ) : (
+          <SearchResults result={result} term={term}>
+            {({articles, pages, products, term}) => (
+              <div className="flex flex-col gap-14">
+                <SearchResults.Products products={products} term={term} />
+                <SearchResults.Pages pages={pages} term={term} />
+                <SearchResults.Articles articles={articles} term={term} />
+              </div>
+            )}
+          </SearchResults>
+        )}
+      </div>
       <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
     </div>
   );

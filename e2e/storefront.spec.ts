@@ -108,7 +108,7 @@ test.describe('Folia storefront', () => {
     await page.goto('/cart');
     // A visible checkout link on /cart proves the cart is non-empty/functional.
     await expect(
-      page.getByRole('link', {name: /continue to checkout/i}),
+      page.getByRole('link', {name: /ödemeye geç/i}),
     ).toBeVisible({timeout: 15_000});
   });
 

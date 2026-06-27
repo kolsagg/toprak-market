@@ -7,3 +7,13 @@ node_modules
 .env
 .shopify
 .react-router
+
+# Playwright e2e
+/test-results
+/playwright-report
+/.playwright-mcp
+/blob-report
+/playwright/.cache
+
+# Local verification screenshots
+/folia-*.png

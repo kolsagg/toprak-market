@@ -1,80 +1,93 @@
-import {redirect, useLoaderData} from 'react-router';
-import type {Route} from './+types/collections.$handle';
+import {redirect, useLoaderData, useSearchParams} from 'react-router';
+import type {Route} from './+types/($locale).collections.$handle';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
+import type {ProductCollectionSortKeys} from '@shopify/hydrogen/storefront-api-types';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
+  return [{title: `Folia | ${data?.collection.title ?? 'Koleksiyon'}`}];
+};
+
+/** URL ?sort= value → Storefront sort key + direction. */
+const SORT_OPTIONS: Record<
+  string,
+  {label: string; sortKey: ProductCollectionSortKeys; reverse: boolean}
+> = {
+  featured: {label: 'Öne çıkanlar', sortKey: 'COLLECTION_DEFAULT', reverse: false},
+  'price-asc': {label: 'Fiyat: Artan', sortKey: 'PRICE', reverse: false},
+  'price-desc': {label: 'Fiyat: Azalan', sortKey: 'PRICE', reverse: true},
+  newest: {label: 'En yeniler', sortKey: 'CREATED', reverse: true},
+  title: {label: 'İsim: A–Z', sortKey: 'TITLE', reverse: false},
 };
 
 export async function loader(args: Route.LoaderArgs) {
-  // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
-
-  // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
-
   return {...deferredData, ...criticalData};
 }
 
-/**
- * Load data necessary for rendering content above the fold. This is the critical data
- * needed to render the page. If it's unavailable, the whole page should 400 or 500 error.
- */
 async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const {handle} = params;
   const {storefront} = context;
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 8,
-  });
+  const paginationVariables = getPaginationVariables(request, {pageBy: 12});
 
   if (!handle) {
     throw redirect('/collections');
   }
 
+  const url = new URL(request.url);
+  const sortParam = url.searchParams.get('sort') ?? 'featured';
+  const sort = SORT_OPTIONS[sortParam] ?? SORT_OPTIONS.featured;
+
   const [{collection}] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
-      variables: {handle, ...paginationVariables},
-      // Add other queries here, so that they are loaded in parallel
+      variables: {
+        handle,
+        sortKey: sort.sortKey,
+        reverse: sort.reverse,
+        ...paginationVariables,
+      },
     }),
   ]);
 
   if (!collection) {
-    throw new Response(`Collection ${handle} not found`, {
-      status: 404,
-    });
+    throw new Response(`Collection ${handle} not found`, {status: 404});
   }
 
-  // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 
-  return {
-    collection,
-  };
+  return {collection, activeSort: sortParam};
 }
 
-/**
- * Load data for rendering content below the fold. This data is deferred and will be
- * fetched after the initial page load. If it's unavailable, the page should still 200.
- * Make sure to not throw any errors here, as it will cause the page to 500.
- */
 function loadDeferredData({context}: Route.LoaderArgs) {
   return {};
 }
 
 export default function Collection() {
-  const {collection} = useLoaderData<typeof loader>();
+  const {collection, activeSort} = useLoaderData<typeof loader>();
 
   return (
-    <div className="collection">
-      <h1>{collection.title}</h1>
-      <p className="collection-description">{collection.description}</p>
+    <div className="mx-auto max-w-[1320px] px-6 py-10 md:px-12">
+      <div className="mb-8 flex flex-col gap-4 border-b border-neutral-100 pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+            {collection.title}
+          </h1>
+          {collection.description && (
+            <p className="mt-2 max-w-xl font-sans text-[15px] text-folia-mist">
+              {collection.description}
+            </p>
+          )}
+        </div>
+        <SortMenu active={activeSort} />
+      </div>
+
       <PaginatedResourceSection<ProductItemFragment>
         connection={collection.products}
-        resourcesClassName="products-grid"
+        resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-4"
       >
         {({node: product, index}) => (
           <ProductItem
@@ -84,15 +97,38 @@ export default function Collection() {
           />
         )}
       </PaginatedResourceSection>
+
       <Analytics.CollectionView
-        data={{
-          collection: {
-            id: collection.id,
-            handle: collection.handle,
-          },
-        }}
+        data={{collection: {id: collection.id, handle: collection.handle}}}
       />
     </div>
+  );
+}
+
+function SortMenu({active}: {active: string}) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  return (
+    <label className="flex items-center gap-2 font-sans text-[14px] text-neutral-600">
+      Sırala
+      <select
+        value={active}
+        onChange={(e) => {
+          const next = new URLSearchParams(searchParams);
+          next.set('sort', e.target.value);
+          // Reset pagination cursors when the sort changes.
+          next.delete('cursor');
+          next.delete('direction');
+          setSearchParams(next, {preventScrollReset: true});
+        }}
+        className="border border-neutral-300 bg-white px-3 py-2 font-sans text-[14px] outline-none focus:border-folia-teal"
+      >
+        {Object.entries(SORT_OPTIONS).map(([value, {label}]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -123,13 +159,14 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
   }
 ` as const;
 
-// NOTE: https://shopify.dev/docs/api/storefront/2022-04/objects/collection
 const COLLECTION_QUERY = `#graphql
   ${PRODUCT_ITEM_FRAGMENT}
   query Collection(
     $handle: String!
     $country: CountryCode
     $language: LanguageCode
+    $sortKey: ProductCollectionSortKeys
+    $reverse: Boolean
     $first: Int
     $last: Int
     $startCursor: String
@@ -144,7 +181,9 @@ const COLLECTION_QUERY = `#graphql
         first: $first,
         last: $last,
         before: $startCursor,
-        after: $endCursor
+        after: $endCursor,
+        sortKey: $sortKey,
+        reverse: $reverse
       ) {
         nodes {
           ...ProductItem

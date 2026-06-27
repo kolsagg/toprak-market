@@ -1,4 +1,4 @@
-import {Await, Link} from 'react-router';
+import {Await, Link, useLocation} from 'react-router';
 import {Suspense, useId} from 'react';
 import type {
   CartApiQueryFragment,
@@ -7,6 +7,8 @@ import type {
 } from 'storefrontapi.generated';
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
+import {WhatsAppButton} from '~/components/folia/WhatsAppButton';
+import {CookieConsent} from '~/components/folia/CookieConsent';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {
@@ -32,6 +34,11 @@ export function PageLayout({
   isLoggedIn,
   publicStoreDomain,
 }: PageLayoutProps) {
+  const {pathname} = useLocation();
+  // Home renders a full-bleed hero under the transparent fixed header; every
+  // other route needs top padding so content clears the fixed header.
+  const isHome = /^\/(?:[a-z]{2}-[a-z]{2}\/?)?$/i.test(pathname);
+
   return (
     <Aside.Provider>
       <CartAside cart={cart} />
@@ -45,12 +52,14 @@ export function PageLayout({
           publicStoreDomain={publicStoreDomain}
         />
       )}
-      <main>{children}</main>
+      <main className={isHome ? undefined : 'pt-[112px]'}>{children}</main>
       <Footer
         footer={footer}
         header={header}
         publicStoreDomain={publicStoreDomain}
       />
+      <WhatsAppButton />
+      <CookieConsent />
     </Aside.Provider>
   );
 }

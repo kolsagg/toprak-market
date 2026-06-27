@@ -9,6 +9,7 @@ import {Aside, useAside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
 import {WhatsAppButton} from '~/components/folia/WhatsAppButton';
 import {CookieConsent} from '~/components/folia/CookieConsent';
+import {RouteProgress} from '~/components/folia/RouteProgress';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {
@@ -47,6 +48,7 @@ export function PageLayout({
 
   return (
     <Aside.Provider>
+      <RouteProgress />
       <CartAside cart={cart} />
       <SearchAside />
       <MobileMenuAside />
@@ -76,7 +78,7 @@ export function PageLayout({
 function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   return (
     <Aside type="cart" heading="SEPET">
-      <Suspense fallback={<p>Loading cart ...</p>}>
+      <Suspense fallback={<p className="p-4 font-sans text-sm text-folia-mist">Sepet yükleniyor…</p>}>
         <Await resolve={cart}>
           {(cart) => {
             return <CartMain cart={cart} layout="aside" />;

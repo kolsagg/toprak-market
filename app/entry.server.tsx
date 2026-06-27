@@ -27,6 +27,13 @@ export default async function handleRequest(
       'https://fonts.googleapis.com',
     ],
     fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+    // Allow the default hero photo (Unsplash) used when no collection image set.
+    imgSrc: [
+      "'self'",
+      'https://cdn.shopify.com',
+      'https://images.unsplash.com',
+      'data:',
+    ],
   });
 
   const body = await renderToReadableStream(

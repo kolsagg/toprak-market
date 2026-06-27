@@ -7,9 +7,11 @@ import {useWishlist, type WishlistItem} from '~/lib/wishlist';
 export function WishlistButton({
   item,
   floating = false,
+  className = '',
 }: {
   item: WishlistItem;
   floating?: boolean;
+  className?: string;
 }) {
   const {has, toggle} = useWishlist();
   const active = has(item.id);
@@ -23,7 +25,7 @@ export function WishlistButton({
       type="button"
       aria-label={active ? 'Favorilerden çıkar' : 'Favorilere ekle'}
       aria-pressed={active}
-      className={base}
+      className={`${base} ${className}`}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();

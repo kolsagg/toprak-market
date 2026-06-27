@@ -90,15 +90,16 @@ export function Header({
     <header
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="fixed inset-x-0 top-0 z-50 text-white"
+      className="fixed inset-x-0 top-0 z-50"
+      style={{color: solid ? 'var(--color-folia-ink)' : '#fff'}}
     >
-      {/* dark curtain (keeps header text white at all times) */}
+      {/* white curtain: text is white over the hero, ink once the curtain shows */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 origin-top bg-folia-ink transition-[transform,box-shadow] duration-500 ease-out"
+        className="pointer-events-none absolute inset-0 origin-top bg-white transition-[transform,box-shadow] duration-500 ease-out"
         style={{
           transform: solid ? 'scaleY(1)' : 'scaleY(0)',
-          boxShadow: solid ? '0 12px 34px rgba(0,0,0,.18)' : 'none',
+          boxShadow: solid ? '0 12px 34px rgba(0,0,0,.07)' : 'none',
         }}
       />
 

@@ -10,6 +10,7 @@ import {useAside} from '~/components/Aside';
 
 interface HeaderProps {
   header: HeaderQuery;
+  announcements?: string[];
   cart: Promise<CartApiQueryFragment | null>;
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
@@ -17,7 +18,8 @@ interface HeaderProps {
 
 type Viewport = 'desktop' | 'mobile';
 
-const ANNOUNCEMENTS = [
+// Shown when the `announcement` metaobject type is undefined or empty.
+const ANNOUNCEMENTS_FALLBACK = [
   '₺2.500 ÜZERİ ÜCRETSİZ KARGO',
   '4.97 / 5 PUAN',
   '1–3 GÜN İÇİNDE TESLİMAT',
@@ -53,12 +55,24 @@ function useHeaderSolid() {
 
 export function Header({
   header,
+  announcements,
   isLoggedIn,
   cart,
   publicStoreDomain,
 }: HeaderProps) {
   const {menu} = header;
   const {solid, scrolled, setHovered} = useHeaderSolid();
+  const messages = announcements?.length
+    ? announcements
+    : ANNOUNCEMENTS_FALLBACK;
+  // The marquee animates translateX(0 → -50%), so the track must be two
+  // identical halves and each half must be wider than the viewport. Repeat the
+  // messages enough times that one half stays wide regardless of how many
+  // messages the merchant entered (2 short messages would otherwise leave a gap).
+  const perHalf = Math.max(4, Math.ceil(12 / messages.length));
+  const half = Array.from({length: perHalf}).flatMap((_, i) =>
+    messages.map((msg, j) => ({msg, k: `${i}-${j}`})),
+  );
 
   return (
     <header
@@ -87,9 +101,9 @@ export function Header({
           }}
         >
           <div className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]">
-            {Array.from({length: 4}).flatMap((_, i) =>
-              ANNOUNCEMENTS.map((msg, j) => (
-                <span key={`${i}-${j}`} className="flex items-center">
+            {['a', 'b'].flatMap((side) =>
+              half.map(({msg, k}) => (
+                <span key={`${side}-${k}`} className="flex items-center">
                   <span className="px-8">{msg}</span>
                   <span className="opacity-45">•</span>
                 </span>

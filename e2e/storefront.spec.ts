@@ -41,9 +41,6 @@ test.describe('Folia storefront', () => {
     ).toBeVisible();
     await expect(page.getByRole('heading', {name: 'Neden Biz?'})).toBeVisible();
     await expect(
-      page.getByRole('heading', {name: 'Görünümü Satın Al'}),
-    ).toBeVisible();
-    await expect(
       page.getByRole('heading', {name: 'Müşterilerimiz Ne Diyor?'}),
     ).toBeVisible();
 

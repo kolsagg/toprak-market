@@ -9,6 +9,12 @@ import type {
 import {MockShopNotice} from '~/components/MockShopNotice';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {getReviews, type Review} from '~/lib/reviews';
+import {
+  getHomeSections,
+  pickSection,
+  pickSections,
+  type HomeSection,
+} from '~/lib/homeSections';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Folia | İç Mekân Bitkileri'}];
@@ -21,13 +27,17 @@ export async function loader(args: Route.LoaderArgs) {
 }
 
 async function loadCriticalData({context}: Route.LoaderArgs) {
-  const [{collections}] = await Promise.all([
+  const [{collections}, homeSections] = await Promise.all([
     context.storefront.query(FEATURED_COLLECTION_QUERY),
+    // Editable home content — falls back to static text when the `home_section`
+    // metaobject type is not defined yet.
+    getHomeSections(context.storefront),
   ]);
 
   return {
     isShopLinked: Boolean(context.env.PUBLIC_STORE_DOMAIN),
     featuredCollection: collections.nodes[0],
+    homeSections,
   };
 }
 
@@ -46,6 +56,10 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
+  const sections = data.homeSections;
+  const hero = pickSection(sections, 'hero');
+  const usps = pickSections(sections, 'usp');
+  const giveaway = pickSection(sections, 'giveaway');
   return (
     <div>
       {data.isShopLinked ? null : (
@@ -53,23 +67,33 @@ export default function Homepage() {
           <MockShopNotice />
         </div>
       )}
-      <Hero collection={data.featuredCollection} />
-      <WhyFolia />
+      <Hero collection={data.featuredCollection} section={hero} />
+      <WhyFolia usps={usps} />
       <ProductGrid products={data.recommendedProducts} />
       <BirthdayPromo />
       <Roomscapes />
-      <ShopTheLook products={data.recommendedProducts} />
       <Testimonials reviews={data.reviews} />
-      <GiveawayMarquee />
+      <GiveawayMarquee section={giveaway} />
     </div>
   );
 }
 
-function Hero({collection}: {collection?: FeaturedCollectionFragment}) {
+function Hero({
+  collection,
+  section,
+}: {
+  collection?: FeaturedCollectionFragment;
+  section?: HomeSection;
+}) {
   const image = collection?.image;
-  const shopHref = collection
-    ? `/collections/${collection.handle}`
-    : '/collections/all';
+  const shopHref =
+    section?.ctaUrl ||
+    (collection ? `/collections/${collection.handle}` : '/collections/all');
+  const eyebrow = section?.eyebrow || 'BİTKİ BAKIMI ARTIK KOLAY';
+  const heading =
+    section?.heading ||
+    'Herkes için bitki ve bahçecilik, gezegen dostu bir şekilde.';
+  const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
   return (
     <section className="relative flex min-h-screen items-center overflow-hidden bg-folia-teal">
       {image ? (
@@ -90,17 +114,17 @@ function Hero({collection}: {collection?: FeaturedCollectionFragment}) {
       />
       <div className="relative z-10 mx-auto w-full max-w-[1560px] px-6 md:px-12">
         <p className="mb-4 font-sans text-[14px] font-medium tracking-[0.32em] text-white">
-          BİTKİ BAKIMI ARTIK KOLAY
+          {eyebrow}
         </p>
         <h1 className="m-0 max-w-[760px] font-display text-[clamp(34px,4.4vw,60px)] font-semibold leading-[1.1] text-white text-pretty">
-          Herkes için bitki ve bahçecilik, gezegen dostu bir şekilde.
+          {heading}
         </h1>
         <Link
           to={shopHref}
           prefetch="intent"
           className="group mt-9 inline-flex items-center gap-3 border-b-2 border-white pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white transition-transform duration-300 hover:-translate-y-[3px]"
         >
-          HEMEN ALIŞVERİŞ
+          {ctaLabel}
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="1.6">
             <line x1="0" y1="7" x2="22" y2="7" />
             <path d="M16 2 L22 7 L16 12" />
@@ -111,7 +135,8 @@ function Hero({collection}: {collection?: FeaturedCollectionFragment}) {
   );
 }
 
-const USPS = [
+// Shown when no `home_section` entries of type `usp` exist.
+const USPS_FALLBACK = [
   {
     title: 'Eşsiz Kalite',
     body: 'Doğrudan en iyi yetiştiricilerden tedarik ediyoruz; en kaliteli bitkileri en uygun fiyatlarla sunuyoruz.',
@@ -126,15 +151,18 @@ const USPS = [
   },
 ];
 
-function WhyFolia() {
+function WhyFolia({usps}: {usps: HomeSection[]}) {
+  const cards = usps.length
+    ? usps.map((u) => ({title: u.heading, body: u.body}))
+    : USPS_FALLBACK;
   return (
     <section className="mx-auto max-w-[1320px] px-6 pt-24 pb-6 text-center md:px-12">
       <h2 className="relative m-0 inline-block font-display text-[clamp(28px,4vw,44px)] font-semibold">
         Neden Biz?
-        <span className="absolute -bottom-3 left-1/3 h-1 w-28 rounded-full bg-folia-gold" />
+        <span className="absolute -bottom-3 left-1/2 h-1 w-28 -translate-x-1/2 rounded-full bg-folia-gold" />
       </h2>
       <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-16">
-        {USPS.map((u) => (
+        {cards.map((u) => (
           <div key={u.title}>
             <LeafIcon />
             <h3 className="mt-3 mb-3 font-display text-[21px] font-semibold">
@@ -258,45 +286,6 @@ function Roomscapes() {
   );
 }
 
-function ShopTheLook({
-  products,
-}: {
-  products: Promise<RecommendedProductsQuery | null>;
-}) {
-  return (
-    <section className="mx-auto max-w-[1320px] px-6 pt-24 pb-10 text-center md:px-12">
-      <h2 className="mb-14 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
-        Görünümü Satın Al
-      </h2>
-      <Suspense fallback={<GridSkeleton />}>
-        <Await resolve={products}>
-          {(response) => (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-              {response?.products.nodes.map((product) =>
-                product.featuredImage ? (
-                  <Link
-                    key={product.id}
-                    to={`/products/${product.handle}`}
-                    prefetch="intent"
-                    className="group block overflow-hidden"
-                  >
-                    <Image
-                      data={product.featuredImage}
-                      aspectRatio="4/5"
-                      sizes="(min-width: 768px) 25vw, 50vw"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </Link>
-                ) : null,
-              )}
-            </div>
-          )}
-        </Await>
-      </Suspense>
-    </section>
-  );
-}
-
 function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
   // Static fallback shown until approved `review` metaobjects exist.
   const fallback = {
@@ -349,17 +338,26 @@ function TestimonialCard({
   );
 }
 
-function GiveawayMarquee() {
-  const msg = 'Her ay düzenlenen bitki çekilişleri için bizi takip et';
+function GiveawayMarquee({section}: {section?: HomeSection}) {
+  const msg =
+    section?.heading ||
+    'Her ay düzenlenen bitki çekilişleri için bizi takip et';
+  // The marquee animates translateX(0 → -50%), so the track must be two
+  // identical halves and each half must be wider than the viewport. Repeat the
+  // message enough times that one half stays wide even for a short message
+  // (otherwise the loop shows a gap and the text appears cut off).
+  const perHalf = 12;
   return (
     <div className="overflow-hidden border-y border-neutral-100 py-6">
       <div className="flex w-max animate-[folia-marquee_32s_linear_infinite] whitespace-nowrap font-display text-[clamp(20px,2.4vw,30px)] font-semibold text-folia-ink">
-        {Array.from({length: 4}).map((_, i) => (
-          <span key={i} className="flex items-center">
-            <span className="px-10">{msg}</span>
-            <span className="opacity-30">✿</span>
-          </span>
-        ))}
+        {['a', 'b'].flatMap((side) =>
+          Array.from({length: perHalf}).map((_, i) => (
+            <span key={`${side}-${i}`} className="flex items-center">
+              <span className="px-10">{msg}</span>
+              <span className="opacity-30">✿</span>
+            </span>
+          )),
+        )}
       </div>
     </div>
   );

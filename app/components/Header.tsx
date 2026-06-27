@@ -79,7 +79,9 @@ export function Header({
   // identical halves and each half must be wider than the viewport. Repeat the
   // messages enough times that one half stays wide regardless of how many
   // messages the merchant entered (2 short messages would otherwise leave a gap).
-  const perHalf = Math.max(4, Math.ceil(12 / messages.length));
+  // Each half must be wider than the widest viewport so the loop never shows a
+  // gap on the right (which looked like a reset). ~24 short items per half.
+  const perHalf = Math.max(8, Math.ceil(24 / messages.length));
   const half = Array.from({length: perHalf}).flatMap((_, i) =>
     messages.map((msg, j) => ({msg, k: `${i}-${j}`})),
   );
@@ -88,16 +90,15 @@ export function Header({
     <header
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="fixed inset-x-0 top-0 z-50"
-      style={{color: solid ? 'var(--color-folia-ink)' : '#fff'}}
+      className="fixed inset-x-0 top-0 z-50 text-white"
     >
-      {/* white curtain */}
+      {/* dark curtain (keeps header text white at all times) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 origin-top bg-white transition-[transform,box-shadow] duration-500 ease-out"
+        className="pointer-events-none absolute inset-0 origin-top bg-folia-ink transition-[transform,box-shadow] duration-500 ease-out"
         style={{
           transform: solid ? 'scaleY(1)' : 'scaleY(0)',
-          boxShadow: solid ? '0 12px 34px rgba(0,0,0,.07)' : 'none',
+          boxShadow: solid ? '0 12px 34px rgba(0,0,0,.18)' : 'none',
         }}
       />
 
@@ -141,9 +142,7 @@ const NAV_ITEM =
   'group relative pb-2 uppercase transition-opacity duration-300 hover:opacity-60';
 
 function NavUnderline() {
-  return (
-    <span className="absolute bottom-0 left-0 h-px w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
-  );
+  return <span className="nav-underline" />;
 }
 
 export function HeaderMenu({viewport}: {viewport: Viewport}) {
@@ -222,8 +221,8 @@ function HeaderCtas({
         aria-label="Favorilerim"
         className="flex h-11 w-11 items-center justify-center"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M12 21s-7.5-4.6-10-9.2C.8 9 2 5.5 5.2 5.5c1.9 0 3.1 1.1 3.8 2.2C9.7 6.6 10.9 5.5 12.8 5.5 16 5.5 17.2 9 16 11.8 13.5 16.4 12 21 12 21z" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+          <path d="M19.5 12.6 12 20l-7.5-7.4a4.6 4.6 0 0 1 0-6.6 4.8 4.8 0 0 1 6.7 0l.8.8.8-.8a4.8 4.8 0 0 1 6.7 0 4.6 4.6 0 0 1 0 6.6Z" />
         </svg>
       </NavLink>
       <NavLink

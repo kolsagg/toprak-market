@@ -672,7 +672,8 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 
-/* Metallic shine sweep on hover (primary buttons). */
+/* Metallic shine sweep that keeps looping while the button is hovered.
+   `--shine` is a lighter tint of the button's own colour (default white). */
 .folia-shine {
   position: relative;
   overflow: hidden;
@@ -685,49 +686,24 @@ button.reset:hover:not(:has(> *)) {
   top: 0;
   left: 0;
   height: 100%;
-  width: 55%;
+  width: 45%;
   background: linear-gradient(
     110deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
+    var(--shine, rgba(255, 255, 255, 0.38)) 50%,
     transparent 100%
   );
-  transform: translateX(-130%) skewX(-18deg);
+  transform: translateX(-160%) skewX(-18deg);
   pointer-events: none;
 }
 
 .folia-shine:hover::after {
-  animation: folia-shine 0.85s ease;
+  animation: folia-shine 1.4s linear infinite;
 }
 
-/* Section CTA: text nudges right on hover; underline wipes out→in L→R.
-   Colour comes from the element's own text-colour utility. */
-.folia-cta {
-  position: relative;
-}
-
-.folia-cta .folia-cta-text {
-  display: inline-block;
-  transition: transform 0.35s ease;
-}
-
-.folia-cta:hover .folia-cta-text {
-  transform: translateX(5px);
-}
-
-.folia-cta .folia-cta-line {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1.5px;
-  width: 100%;
-  background: currentColor;
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-.folia-cta:hover .folia-cta-line {
-  animation: folia-cta-line 0.6s ease;
+/* Shine tuned to a lighter shade of the teal section (for the white button). */
+.folia-shine-teal {
+  --shine: rgba(58, 138, 125, 0.45);
 }
 
 /* Cart drawer: pin the order summary + checkout to the bottom. */

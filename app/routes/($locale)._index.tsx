@@ -148,14 +148,14 @@ function Hero({
         <Link
           to={shopHref}
           prefetch="intent"
-          className="folia-cta mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
+          className="group relative mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
         >
-          <span className="folia-cta-text">{ctaLabel}</span>
-          <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="#fff" strokeWidth="1.6">
+          {ctaLabel}
+          <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">
             <line x1="0" y1="7" x2="22" y2="7" />
             <path d="M16 2 L22 7 L16 12" />
           </svg>
-          <span className="folia-cta-line" />
+          <span className="nav-underline" />
         </Link>
       </div>
     </section>
@@ -396,7 +396,7 @@ function CategoryShowcase({
         <Link
           to={`/collections/${current.handle}`}
           prefetch="intent"
-          className="folia-shine mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:bg-folia-ink hover:text-white"
+          className="folia-shine folia-shine-teal mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:bg-folia-ink hover:text-white"
         >
           KOLEKSİYONU GÖR
         </Link>

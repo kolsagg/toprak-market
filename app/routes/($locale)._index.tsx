@@ -12,6 +12,7 @@ import {WishlistButton} from '~/components/folia/WishlistButton';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
 import {Reveal} from '~/components/folia/Reveal';
+import {HeroCtaLink} from '~/components/folia/HeroCtaLink';
 import {getReviews, type Review} from '~/lib/reviews';
 import {
   getHomeSections,
@@ -145,18 +146,16 @@ function Hero({
         <h1 className="m-0 max-w-[760px] font-display text-[clamp(34px,4.4vw,60px)] font-semibold leading-[1.1] text-white text-pretty">
           {heading}
         </h1>
-        <Link
+        <HeroCtaLink
           to={shopHref}
-          prefetch="intent"
-          className="group relative mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
+          className="mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
         >
           {ctaLabel}
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">
             <line x1="0" y1="7" x2="22" y2="7" />
             <path d="M16 2 L22 7 L16 12" />
           </svg>
-          <span className="nav-underline" />
-        </Link>
+        </HeroCtaLink>
       </div>
     </section>
   );
@@ -227,7 +226,7 @@ function ProductGrid({
         <Link
           to="/collections/all"
           prefetch="intent"
-          className="folia-shine bg-folia-ink px-12 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-teal"
+          className="folia-shine [--shine:#3a8a7d] bg-folia-ink px-12 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
         >
           Tümünü Gör
         </Link>
@@ -270,7 +269,7 @@ function ProductCard({product}: {product: RecommendedProductFragment}) {
             <AddToCartButton
               lines={[{merchandiseId: variant.id, quantity: 1}]}
               onClick={() => open('cart')}
-              className="folia-shine w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-folia-teal"
+              className="folia-shine [--shine:#3a8a7d] w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white"
             >
               Sepete Ekle
             </AddToCartButton>
@@ -318,7 +317,7 @@ function GiftingSection() {
           <Link
             to="/collections/all"
             prefetch="intent"
-            className="folia-shine mt-8 inline-block bg-folia-ink px-10 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-teal"
+            className="folia-shine [--shine:#3a8a7d] mt-8 inline-block bg-folia-ink px-10 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
           >
             Keşfetmeye Başla
           </Link>
@@ -396,7 +395,7 @@ function CategoryShowcase({
         <Link
           to={`/collections/${current.handle}`}
           prefetch="intent"
-          className="folia-shine folia-shine-teal mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:bg-folia-ink hover:text-white"
+          className="folia-shine [--shine:#3a8a7d] mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition-colors hover:text-white"
         >
           KOLEKSİYONU GÖR
         </Link>

@@ -672,38 +672,24 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 
-/* Metallic shine sweep that keeps looping while the button is hovered.
-   `--shine` is a lighter tint of the button's own colour (default white). */
+/* Hover "fill": a bar in the button's hover colour (`--shine`) that sweeps in
+   left→right once and stays while the cursor is on the button (empties on
+   leave). The fill paints over the button background but under the text. */
 .folia-shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.folia-shine::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 45%;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    var(--shine, rgba(255, 255, 255, 0.38)) 50%,
-    transparent 100%
+  background-image: linear-gradient(
+    var(--shine, rgba(255, 255, 255, 0.25)),
+    var(--shine, rgba(255, 255, 255, 0.25))
   );
-  transform: translateX(-160%) skewX(-18deg);
-  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition:
+    background-size 0.5s ease,
+    color 0.3s ease;
 }
 
-.folia-shine:hover::after {
-  animation: folia-shine 1.4s linear infinite;
-}
-
-/* Shine tuned to a lighter shade of the teal section (for the white button). */
-.folia-shine-teal {
-  --shine: rgba(58, 138, 125, 0.45);
+.folia-shine:hover {
+  background-size: 100% 100%;
 }
 
 /* Cart drawer: pin the order summary + checkout to the bottom. */
@@ -740,7 +726,30 @@ button.reset:hover:not(:has(> *)) {
   transition: transform 0.45s ease;
 }
 
-.group:hover .nav-underline {
+.group:hover .nav-underline,
+.group:focus-visible .nav-underline,
+.active .nav-underline {
   transform: scaleX(1);
   transform-origin: left;
+}
+
+/* Hero CTA underline: always shown; disappears+reappears L→R on enter and
+   R→L on leave (the animation class is toggled from React). */
+.hcta-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.hcta-line.hcta-enter {
+  animation: folia-cta-line 0.7s ease;
+}
+
+.hcta-line.hcta-leave {
+  animation: folia-cta-line-rev 0.7s ease;
 }

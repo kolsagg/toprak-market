@@ -138,7 +138,7 @@ function CartEmpty({layout}: {layout: CartMainProps['layout']}) {
         to="/collections/all"
         onClick={close}
         prefetch="viewport"
-        className="folia-shine bg-folia-teal px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-white transition hover:bg-folia-teal-dark"
+        className="folia-shine [--shine:#2f6f63] bg-folia-teal px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-white"
       >
         ALIŞVERİŞE BAŞLA
       </Link>

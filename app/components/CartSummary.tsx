@@ -54,7 +54,7 @@ function CartCheckoutActions({checkoutUrl}: {checkoutUrl?: string}) {
     <a
       href={checkoutUrl}
       target="_self"
-      className="folia-shine mt-5 block bg-folia-teal py-4 text-center font-sans text-[13px] font-semibold tracking-[0.2em] text-white transition hover:bg-folia-teal-dark"
+      className="folia-shine [--shine:#2f6f63] mt-5 block bg-folia-teal py-4 text-center font-sans text-[13px] font-semibold tracking-[0.2em] text-white"
     >
       ÖDEMEYE GEÇ &rarr;
     </a>

@@ -226,7 +226,7 @@ function ProductGrid({
         <Link
           to="/collections/all"
           prefetch="intent"
-          className="folia-shine [--shine:#3a8a7d] bg-folia-ink px-12 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
+          className="folia-shine bg-folia-ink px-12 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
         >
           Tümünü Gör
         </Link>
@@ -269,7 +269,7 @@ function ProductCard({product}: {product: RecommendedProductFragment}) {
             <AddToCartButton
               lines={[{merchandiseId: variant.id, quantity: 1}]}
               onClick={() => open('cart')}
-              className="folia-shine [--shine:#3a8a7d] w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white"
+              className="folia-shine w-full bg-folia-ink py-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white"
             >
               Sepete Ekle
             </AddToCartButton>
@@ -317,7 +317,7 @@ function GiftingSection() {
           <Link
             to="/collections/all"
             prefetch="intent"
-            className="folia-shine [--shine:#3a8a7d] mt-8 inline-block bg-folia-ink px-10 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
+            className="folia-shine mt-8 inline-block bg-folia-ink px-10 py-4 font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
           >
             Keşfetmeye Başla
           </Link>
@@ -395,7 +395,7 @@ function CategoryShowcase({
         <Link
           to={`/collections/${current.handle}`}
           prefetch="intent"
-          className="folia-shine [--shine:#3a8a7d] mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition-colors hover:text-white"
+          className="folia-shine [--shine:#3a8a7d73] mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal"
         >
           KOLEKSİYONU GÖR
         </Link>

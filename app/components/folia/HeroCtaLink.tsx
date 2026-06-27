@@ -22,9 +22,11 @@ export function HeroCtaLink({
       prefetch="intent"
       onMouseEnter={() => setAnim('enter')}
       onMouseLeave={() => setAnim('leave')}
-      className={`relative ${className}`}
+      className={`folia-hcta relative ${className}`}
     >
-      {children}
+      <span className="hcta-text inline-flex items-center gap-3">
+        {children}
+      </span>
       <span
         aria-hidden
         className={`hcta-line ${

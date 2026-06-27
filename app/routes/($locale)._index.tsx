@@ -148,7 +148,7 @@ function Hero({
         </h1>
         <HeroCtaLink
           to={shopHref}
-          className="mt-9 inline-flex items-center gap-3 pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
+          className="mt-9 inline-block pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
         >
           {ctaLabel}
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">

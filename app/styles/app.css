@@ -672,24 +672,38 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 
-/* Hover "fill": a bar in the button's hover colour (`--shine`) that sweeps in
-   left→right once and stays while the cursor is on the button (empties on
-   leave). The fill paints over the button background but under the text. */
+/* On hover the button dims slightly and a low-opacity metallic gloss sweeps
+   left→right continuously. */
 .folia-shine {
-  background-image: linear-gradient(
-    var(--shine, rgba(255, 255, 255, 0.25)),
-    var(--shine, rgba(255, 255, 255, 0.25))
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: opacity 0.3s ease;
+}
+
+.folia-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
   );
-  background-repeat: no-repeat;
-  background-position: left center;
-  background-size: 0% 100%;
-  transition:
-    background-size 0.5s ease,
-    color 0.3s ease;
+  transform: translateX(-160%) skewX(-18deg);
+  pointer-events: none;
 }
 
 .folia-shine:hover {
-  background-size: 100% 100%;
+  opacity: 0.9;
+}
+
+.folia-shine:hover::after {
+  animation: folia-shine 1.3s linear infinite;
 }
 
 /* Cart drawer: pin the order summary + checkout to the bottom. */
@@ -752,4 +766,13 @@ button.reset:hover:not(:has(> *)) {
 
 .hcta-line.hcta-leave {
   animation: folia-cta-line-rev 0.7s ease;
+}
+
+/* Hero CTA text nudges right on hover, returns on leave. */
+.hcta-text {
+  transition: transform 0.35s ease;
+}
+
+.folia-hcta:hover .hcta-text {
+  transform: translateX(5px);
 }

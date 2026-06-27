@@ -391,9 +391,9 @@ const FALLBACK_HEADER_MENU = {
       id: 'folia-drop',
       resourceId: null,
       tags: [],
-      title: 'Bitki Drop',
+      title: 'Fırsatlar',
       type: 'HTTP',
-      url: '/collections/all',
+      url: '/firsatlar',
       items: [],
     },
     {

@@ -4,7 +4,7 @@ import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.article.title ?? ''} article`}];
+  return [{title: `Folia | ${data?.article.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -69,28 +69,42 @@ export default function Article() {
   const {article} = useLoaderData<typeof loader>();
   const {title, image, contentHtml, author} = article;
 
-  const publishedDate = new Intl.DateTimeFormat('en-US', {
+  const publishedDate = new Intl.DateTimeFormat('tr-TR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   }).format(new Date(article.publishedAt));
 
   return (
-    <div className="article">
-      <h1>
-        {title}
-        <div>
-          <time dateTime={article.publishedAt}>{publishedDate}</time> &middot;{' '}
-          <address>{author?.name}</address>
+    <article className="mx-auto max-w-[820px] px-6 py-12 md:px-12">
+      <header className="mb-8">
+        <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+          {title}
+        </h1>
+        <div className="mt-3 font-sans text-[14px] text-folia-mist">
+          <time dateTime={article.publishedAt}>{publishedDate}</time>
+          {author?.name ? (
+            <>
+              {' · '}
+              <address className="inline not-italic">{author.name}</address>
+            </>
+          ) : null}
         </div>
-      </h1>
+      </header>
 
-      {image && <Image data={image} sizes="90vw" loading="eager" />}
+      {image && (
+        <Image
+          data={image}
+          sizes="90vw"
+          loading="eager"
+          className="mb-8 w-full object-cover"
+        />
+      )}
       <div
         dangerouslySetInnerHTML={{__html: contentHtml}}
-        className="article"
+        className="font-sans text-[15px] leading-relaxed text-folia-ink [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-[22px] [&_h2]:font-semibold [&_p]:mb-4 [&_a]:text-folia-teal [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1 [&_img]:my-6"
       />
-    </div>
+    </article>
   );
 }
 

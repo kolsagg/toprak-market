@@ -96,7 +96,7 @@ test.describe('Folia storefront', () => {
     await expect(page).toHaveURL(/\/products\//);
     await waitForHydration(page);
 
-    const addToCart = page.getByRole('button', {name: /add to cart/i});
+    const addToCart = page.getByRole('button', {name: /sepete ekle/i});
     await expect(addToCart).toBeEnabled();
     await addToCart.click();
 
@@ -108,7 +108,7 @@ test.describe('Folia storefront', () => {
     await page.goto('/cart');
     // A visible checkout link on /cart proves the cart is non-empty/functional.
     await expect(
-      page.getByRole('link', {name: /continue to checkout/i}),
+      page.getByRole('link', {name: /ödemeye geç/i}),
     ).toBeVisible({timeout: 15_000});
   });
 
@@ -119,7 +119,7 @@ test.describe('Folia storefront', () => {
     await page.locator('main a[href*="/products/"]').first().click();
     await expect(page).toHaveURL(/\/products\//);
     await expect(
-      page.getByRole('heading', {name: 'Benzer Bitkiler'}),
+      page.getByRole('heading', {name: 'Benzer Ürünler'}),
     ).toBeVisible();
     await waitForHydration(page);
     await expect
@@ -174,6 +174,12 @@ test.describe('Folia storefront', () => {
 
     await page.goto('/iletisim');
     await expect(page.getByRole('heading', {name: 'İletişim'})).toBeVisible();
+
+    // Fırsatlar (deals) renders its heading even with no active campaign.
+    await page.goto('/firsatlar');
+    await expect(
+      page.getByRole('heading', {name: 'Fırsatlar'}),
+    ).toBeVisible();
   });
 });
 

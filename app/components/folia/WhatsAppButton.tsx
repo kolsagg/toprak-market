@@ -3,7 +3,7 @@
  * Number is a placeholder — replace WHATSAPP_NUMBER with the store's line.
  */
 const WHATSAPP_NUMBER = '905555555555'; // TODO: gerçek numarayla değiştir
-const PREFILL = 'Merhaba, bitki seçiminde yardım alabilir miyim?';
+const PREFILL = 'Merhaba, ürün seçiminde yardım alabilir miyim?';
 
 export function WhatsAppButton() {
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(

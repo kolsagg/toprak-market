@@ -165,7 +165,7 @@ function NewsletterColumn() {
         </button>
       </form>
       <p className="mt-4 max-w-[330px] font-sans text-[13px] leading-relaxed text-neutral-400">
-        Ücretsiz üyeliğimize katıl; özel fırsatlar, yeni bitkiler ve
+        Ücretsiz üyeliğimize katıl; özel fırsatlar, yeni ürünler ve
         etkinliklerden ilk sen haberdar ol.
       </p>
     </div>
@@ -177,5 +177,5 @@ const FALLBACK_SHOP_LINKS: FooterLink[] = [
   {label: 'Çok Satanlar', url: '/collections/all'},
   {label: 'Hediyeler', url: '/collections/all'},
   {label: 'İndirimler', url: '/collections/all'},
-  {label: 'Bitki Drop', url: '/collections/all'},
+  {label: 'Fırsatlar', url: '/firsatlar'},
 ];

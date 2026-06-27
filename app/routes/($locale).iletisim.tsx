@@ -13,7 +13,7 @@ export default function Iletisim() {
         İletişim
       </h1>
       <p className="mb-10 max-w-xl font-sans text-[15px] leading-relaxed text-folia-mist">
-        Bitki seçimi, sipariş ya da bakım konusunda yardıma mı ihtiyacın var?
+        Ürün seçimi, sipariş ya da bakım konusunda yardıma mı ihtiyacın var?
         Aşağıdaki kanallardan bize ulaşabilirsin; genellikle aynı gün içinde
         yanıt veriyoruz.
       </p>

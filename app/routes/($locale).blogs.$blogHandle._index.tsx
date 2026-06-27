@@ -6,7 +6,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.blog.title ?? ''} blog`}];
+  return [{title: `Folia | ${data?.blog.title ?? 'Keşfet'}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -65,19 +65,22 @@ export default function Blog() {
   const {articles} = blog;
 
   return (
-    <div className="blog">
-      <h1>{blog.title}</h1>
-      <div className="blog-grid">
-        <PaginatedResourceSection<ArticleItemFragment> connection={articles}>
-          {({node: article, index}) => (
-            <ArticleItem
-              article={article}
-              key={article.id}
-              loading={index < 2 ? 'eager' : 'lazy'}
-            />
-          )}
-        </PaginatedResourceSection>
-      </div>
+    <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h1 className="mb-10 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        {blog.title}
+      </h1>
+      <PaginatedResourceSection<ArticleItemFragment>
+        connection={articles}
+        resourcesClassName="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {({node: article, index}) => (
+          <ArticleItem
+            article={article}
+            key={article.id}
+            loading={index < 2 ? 'eager' : 'lazy'}
+          />
+        )}
+      </PaginatedResourceSection>
     </div>
   );
 }
@@ -89,27 +92,36 @@ function ArticleItem({
   article: ArticleItemFragment;
   loading?: HTMLImageElement['loading'];
 }) {
-  const publishedAt = new Intl.DateTimeFormat('en-US', {
+  const publishedAt = new Intl.DateTimeFormat('tr-TR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   }).format(new Date(article.publishedAt!));
   return (
-    <div className="blog-article" key={article.id}>
-      <Link to={`/blogs/${article.blog.handle}/${article.handle}`}>
+    <div key={article.id}>
+      <Link
+        to={`/blogs/${article.blog.handle}/${article.handle}`}
+        prefetch="intent"
+        className="group block"
+      >
         {article.image && (
-          <div className="blog-article-image">
+          <div className="overflow-hidden">
             <Image
               alt={article.image.altText || article.title}
               aspectRatio="3/2"
               data={article.image}
               loading={loading}
               sizes="(min-width: 768px) 50vw, 100vw"
+              className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           </div>
         )}
-        <h3>{article.title}</h3>
-        <small>{publishedAt}</small>
+        <h3 className="mt-4 font-display text-[18px] font-medium">
+          {article.title}
+        </h3>
+        <small className="mt-1 block font-sans text-[13px] text-folia-mist">
+          {publishedAt}
+        </small>
       </Link>
     </div>
   );

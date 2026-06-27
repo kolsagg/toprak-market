@@ -2,6 +2,10 @@ import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/($locale).policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
 
+export const meta: Route.MetaFunction = () => {
+  return [{title: 'Folia | Yasal Bilgiler'}];
+};
+
 export async function loader({context}: Route.LoaderArgs) {
   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
 
@@ -25,13 +29,23 @@ export default function Policies() {
   const {policies} = useLoaderData<typeof loader>();
 
   return (
-    <div className="policies">
-      <h1>Policies</h1>
-      <div>
+    <div className="mx-auto max-w-[820px] px-6 py-12 md:px-12">
+      <h1 className="mb-10 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Yasal Bilgiler
+      </h1>
+      <div className="divide-y divide-neutral-200 border-y border-neutral-200">
         {policies.map((policy) => (
-          <fieldset key={policy.id}>
-            <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
-          </fieldset>
+          <Link
+            key={policy.id}
+            to={`/policies/${policy.handle}`}
+            prefetch="intent"
+            className="flex items-center justify-between py-4 font-sans text-[15px] transition hover:text-folia-teal"
+          >
+            {policy.title}
+            <span aria-hidden="true" className="text-folia-mist">
+              →
+            </span>
+          </Link>
         ))}
       </div>
     </div>

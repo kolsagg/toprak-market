@@ -69,7 +69,7 @@ export function PageLayout({
 
 function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   return (
-    <Aside type="cart" heading="CART">
+    <Aside type="cart" heading="SEPET">
       <Suspense fallback={<p>Loading cart ...</p>}>
         <Await resolve={cart}>
           {(cart) => {
@@ -84,25 +84,28 @@ function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
 function SearchAside() {
   const queriesDatalistId = useId();
   return (
-    <Aside type="search" heading="SEARCH">
+    <Aside type="search" heading="ARAMA">
       <div className="predictive-search">
-        <br />
         <SearchFormPredictive>
           {({fetchResults, goToSearch, inputRef}) => (
-            <>
+            <div className="flex items-center gap-3 border-b border-neutral-300 pb-2">
               <input
                 name="q"
                 onChange={fetchResults}
                 onFocus={fetchResults}
-                placeholder="Search"
+                placeholder="Ürün, kategori veya rehber ara…"
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
-                className="text-base"
+                className="flex-1 bg-transparent font-sans text-base outline-none"
               />
-              &nbsp;
-              <button onClick={goToSearch}>Search</button>
-            </>
+              <button
+                onClick={goToSearch}
+                className="font-sans text-[13px] font-semibold tracking-[0.18em] text-folia-teal transition hover:text-folia-teal-dark"
+              >
+                ARA
+              </button>
+            </div>
           )}
         </SearchFormPredictive>
 
@@ -111,7 +114,11 @@ function SearchAside() {
             const {articles, collections, pages, products, queries} = items;
 
             if (state === 'loading' && term.current) {
-              return <div>Loading...</div>;
+              return (
+                <div className="mt-6 font-sans text-[14px] text-folia-mist">
+                  Yükleniyor…
+                </div>
+              );
             }
 
             if (!total) {
@@ -148,11 +155,9 @@ function SearchAside() {
                   <Link
                     onClick={closeSearch}
                     to={`${SEARCH_ENDPOINT}?q=${term.current}`}
+                    className="mt-4 inline-block font-sans text-[14px] font-medium text-folia-teal"
                   >
-                    <p>
-                      View all results for <q>{term.current}</q>
-                      &nbsp; →
-                    </p>
+                    <q>{term.current}</q> için tüm sonuçlar &rarr;
                   </Link>
                 ) : null}
               </>
@@ -174,7 +179,7 @@ function MobileMenuAside({
   return (
     header.menu &&
     header.shop.primaryDomain?.url && (
-      <Aside type="mobile" heading="MENU">
+      <Aside type="mobile" heading="MENÜ">
         <HeaderMenu
           menu={header.menu}
           viewport="mobile"

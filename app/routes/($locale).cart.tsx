@@ -5,7 +5,7 @@ import {CartForm} from '@shopify/hydrogen';
 import {CartMain} from '~/components/CartMain';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Cart`}];
+  return [{title: `Folia | Sepet`}];
 };
 
 export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;
@@ -105,8 +105,10 @@ export default function Cart() {
   const cart = useLoaderData<typeof loader>();
 
   return (
-    <div className="cart">
-      <h1>Cart</h1>
+    <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+      <h1 className="mb-8 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        Sepet
+      </h1>
       <CartMain layout="page" cart={cart} />
     </div>
   );

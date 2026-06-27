@@ -8,7 +8,7 @@ type SelectedPolicies = keyof Pick<
 >;
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.policy.title ?? ''}`}];
+  return [{title: `Folia | ${data?.policy.title ?? ''}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {
@@ -45,15 +45,23 @@ export default function Policy() {
   const {policy} = useLoaderData<typeof loader>();
 
   return (
-    <div className="policy">
-      <br />
-      <br />
-      <div>
-        <Link to="/policies">← Back to Policies</Link>
+    <div className="mx-auto max-w-[820px] px-6 py-12 md:px-12">
+      <div className="mb-6">
+        <Link
+          to="/policies"
+          prefetch="intent"
+          className="font-sans text-[15px] transition hover:text-folia-teal"
+        >
+          ← Yasal Bilgiler
+        </Link>
       </div>
-      <br />
-      <h1>{policy.title}</h1>
-      <div dangerouslySetInnerHTML={{__html: policy.body}} />
+      <h1 className="mb-8 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+        {policy.title}
+      </h1>
+      <div
+        className="font-sans text-[15px] leading-relaxed text-folia-ink [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-[22px] [&_h2]:font-semibold [&_p]:mb-4 [&_a]:text-folia-teal [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1"
+        dangerouslySetInnerHTML={{__html: policy.body}}
+      />
     </div>
   );
 }

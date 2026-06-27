@@ -28,7 +28,7 @@ export type ActionResponse = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Addresses'}];
+  return [{title: 'Folia | Adreslerim'}];
 };
 
 export async function loader({context}: Route.LoaderArgs) {
@@ -261,19 +261,22 @@ export default function Addresses() {
   const {defaultAddress, addresses} = customer;
 
   return (
-    <div className="account-addresses">
-      <h2>Addresses</h2>
-      <br />
-      <div>
+    <div className="max-w-[680px]">
+      <h2 className="font-display text-[20px] font-semibold">Adreslerim</h2>
+      <div className="mt-6">
         <div>
-          <legend>Create address</legend>
-          <NewAddressForm key={addresses.nodes.length} />
+          <h3 className="font-display text-[16px] font-semibold">
+            Yeni Adres Ekle
+          </h3>
+          <div className="mt-4">
+            <NewAddressForm key={addresses.nodes.length} />
+          </div>
         </div>
-        <br />
-        <hr />
-        <br />
+        <hr className="my-10 border-neutral-200" />
         {!addresses.nodes.length ? (
-          <p>You have no addresses saved.</p>
+          <p className="font-sans text-[14px] text-folia-mist">
+            Kayıtlı adresin yok.
+          </p>
         ) : (
           <ExistingAddresses
             addresses={addresses}
@@ -307,13 +310,14 @@ function NewAddressForm() {
       defaultAddress={null}
     >
       {({stateForMethod}) => (
-        <div>
+        <div className="mt-2">
           <button
             disabled={stateForMethod('POST') !== 'idle'}
             formMethod="POST"
             type="submit"
+            className="bg-folia-teal px-8 py-3 font-sans text-[13px] font-semibold tracking-[0.18em] text-white transition hover:bg-folia-teal-dark disabled:opacity-50"
           >
-            {stateForMethod('POST') !== 'idle' ? 'Creating' : 'Create'}
+            {stateForMethod('POST') !== 'idle' ? 'EKLENİYOR' : 'EKLE'}
           </button>
         </div>
       )}
@@ -327,34 +331,40 @@ function ExistingAddresses({
 }: Pick<CustomerFragment, 'addresses' | 'defaultAddress'>) {
   return (
     <div>
-      <legend>Existing addresses</legend>
-      {addresses.nodes.map((address) => (
-        <AddressForm
-          key={address.id}
-          addressId={address.id}
-          address={address}
-          defaultAddress={defaultAddress}
-        >
-          {({stateForMethod}) => (
-            <div>
-              <button
-                disabled={stateForMethod('PUT') !== 'idle'}
-                formMethod="PUT"
-                type="submit"
-              >
-                {stateForMethod('PUT') !== 'idle' ? 'Saving' : 'Save'}
-              </button>
-              <button
-                disabled={stateForMethod('DELETE') !== 'idle'}
-                formMethod="DELETE"
-                type="submit"
-              >
-                {stateForMethod('DELETE') !== 'idle' ? 'Deleting' : 'Delete'}
-              </button>
-            </div>
-          )}
-        </AddressForm>
-      ))}
+      <h3 className="font-display text-[16px] font-semibold">
+        Kayıtlı Adreslerim
+      </h3>
+      <div className="mt-4 space-y-10">
+        {addresses.nodes.map((address) => (
+          <AddressForm
+            key={address.id}
+            addressId={address.id}
+            address={address}
+            defaultAddress={defaultAddress}
+          >
+            {({stateForMethod}) => (
+              <div className="mt-2 flex gap-3">
+                <button
+                  disabled={stateForMethod('PUT') !== 'idle'}
+                  formMethod="PUT"
+                  type="submit"
+                  className="bg-folia-teal px-8 py-3 font-sans text-[13px] font-semibold tracking-[0.18em] text-white transition hover:bg-folia-teal-dark disabled:opacity-50"
+                >
+                  {stateForMethod('PUT') !== 'idle' ? 'KAYDEDİLİYOR' : 'KAYDET'}
+                </button>
+                <button
+                  disabled={stateForMethod('DELETE') !== 'idle'}
+                  formMethod="DELETE"
+                  type="submit"
+                  className="border border-neutral-300 px-6 py-3 font-sans text-[13px] font-semibold tracking-[0.1em] text-folia-terracotta transition hover:bg-neutral-50 disabled:opacity-50"
+                >
+                  {stateForMethod('DELETE') !== 'idle' ? 'SİLİNİYOR' : 'SİL'}
+                </button>
+              </div>
+            )}
+          </AddressForm>
+        ))}
+      </div>
     </div>
   );
 }
@@ -376,140 +386,199 @@ export function AddressForm({
   const action = useActionData<ActionResponse>();
   const error = action?.error?.[addressId];
   const isDefaultAddress = defaultAddress?.id === addressId;
+  const labelClass =
+    'mb-1 block font-sans text-[13px] font-medium text-folia-mist';
+  const inputClass =
+    'w-full border border-neutral-300 bg-white px-3 py-2.5 font-sans text-base outline-none focus:border-folia-teal';
   return (
     <Form id={addressId}>
-      <fieldset>
+      <fieldset className="m-0 grid grid-cols-1 gap-4 border-0 p-0 sm:grid-cols-2">
         <input type="hidden" name="addressId" defaultValue={addressId} />
-        <label htmlFor="firstName">First name*</label>
-        <input
-          aria-label="First name"
-          autoComplete="given-name"
-          defaultValue={address?.firstName ?? ''}
-          id="firstName"
-          name="firstName"
-          placeholder="First name"
-          required
-          type="text"
-        />
-        <label htmlFor="lastName">Last name*</label>
-        <input
-          aria-label="Last name"
-          autoComplete="family-name"
-          defaultValue={address?.lastName ?? ''}
-          id="lastName"
-          name="lastName"
-          placeholder="Last name"
-          required
-          type="text"
-        />
-        <label htmlFor="company">Company</label>
-        <input
-          aria-label="Company"
-          autoComplete="organization"
-          defaultValue={address?.company ?? ''}
-          id="company"
-          name="company"
-          placeholder="Company"
-          type="text"
-        />
-        <label htmlFor="address1">Address line*</label>
-        <input
-          aria-label="Address line 1"
-          autoComplete="address-line1"
-          defaultValue={address?.address1 ?? ''}
-          id="address1"
-          name="address1"
-          placeholder="Address line 1*"
-          required
-          type="text"
-        />
-        <label htmlFor="address2">Address line 2</label>
-        <input
-          aria-label="Address line 2"
-          autoComplete="address-line2"
-          defaultValue={address?.address2 ?? ''}
-          id="address2"
-          name="address2"
-          placeholder="Address line 2"
-          type="text"
-        />
-        <label htmlFor="city">City*</label>
-        <input
-          aria-label="City"
-          autoComplete="address-level2"
-          defaultValue={address?.city ?? ''}
-          id="city"
-          name="city"
-          placeholder="City"
-          required
-          type="text"
-        />
-        <label htmlFor="zoneCode">State / Province*</label>
-        <input
-          aria-label="State/Province"
-          autoComplete="address-level1"
-          defaultValue={address?.zoneCode ?? ''}
-          id="zoneCode"
-          name="zoneCode"
-          placeholder="State / Province"
-          required
-          type="text"
-        />
-        <label htmlFor="zip">Zip / Postal Code*</label>
-        <input
-          aria-label="Zip"
-          autoComplete="postal-code"
-          defaultValue={address?.zip ?? ''}
-          id="zip"
-          name="zip"
-          placeholder="Zip / Postal Code"
-          required
-          type="text"
-        />
-        <label htmlFor="territoryCode">Country Code*</label>
-        <input
-          aria-label="Country code"
-          autoComplete="country"
-          defaultValue={address?.territoryCode ?? ''}
-          id="territoryCode"
-          name="territoryCode"
-          placeholder="Country"
-          required
-          type="text"
-          maxLength={2}
-        />
-        <label htmlFor="phoneNumber">Phone</label>
-        <input
-          aria-label="Phone Number"
-          autoComplete="tel"
-          defaultValue={address?.phoneNumber ?? ''}
-          id="phoneNumber"
-          name="phoneNumber"
-          placeholder="+16135551111"
-          pattern="^\+?[1-9]\d{3,14}$"
-          type="tel"
-        />
         <div>
+          <label htmlFor="firstName" className={labelClass}>
+            Ad*
+          </label>
+          <input
+            aria-label="Ad"
+            autoComplete="given-name"
+            defaultValue={address?.firstName ?? ''}
+            id="firstName"
+            name="firstName"
+            placeholder="Ad"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="lastName" className={labelClass}>
+            Soyad*
+          </label>
+          <input
+            aria-label="Soyad"
+            autoComplete="family-name"
+            defaultValue={address?.lastName ?? ''}
+            id="lastName"
+            name="lastName"
+            placeholder="Soyad"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="company" className={labelClass}>
+            Firma
+          </label>
+          <input
+            aria-label="Firma"
+            autoComplete="organization"
+            defaultValue={address?.company ?? ''}
+            id="company"
+            name="company"
+            placeholder="Firma"
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="address1" className={labelClass}>
+            Adres satırı*
+          </label>
+          <input
+            aria-label="Adres satırı 1"
+            autoComplete="address-line1"
+            defaultValue={address?.address1 ?? ''}
+            id="address1"
+            name="address1"
+            placeholder="Adres satırı 1*"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="address2" className={labelClass}>
+            Adres satırı 2
+          </label>
+          <input
+            aria-label="Adres satırı 2"
+            autoComplete="address-line2"
+            defaultValue={address?.address2 ?? ''}
+            id="address2"
+            name="address2"
+            placeholder="Adres satırı 2"
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="city" className={labelClass}>
+            Şehir*
+          </label>
+          <input
+            aria-label="Şehir"
+            autoComplete="address-level2"
+            defaultValue={address?.city ?? ''}
+            id="city"
+            name="city"
+            placeholder="Şehir"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="zoneCode" className={labelClass}>
+            İl / Bölge*
+          </label>
+          <input
+            aria-label="İl/Bölge"
+            autoComplete="address-level1"
+            defaultValue={address?.zoneCode ?? ''}
+            id="zoneCode"
+            name="zoneCode"
+            placeholder="İl / Bölge"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="zip" className={labelClass}>
+            Posta Kodu*
+          </label>
+          <input
+            aria-label="Posta kodu"
+            autoComplete="postal-code"
+            defaultValue={address?.zip ?? ''}
+            id="zip"
+            name="zip"
+            placeholder="Posta Kodu"
+            required
+            type="text"
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="territoryCode" className={labelClass}>
+            Ülke Kodu*
+          </label>
+          <input
+            aria-label="Ülke kodu"
+            autoComplete="country"
+            defaultValue={address?.territoryCode ?? ''}
+            id="territoryCode"
+            name="territoryCode"
+            placeholder="Ülke"
+            required
+            type="text"
+            maxLength={2}
+            className={inputClass}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="phoneNumber" className={labelClass}>
+            Telefon
+          </label>
+          <input
+            aria-label="Telefon Numarası"
+            autoComplete="tel"
+            defaultValue={address?.phoneNumber ?? ''}
+            id="phoneNumber"
+            name="phoneNumber"
+            placeholder="+905555555555"
+            pattern="^\+?[1-9]\d{3,14}$"
+            type="tel"
+            className={inputClass}
+          />
+        </div>
+        <div className="flex items-center gap-2 sm:col-span-2">
           <input
             defaultChecked={isDefaultAddress}
             id="defaultAddress"
             name="defaultAddress"
             type="checkbox"
+            className="h-4 w-4 accent-folia-teal"
           />
-          <label htmlFor="defaultAddress">Set as default address</label>
+          <label
+            htmlFor="defaultAddress"
+            className="font-sans text-[14px] text-folia-ink"
+          >
+            Varsayılan adres olarak ayarla
+          </label>
         </div>
         {error ? (
-          <p>
-            <mark>
-              <small>{error}</small>
-            </mark>
+          <p className="font-sans text-[14px] text-folia-terracotta sm:col-span-2">
+            {error}
           </p>
-        ) : (
-          <br />
-        )}
-        {children({
-          stateForMethod: (method) => (formMethod === method ? state : 'idle'),
-        })}
+        ) : null}
+        <div className="sm:col-span-2">
+          {children({
+            stateForMethod: (method) =>
+              formMethod === method ? state : 'idle',
+          })}
+        </div>
       </fieldset>
     </Form>
   );

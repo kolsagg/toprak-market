@@ -23,7 +23,7 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
-    {title: `Hydrogen | ${data?.product.title ?? ''}`},
+    {title: `Folia | ${data?.product.title ?? ''}`},
     {
       rel: 'canonical',
       href: `/products/${data?.product.handle}`,
@@ -280,7 +280,7 @@ function RecommendedProducts({
   return (
     <section className="mx-auto max-w-[1320px] px-6 py-16 md:px-12">
       <h2 className="mb-10 font-display text-[clamp(24px,3vw,34px)] font-semibold">
-        Benzer Bitkiler
+        Benzer Ürünler
       </h2>
       <Suspense
         fallback={

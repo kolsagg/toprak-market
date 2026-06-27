@@ -8,7 +8,7 @@ import type {
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Order ${data?.order?.name}`}];
+  return [{title: `Folia | Sipariş ${data?.order?.name}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {
@@ -82,42 +82,53 @@ export default function OrderRoute() {
     fulfillmentStatus,
   } = useLoaderData<typeof loader>();
   return (
-    <div className="account-order">
-      <h2>Order {order.name}</h2>
-      <p>Placed on {new Date(order.processedAt!).toDateString()}</p>
+    <div>
+      <h2 className="font-display text-[20px] font-semibold">
+        Sipariş {order.name}
+      </h2>
+      <p className="mt-1 font-sans text-[14px] text-folia-mist">
+        {new Date(order.processedAt!).toLocaleDateString('tr-TR')} tarihinde
+        verildi
+      </p>
       {order.confirmationNumber && (
-        <p>Confirmation: {order.confirmationNumber}</p>
+        <p className="font-sans text-[14px] text-folia-mist">
+          Onay: {order.confirmationNumber}
+        </p>
       )}
-      <br />
-      <div>
-        <table>
+      <div className="mt-8">
+        <table className="w-full border-collapse font-sans text-[14px]">
           <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Price</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Total</th>
+            <tr className="border-b border-neutral-200 text-left text-[12px] uppercase tracking-wide text-folia-mist">
+              <th scope="col" className="py-3 pr-4 font-medium">
+                Ürün
+              </th>
+              <th scope="col" className="py-3 pr-4 font-medium">
+                Fiyat
+              </th>
+              <th scope="col" className="py-3 pr-4 font-medium">
+                Adet
+              </th>
+              <th scope="col" className="py-3 text-right font-medium">
+                Toplam
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-neutral-200">
             {lineItems.map((lineItem, lineItemIndex) => (
               // eslint-disable-next-line react/no-array-index-key
               <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
             ))}
           </tbody>
-          <tfoot>
+          <tfoot className="border-t border-neutral-200">
             {((discountValue && discountValue.amount) ||
               discountPercentage) && (
               <tr>
-                <th scope="row" colSpan={3}>
-                  <p>Discounts</p>
+                <th scope="row" colSpan={3} className="py-2 text-left font-medium text-folia-mist">
+                  İndirimler
                 </th>
-                <th scope="row">
-                  <p>Discounts</p>
-                </th>
-                <td>
+                <td className="py-2 text-right text-folia-terracotta">
                   {discountPercentage ? (
-                    <span>-{discountPercentage}% OFF</span>
+                    <span>-%{discountPercentage} İNDİRİM</span>
                   ) : (
                     discountValue && <Money data={discountValue!} />
                   )}
@@ -125,69 +136,72 @@ export default function OrderRoute() {
               </tr>
             )}
             <tr>
-              <th scope="row" colSpan={3}>
-                <p>Subtotal</p>
+              <th scope="row" colSpan={3} className="py-2 text-left font-medium text-folia-mist">
+                Ara Toplam
               </th>
-              <th scope="row">
-                <p>Subtotal</p>
-              </th>
-              <td>
+              <td className="py-2 text-right">
                 <Money data={order.subtotal!} />
               </td>
             </tr>
             <tr>
-              <th scope="row" colSpan={3}>
-                Tax
+              <th scope="row" colSpan={3} className="py-2 text-left font-medium text-folia-mist">
+                Vergi
               </th>
-              <th scope="row">
-                <p>Tax</p>
-              </th>
-              <td>
+              <td className="py-2 text-right">
                 <Money data={order.totalTax!} />
               </td>
             </tr>
             <tr>
-              <th scope="row" colSpan={3}>
-                Total
+              <th scope="row" colSpan={3} className="py-3 text-left font-display text-[16px] font-semibold text-folia-ink">
+                Toplam
               </th>
-              <th scope="row">
-                <p>Total</p>
-              </th>
-              <td>
+              <td className="py-3 text-right font-display text-[16px] font-semibold text-folia-ink">
                 <Money data={order.totalPrice!} />
               </td>
             </tr>
           </tfoot>
         </table>
-        <div>
-          <h3>Shipping Address</h3>
-          {order?.shippingAddress ? (
-            <address>
-              <p>{order.shippingAddress.name}</p>
-              {order.shippingAddress.formatted ? (
-                <p>{order.shippingAddress.formatted}</p>
-              ) : (
-                ''
-              )}
-              {order.shippingAddress.formattedArea ? (
-                <p>{order.shippingAddress.formattedArea}</p>
-              ) : (
-                ''
-              )}
-            </address>
-          ) : (
-            <p>No shipping address defined</p>
-          )}
-          <h3>Status</h3>
+        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2">
           <div>
-            <p>{fulfillmentStatus}</p>
+            <h3 className="font-display text-[16px] font-semibold">
+              Teslimat Adresi
+            </h3>
+            {order?.shippingAddress ? (
+              <address className="mt-2 font-sans text-[14px] not-italic text-folia-mist">
+                <p>{order.shippingAddress.name}</p>
+                {order.shippingAddress.formatted ? (
+                  <p>{order.shippingAddress.formatted}</p>
+                ) : (
+                  ''
+                )}
+                {order.shippingAddress.formattedArea ? (
+                  <p>{order.shippingAddress.formattedArea}</p>
+                ) : (
+                  ''
+                )}
+              </address>
+            ) : (
+              <p className="mt-2 font-sans text-[14px] text-folia-mist">
+                Teslimat adresi tanımlı değil
+              </p>
+            )}
+          </div>
+          <div>
+            <h3 className="font-display text-[16px] font-semibold">Durum</h3>
+            <p className="mt-2 font-sans text-[14px] text-folia-mist">
+              {fulfillmentStatus}
+            </p>
           </div>
         </div>
       </div>
-      <br />
-      <p>
-        <a target="_blank" href={order.statusPageUrl} rel="noreferrer">
-          View Order Status →
+      <p className="mt-10">
+        <a
+          target="_blank"
+          href={order.statusPageUrl}
+          rel="noreferrer"
+          className="font-sans text-[14px] text-folia-teal hover:text-folia-teal-dark"
+        >
+          Sipariş Durumunu Görüntüle →
         </a>
       </p>
     </div>
@@ -197,24 +211,26 @@ export default function OrderRoute() {
 function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
   return (
     <tr key={lineItem.id}>
-      <td>
-        <div>
+      <td className="py-4 pr-4">
+        <div className="flex items-center gap-4">
           {lineItem?.image && (
-            <div>
-              <Image data={lineItem.image} width={96} height={96} />
+            <div className="shrink-0 overflow-hidden border border-neutral-200">
+              <Image data={lineItem.image} width={72} height={72} />
             </div>
           )}
           <div>
-            <p>{lineItem.title}</p>
-            <small>{lineItem.variantTitle}</small>
+            <p className="font-medium text-folia-ink">{lineItem.title}</p>
+            {lineItem.variantTitle && (
+              <small className="text-folia-mist">{lineItem.variantTitle}</small>
+            )}
           </div>
         </div>
       </td>
-      <td>
+      <td className="py-4 pr-4 text-folia-mist">
         <Money data={lineItem.price!} />
       </td>
-      <td>{lineItem.quantity}</td>
-      <td>
+      <td className="py-4 pr-4 text-folia-mist">{lineItem.quantity}</td>
+      <td className="py-4 text-right text-folia-mist">
         <Money data={lineItem.totalDiscount!} />
       </td>
     </tr>

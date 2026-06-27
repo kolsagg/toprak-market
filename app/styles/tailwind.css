@@ -87,16 +87,13 @@
     }
   }
 
-  /* CTA underline: wipes out left→right then back in left→right. */
+  /* CTA underline: disappears, then reappears growing from the left. */
   @keyframes folia-cta-line {
     0% {
       transform: scaleX(1);
       transform-origin: left;
     }
-    45% {
-      transform: scaleX(0);
-      transform-origin: left;
-    }
+    45%,
     55% {
       transform: scaleX(0);
       transform-origin: left;
@@ -104,6 +101,23 @@
     100% {
       transform: scaleX(1);
       transform-origin: left;
+    }
+  }
+
+  /* CTA underline: disappears, then reappears growing from the right. */
+  @keyframes folia-cta-line-rev {
+    0% {
+      transform: scaleX(1);
+      transform-origin: right;
+    }
+    45%,
+    55% {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+    100% {
+      transform: scaleX(1);
+      transform-origin: right;
     }
   }
 

@@ -38,7 +38,7 @@ export function Footer({
         {(footer) => (
           <footer className="border-t border-neutral-100 bg-white">
             <div className="mx-auto max-w-[1320px] px-6 py-16 md:px-12">
-              <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-10">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 md:gap-x-12">
                 <ShopColumn
                   footer={footer}
                   primaryDomainUrl={header.shop.primaryDomain?.url}
@@ -108,10 +108,10 @@ function ShopColumn({
 function FooterColumn({title, links}: {title: string; links: FooterLink[]}) {
   return (
     <div>
-      <p className="mb-5 font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
+      <p className="mb-6 font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
         {title}
       </p>
-      <div className="flex flex-col gap-3 font-sans text-[15px] text-neutral-700">
+      <div className="flex flex-col gap-4 font-sans text-[15px] text-neutral-700">
         {links.map((link) =>
           link.url.startsWith('/') ? (
             <NavLink
@@ -142,7 +142,7 @@ function FooterColumn({title, links}: {title: string; links: FooterLink[]}) {
 function NewsletterColumn() {
   return (
     <div>
-      <p className="mb-5 font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
+      <p className="mb-6 font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
         Özel Avantajlar
       </p>
       {/* TODO(P1): wire to Shopify customer marketing consent with KVKK notice. */}

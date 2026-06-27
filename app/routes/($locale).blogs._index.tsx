@@ -59,7 +59,7 @@ export default function Blogs() {
         Keşfet
       </h1>
       <p className="mb-10 max-w-[640px] font-sans text-[15px] leading-relaxed text-folia-mist">
-        Bitki bakımı, ilham ve rehberler — Folia dünyasından yazılar.
+        Bahçe bakımı, ilham ve rehberler — Folia dünyasından yazılar.
       </p>
       <div className="divide-y divide-neutral-200 border-y border-neutral-200">
         <PaginatedResourceSection<BlogNode> connection={blogs}>

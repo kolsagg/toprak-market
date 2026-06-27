@@ -37,6 +37,7 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   return {
     isShopLinked: Boolean(context.env.PUBLIC_STORE_DOMAIN),
     featuredCollection: collections.nodes[0],
+    collections: collections.nodes,
     homeSections,
   };
 }
@@ -71,7 +72,7 @@ export default function Homepage() {
       <WhyFolia usps={usps} />
       <ProductGrid products={data.recommendedProducts} />
       <BirthdayPromo />
-      <Roomscapes />
+      <Categories collections={data.collections} />
       <Testimonials reviews={data.reviews} />
       <GiveawayMarquee section={giveaway} />
     </div>
@@ -254,33 +255,49 @@ function BirthdayPromo() {
   );
 }
 
-const ROOMS = ['Oturma Odası', 'Banyo', 'Yatak Odası', 'Çalışma Alanı'];
-
-function Roomscapes() {
+function Categories({
+  collections,
+}: {
+  collections: FeaturedCollectionFragment[];
+}) {
+  if (!collections.length) return null;
   return (
-    <section className="grid grid-cols-1 md:grid-cols-2">
-      <div className="hidden bg-folia-teal/20 md:block" aria-hidden />
-      <div className="flex flex-col justify-center bg-folia-teal px-8 py-16 text-white md:px-[90px]">
-        <div className="font-display text-[clamp(24px,3vw,34px)] font-semibold leading-snug">
-          <div>Oturma Odası</div>
-          {ROOMS.slice(1).map((r) => (
-            <div key={r} className="text-white/45">
-              {r}
-            </div>
-          ))}
-        </div>
-        <p className="mt-8 max-w-[520px] font-sans text-[15px] leading-loose text-white/90">
-          Oturma odanı yumuşatan dokunuşlar. Tam bir iç mekân ormanı havasından,
-          birkaç iddialı bitkiyle odak noktası yaratmaya kadar; yeşillikler odanı
-          yumuşatır ve karakter katar.
+    <section className="mx-auto max-w-[1320px] px-6 pt-20 pb-10 md:px-12">
+      <div className="mb-12 text-center">
+        <h2 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
+          Kategorilere Göz At
+        </h2>
+        <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] text-folia-mist">
+          Tohumdan bahçe aletlerine, bahçenin ihtiyacı olan her şey tek yerde.
         </p>
-        <Link
-          to="/collections"
-          prefetch="intent"
-          className="mt-10 self-start bg-white px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-folia-teal transition hover:-translate-y-[3px] hover:bg-folia-teal-dark hover:text-white hover:shadow-lg"
-        >
-          KOLEKSİYONU GÖR
-        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+        {collections.slice(0, 8).map((collection) => (
+          <Link
+            key={collection.id}
+            to={`/collections/${collection.handle}`}
+            prefetch="intent"
+            className="group relative block overflow-hidden"
+          >
+            {collection.image ? (
+              <Image
+                data={collection.image}
+                aspectRatio="4/5"
+                sizes="(min-width: 768px) 25vw, 50vw"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <div className="aspect-[4/5] w-full bg-folia-teal/15" />
+            )}
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent"
+            />
+            <span className="absolute bottom-4 left-4 right-4 font-display text-[18px] font-semibold text-white">
+              {collection.title}
+            </span>
+          </Link>
+        ))}
       </div>
     </section>
   );
@@ -408,7 +425,7 @@ const FEATURED_COLLECTION_QUERY = `#graphql
   }
   query FeaturedCollection($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    collections(first: 1, sortKey: UPDATED_AT, reverse: true) {
+    collections(first: 8, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         ...FeaturedCollection
       }

@@ -177,5 +177,5 @@ const FALLBACK_SHOP_LINKS: FooterLink[] = [
   {label: 'Çok Satanlar', url: '/collections/all'},
   {label: 'Hediyeler', url: '/collections/all'},
   {label: 'İndirimler', url: '/collections/all'},
-  {label: 'Bitki Drop', url: '/collections/all'},
+  {label: 'Fırsatlar', url: '/firsatlar'},
 ];

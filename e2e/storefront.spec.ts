@@ -174,6 +174,12 @@ test.describe('Folia storefront', () => {
 
     await page.goto('/iletisim');
     await expect(page.getByRole('heading', {name: 'İletişim'})).toBeVisible();
+
+    // Fırsatlar (deals) renders its heading even with no active campaign.
+    await page.goto('/firsatlar');
+    await expect(
+      page.getByRole('heading', {name: 'Fırsatlar'}),
+    ).toBeVisible();
   });
 });
 

@@ -15,8 +15,8 @@ export function WishlistButton({
   const active = has(item.id);
 
   const base = floating
-    ? 'absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110'
-    : 'flex h-10 w-10 items-center justify-center rounded-full border border-neutral-300 transition hover:border-folia-terracotta';
+    ? 'absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110'
+    : 'flex h-11 w-11 items-center justify-center rounded-full border border-neutral-300 transition hover:border-folia-terracotta';
 
   return (
     <button

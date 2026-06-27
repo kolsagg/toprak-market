@@ -10,6 +10,7 @@ import {useAside} from '~/components/Aside';
 
 interface HeaderProps {
   header: HeaderQuery;
+  announcements?: string[];
   cart: Promise<CartApiQueryFragment | null>;
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
@@ -17,7 +18,8 @@ interface HeaderProps {
 
 type Viewport = 'desktop' | 'mobile';
 
-const ANNOUNCEMENTS = [
+// Shown when the `announcement` metaobject type is undefined or empty.
+const ANNOUNCEMENTS_FALLBACK = [
   '₺2.500 ÜZERİ ÜCRETSİZ KARGO',
   '4.97 / 5 PUAN',
   '1–3 GÜN İÇİNDE TESLİMAT',
@@ -53,12 +55,24 @@ function useHeaderSolid() {
 
 export function Header({
   header,
+  announcements,
   isLoggedIn,
   cart,
   publicStoreDomain,
 }: HeaderProps) {
   const {menu} = header;
   const {solid, scrolled, setHovered} = useHeaderSolid();
+  const messages = announcements?.length
+    ? announcements
+    : ANNOUNCEMENTS_FALLBACK;
+  // The marquee animates translateX(0 → -50%), so the track must be two
+  // identical halves and each half must be wider than the viewport. Repeat the
+  // messages enough times that one half stays wide regardless of how many
+  // messages the merchant entered (2 short messages would otherwise leave a gap).
+  const perHalf = Math.max(4, Math.ceil(12 / messages.length));
+  const half = Array.from({length: perHalf}).flatMap((_, i) =>
+    messages.map((msg, j) => ({msg, k: `${i}-${j}`})),
+  );
 
   return (
     <header
@@ -87,9 +101,9 @@ export function Header({
           }}
         >
           <div className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]">
-            {Array.from({length: 4}).flatMap((_, i) =>
-              ANNOUNCEMENTS.map((msg, j) => (
-                <span key={`${i}-${j}`} className="flex items-center">
+            {['a', 'b'].flatMap((side) =>
+              half.map(({msg, k}) => (
+                <span key={`${side}-${k}`} className="flex items-center">
                   <span className="px-8">{msg}</span>
                   <span className="opacity-45">•</span>
                 </span>
@@ -164,7 +178,7 @@ export function HeaderMenu({
             end
             prefetch="intent"
             to={url}
-            className="group relative pb-[7px] uppercase transition-transform duration-300 hover:-translate-y-[3px]"
+            className="group relative pb-2 uppercase transition-transform duration-300 hover:-translate-y-[3px]"
           >
             {item.title}
             <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-current transition-[width] duration-500 ease-out group-hover:w-full" />
@@ -181,20 +195,30 @@ function HeaderCtas({
 }: Pick<HeaderProps, 'isLoggedIn' | 'cart'>) {
   return (
     <nav
-      className="flex items-center justify-self-end gap-4 md:gap-5"
+      className="flex items-center justify-self-end gap-1 md:gap-2"
       role="navigation"
     >
-      <span className="hidden items-center gap-[7px] font-sans text-[11px] font-semibold tracking-[0.1em] lg:flex">
+      <span className="mr-2 hidden items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.1em] lg:flex">
         <GlobeIcon />
         TÜRKİYE (TRY ₺)
       </span>
       <SearchToggle />
-      <NavLink prefetch="intent" to="/wishlist" aria-label="Favorilerim">
+      <NavLink
+        prefetch="intent"
+        to="/wishlist"
+        aria-label="Favorilerim"
+        className="flex h-11 w-11 items-center justify-center"
+      >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path d="M12 21s-7.5-4.6-10-9.2C.8 9 2 5.5 5.2 5.5c1.9 0 3.1 1.1 3.8 2.2C9.7 6.6 10.9 5.5 12.8 5.5 16 5.5 17.2 9 16 11.8 13.5 16.4 12 21 12 21z" />
         </svg>
       </NavLink>
-      <NavLink prefetch="intent" to="/account" aria-label="Hesap">
+      <NavLink
+        prefetch="intent"
+        to="/account"
+        aria-label="Hesap"
+        className="flex h-11 w-11 items-center justify-center"
+      >
         <Suspense fallback={<UserIcon />}>
           <Await resolve={isLoggedIn} errorElement={<UserIcon />}>
             {() => <UserIcon />}
@@ -211,7 +235,7 @@ function HeaderMenuMobileToggle() {
   const {open} = useAside();
   return (
     <button
-      className="reset md:hidden"
+      className="reset flex h-11 w-11 items-center justify-center md:hidden"
       aria-label="Menü"
       onClick={() => open('mobile')}
     >
@@ -227,7 +251,11 @@ function HeaderMenuMobileToggle() {
 function SearchToggle() {
   const {open} = useAside();
   return (
-    <button className="reset" aria-label="Ara" onClick={() => open('search')}>
+    <button
+      className="reset flex h-11 w-11 items-center justify-center"
+      aria-label="Ara"
+      onClick={() => open('search')}
+    >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="11" cy="11" r="7" />
         <line x1="16.5" y1="16.5" x2="21" y2="21" />
@@ -244,7 +272,7 @@ function CartBadge({count}: {count: number}) {
     <a
       href="/cart"
       aria-label={`Sepet (${count} ürün)`}
-      className="relative"
+      className="relative flex h-11 w-11 items-center justify-center"
       onClick={(e) => {
         e.preventDefault();
         open('cart');

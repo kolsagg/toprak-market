@@ -1,7 +1,18 @@
+import {useLoaderData} from 'react-router';
+import type {Route} from './+types/($locale).sss';
+import {getFaqs, type Faq} from '~/lib/faq';
+
 export const meta = () => [{title: 'Folia | Sıkça Sorulan Sorular'}];
 
-// TODO(P1): SSS içeriğini Shopify metaobject (faq_item) ile besle.
-const FAQS: {q: string; a: string}[] = [
+export async function loader({context}: Route.LoaderArgs) {
+  // Falls back to the static questions below when the `faq_item` metaobject
+  // type is not defined yet.
+  const faqs = await getFaqs(context.storefront);
+  return {faqs};
+}
+
+// Shown when the `faq_item` metaobject type is undefined or empty.
+const FAQS_FALLBACK: Faq[] = [
   {
     q: 'Bitkilerim nasıl paketlenip gönderiliyor?',
     a: 'Her bitki, taşıma sırasında zarar görmemesi için özel olarak tasarlanmış kutularda, toprağı sabitlenmiş şekilde gönderilir. Siparişler 1–3 iş günü içinde kargoya verilir.',
@@ -25,13 +36,15 @@ const FAQS: {q: string; a: string}[] = [
 ];
 
 export default function SSS() {
+  const {faqs} = useLoaderData<typeof loader>();
+  const items = faqs.length ? faqs : FAQS_FALLBACK;
   return (
     <div className="mx-auto max-w-[820px] px-6 py-12 md:px-12">
       <h1 className="mb-10 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
         Sıkça Sorulan Sorular
       </h1>
       <div className="divide-y divide-neutral-200 border-y border-neutral-200">
-        {FAQS.map((f) => (
+        {items.map((f) => (
           <details key={f.q} className="group py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between font-display text-[18px] font-medium">
               {f.q}

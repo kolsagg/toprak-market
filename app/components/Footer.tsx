@@ -111,7 +111,7 @@ function FooterColumn({title, links}: {title: string; links: FooterLink[]}) {
       <p className="mb-5 font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
         {title}
       </p>
-      <div className="flex flex-col gap-3.5 font-sans text-[15px] text-neutral-700">
+      <div className="flex flex-col gap-3 font-sans text-[15px] text-neutral-700">
         {links.map((link) =>
           link.url.startsWith('/') ? (
             <NavLink
@@ -147,7 +147,7 @@ function NewsletterColumn() {
       </p>
       {/* TODO(P1): wire to Shopify customer marketing consent with KVKK notice. */}
       <form
-        className="flex max-w-[330px] items-center border-b border-neutral-300 pb-2.5"
+        className="flex max-w-[330px] items-center border-b border-neutral-300 pb-2"
         onSubmit={(e) => e.preventDefault()}
       >
         <input
@@ -155,7 +155,7 @@ function NewsletterColumn() {
           required
           placeholder="E-posta adresin"
           aria-label="E-posta adresi"
-          className="flex-1 bg-transparent font-sans text-[15px] text-neutral-800 outline-none"
+          className="flex-1 bg-transparent font-sans text-base text-neutral-800 outline-none"
         />
         <button type="submit" aria-label="Abone ol" className="text-neutral-700">
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.5">

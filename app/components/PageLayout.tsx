@@ -21,6 +21,7 @@ interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
+  announcements: string[];
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
   children?: React.ReactNode;
@@ -31,6 +32,7 @@ export function PageLayout({
   children = null,
   footer,
   header,
+  announcements,
   isLoggedIn,
   publicStoreDomain,
 }: PageLayoutProps) {
@@ -47,6 +49,7 @@ export function PageLayout({
       {header && (
         <Header
           header={header}
+          announcements={announcements}
           cart={cart}
           isLoggedIn={isLoggedIn}
           publicStoreDomain={publicStoreDomain}
@@ -95,6 +98,7 @@ function SearchAside() {
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
+                className="text-base"
               />
               &nbsp;
               <button onClick={goToSearch}>Search</button>

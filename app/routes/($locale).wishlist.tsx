@@ -33,7 +33,7 @@ export default function Wishlist() {
                 type="button"
                 aria-label="Favorilerden çıkar"
                 onClick={() => remove(item.id)}
-                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow-sm transition hover:text-folia-terracotta"
+                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow-sm transition hover:text-folia-terracotta"
               >
                 ✕
               </button>

@@ -72,7 +72,7 @@ export default function Collection() {
               next.delete('direction');
               setSearchParams(next, {preventScrollReset: true});
             }}
-            className="border border-neutral-300 bg-white px-3 py-2 font-sans text-[14px] outline-none focus:border-folia-teal"
+            className="border border-neutral-300 bg-white px-3 py-2 font-sans text-base outline-none focus:border-folia-teal"
           >
             {Object.entries(SORT_OPTIONS).map(([value, {label}]) => (
               <option key={value} value={value}>

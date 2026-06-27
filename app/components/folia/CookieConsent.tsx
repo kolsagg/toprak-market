@@ -118,7 +118,7 @@ export function CookieConsent() {
             </label>
             <button
               onClick={() => save({analytics, marketing})}
-              className="mt-1 self-start bg-folia-teal px-6 py-2.5 text-[13px] font-semibold tracking-wide text-white transition hover:bg-folia-teal-dark"
+              className="mt-1 self-start bg-folia-teal px-6 py-3 text-[13px] font-semibold tracking-wide text-white transition hover:bg-folia-teal-dark"
             >
               Tercihleri Kaydet
             </button>
@@ -127,19 +127,19 @@ export function CookieConsent() {
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             <button
               onClick={() => setShowPrefs(true)}
-              className="px-4 py-2.5 font-sans text-[13px] font-medium text-neutral-600 underline-offset-4 hover:underline"
+              className="px-4 py-3 font-sans text-[13px] font-medium text-neutral-600 underline-offset-4 hover:underline"
             >
               Tercihleri Yönet
             </button>
             <button
               onClick={() => save({analytics: false, marketing: false})}
-              className="border border-neutral-300 px-6 py-2.5 font-sans text-[13px] font-semibold tracking-wide text-neutral-700 transition hover:bg-neutral-50"
+              className="border border-neutral-300 px-6 py-3 font-sans text-[13px] font-semibold tracking-wide text-neutral-700 transition hover:bg-neutral-50"
             >
               Reddet
             </button>
             <button
               onClick={() => save({analytics: true, marketing: true})}
-              className="bg-folia-teal px-6 py-2.5 font-sans text-[13px] font-semibold tracking-wide text-white transition hover:bg-folia-teal-dark"
+              className="bg-folia-teal px-6 py-3 font-sans text-[13px] font-semibold tracking-wide text-white transition hover:bg-folia-teal-dark"
             >
               Tümünü Kabul Et
             </button>

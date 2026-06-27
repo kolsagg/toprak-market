@@ -109,11 +109,15 @@ aside header h3 {
 }
 
 aside header .close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: bold;
   opacity: 0.8;
   text-decoration: none;
   transition: all 200ms;
-  width: 20px;
+  width: 44px;
+  height: 44px;
 }
 
 aside header .close:hover {

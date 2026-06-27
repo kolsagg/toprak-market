@@ -98,6 +98,7 @@ function SearchAside() {
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
+                className="text-base"
               />
               &nbsp;
               <button onClick={goToSearch}>Search</button>

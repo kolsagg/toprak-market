@@ -672,13 +672,32 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 
-/* On hover a band sweeps left→right: it dims the button slightly then adds a
-   metallic gloss (`--shine`, white by default), so both the dip in opacity and
-   the shine travel together at the same speed. */
+/* On hover two things sweep left→right at the same speed: a fade overlay
+   (`::before`) that lowers the button's apparent opacity and stays for the
+   hover, and a metallic gloss (`::after`, `--shine`) that runs once and fades. */
 .folia-shine {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+}
+
+/* Fade overlay: wipes in left→right on hover (same speed as the shine) and
+   stays for the whole hover, lowering the button's apparent opacity. `inset: 0`
+   = padding box, so any border keeps its full opacity. */
+.folia-shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.folia-shine:hover::before {
+  opacity: 1;
+  animation: folia-dim 0.55s ease-out forwards;
 }
 
 .folia-shine::after {
@@ -700,7 +719,59 @@ button.reset:hover:not(:has(> *)) {
 }
 
 .folia-shine:hover::after {
-  animation: folia-shine 0.7s linear infinite;
+  animation: folia-shine 0.55s ease-out forwards;
+}
+
+/* Opacity-reveal hover (vs `.folia-shine`'s lighten). The button reads as a
+   solid fill at rest, then on hover an opaque curtain (`::before`, `--fill`)
+   wipes out left→right to expose the button's OWN translucent background — set
+   via a `bg-<color>/80` utility — so whatever sits behind the button (image,
+   section colour) shows through at the same opacity as the sold-out
+   ("STOKTA YOK", neutral-900/80) pill. The metallic gloss (`::after`) is the
+   same sweep as `.folia-shine`. */
+.folia-soft {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Opaque curtain. Sits behind the text (negative z) but over the translucent
+   background; covers the padding box only, so the border keeps full opacity.
+   Visible at rest, wipes away left→right on hover. */
+.folia-soft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill, var(--color-folia-ink));
+  clip-path: inset(0 0 0 0);
+  pointer-events: none;
+}
+
+.folia-soft:hover::before {
+  animation: folia-uncover 0.55s ease-out forwards;
+}
+
+.folia-soft::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.1) 32%,
+    var(--shine, rgba(255, 255, 255, 0.32)) 56%,
+    transparent 100%
+  );
+  transform: translateX(-170%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.folia-soft:hover::after {
+  animation: folia-shine 0.55s ease-out forwards;
 }
 
 /* Cart drawer: pin the order summary + checkout to the bottom. */

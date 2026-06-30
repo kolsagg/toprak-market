@@ -79,11 +79,37 @@
 
   /* Metallic shine sweep across primary buttons on hover. */
   @keyframes folia-shine {
-    from {
+    0% {
       transform: translateX(-130%) skewX(-18deg);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(130%) skewX(-18deg);
+      opacity: 0;
+    }
+  }
+
+  /* Fade overlay reveal: wipes left→right at the same speed as the shine. */
+  @keyframes folia-dim {
+    from {
+      clip-path: inset(0 100% 0 0);
     }
     to {
-      transform: translateX(130%) skewX(-18deg);
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* Opaque curtain wiping AWAY left→right, exposing the translucent button
+     background underneath (see `.folia-soft`). */
+  @keyframes folia-uncover {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 100%);
     }
   }
 

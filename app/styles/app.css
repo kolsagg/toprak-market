@@ -106,6 +106,10 @@ aside header {
 
 aside header h3 {
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.14em;
 }
 
 aside header .close {
@@ -166,8 +170,9 @@ aside li {
   position: fixed;
   right: 0;
   top: 0;
-  transition: opacity 400ms ease-in-out;
-  transition: opacity 400ms;
+  transition:
+    opacity 520ms ease-in-out,
+    visibility 520ms ease-in-out;
   visibility: hidden;
   z-index: 60;
 }
@@ -202,6 +207,78 @@ aside li {
 /* reveal aside */
 .overlay.expanded aside {
   transform: translateX(calc(var(--aside-width) * -1));
+}
+
+/* Categories/About drawers span a third of the viewport. */
+.overlay.categories,
+.overlay.about {
+  --aside-width: max(360px, calc(100vw / 3));
+}
+
+/* Smooth slide for the categories/about panel on open AND close. */
+.overlay.categories aside,
+.overlay.about aside {
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Center the list vertically in the (taller) drawer instead of top-left. */
+.overlay.categories aside main,
+.overlay.about aside main {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 6vh;
+  min-height: calc(100vh - var(--header-height) - 2rem);
+}
+
+/* List items glide in right→left, staggered, once the drawer expands. */
+@keyframes folia-aside-item {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.overlay.categories.expanded aside nav > *,
+.overlay.about.expanded aside nav > * {
+  animation: folia-aside-item 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.overlay.categories.expanded aside nav > *:nth-child(1),
+.overlay.about.expanded aside nav > *:nth-child(1) {
+  animation-delay: 0.54s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(2),
+.overlay.about.expanded aside nav > *:nth-child(2) {
+  animation-delay: 0.58s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(3),
+.overlay.about.expanded aside nav > *:nth-child(3) {
+  animation-delay: 0.62s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(4),
+.overlay.about.expanded aside nav > *:nth-child(4) {
+  animation-delay: 0.66s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(5),
+.overlay.about.expanded aside nav > *:nth-child(5) {
+  animation-delay: 0.7s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(6),
+.overlay.about.expanded aside nav > *:nth-child(6) {
+  animation-delay: 0.74s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(7),
+.overlay.about.expanded aside nav > *:nth-child(7) {
+  animation-delay: 0.78s;
+}
+.overlay.categories.expanded aside nav > *:nth-child(8),
+.overlay.about.expanded aside nav > *:nth-child(8) {
+  animation-delay: 0.82s;
 }
 
 /* Search renders as a full-width panel sliding down from the top. */

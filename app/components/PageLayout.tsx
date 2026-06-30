@@ -231,7 +231,7 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
   const {close} = useAside();
   return (
     <Aside type="categories" heading="KATEGORİLER">
-      <nav className="flex flex-col" role="navigation">
+      <nav className="flex flex-col items-start gap-1 pl-[12%]" role="navigation">
         {collections.length ? (
           collections.map((collection) => (
             <Link
@@ -239,9 +239,10 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
               to={`/collections/${collection.handle}`}
               prefetch="intent"
               onClick={close}
-              className="border-b border-neutral-100 py-3.5 font-sans text-[15px] transition-colors hover:text-folia-teal"
+              className="group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug text-folia-ink transition-opacity hover:opacity-60"
             >
               {collection.title}
+              <span className="nav-underline" aria-hidden />
             </Link>
           ))
         ) : (
@@ -249,9 +250,10 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
             to="/collections"
             prefetch="intent"
             onClick={close}
-            className="py-3.5 font-sans text-[15px] hover:text-folia-teal"
+            className="group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug text-folia-ink transition-opacity hover:opacity-60"
           >
             Tüm Koleksiyonlar
+            <span className="nav-underline" aria-hidden />
           </Link>
         )}
       </nav>
@@ -269,16 +271,17 @@ function AboutAside() {
   ];
   return (
     <Aside type="about" heading="HAKKIMIZDA">
-      <nav className="flex flex-col" role="navigation">
+      <nav className="flex flex-col items-start gap-1 pl-[12%]" role="navigation">
         {links.map(([label, to]) => (
           <Link
             key={to}
             to={to}
             prefetch="intent"
             onClick={close}
-            className="border-b border-neutral-100 py-3.5 font-sans text-[15px] transition-colors hover:text-folia-teal"
+            className="group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug text-folia-ink transition-opacity hover:opacity-60"
           >
             {label}
+            <span className="nav-underline" aria-hidden />
           </Link>
         ))}
       </nav>

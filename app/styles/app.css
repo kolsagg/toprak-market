@@ -8,8 +8,13 @@
   --color-light: #fff;
 }
 
-img {
-  border-radius: 4px;
+/* Layered so `rounded-*` utilities win on classed images, while unclassed
+   images keep the soft default radius. Unlayered, this silently no-ops the
+   utility (unlayered CSS beats @layer). */
+@layer base {
+  img {
+    border-radius: 4px;
+  }
 }
 
 /*
@@ -137,16 +142,21 @@ aside main {
   margin: 1rem;
 }
 
-aside p {
-  margin: 0 0 0.25rem;
-}
+/* Layered so m-* utilities win on classed drawer content (cart/search), while
+   unclassed paragraphs/list-items keep these defaults. Unlayered, these
+   silently no-op the utilities (unlayered CSS beats @layer). */
+@layer base {
+  aside p {
+    margin: 0 0 0.25rem;
+  }
 
-aside p:last-child {
-  margin: 0;
-}
+  aside p:last-child {
+    margin: 0;
+  }
 
-aside li {
-  margin-bottom: 0.125rem;
+  aside li {
+    margin-bottom: 0.125rem;
+  }
 }
 
 .sr-only {

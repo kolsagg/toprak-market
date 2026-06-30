@@ -3,7 +3,7 @@ import {useLoaderData, useSearchParams} from 'react-router';
 import {getPaginationVariables} from '@shopify/hydrogen';
 import type {ProductSortKeys} from '@shopify/hydrogen/storefront-api-types';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
-import {ProductItem} from '~/components/ProductItem';
+import {ProductCard} from '~/components/ProductCard';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
@@ -88,7 +88,7 @@ export default function Collection() {
         resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-4"
       >
         {({node: product, index}) => (
-          <ProductItem
+          <ProductCard
             key={product.id}
             product={product}
             loading={index < 8 ? 'eager' : undefined}
@@ -114,6 +114,10 @@ const COLLECTION_ITEM_FRAGMENT = `#graphql
       url
       width
       height
+    }
+    selectedOrFirstAvailableVariant {
+      id
+      availableForSale
     }
     priceRange {
       minVariantPrice {

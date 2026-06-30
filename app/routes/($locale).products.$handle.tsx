@@ -1,5 +1,5 @@
 import {Suspense, useEffect} from 'react';
-import {redirect, useLoaderData, Await, Link} from 'react-router';
+import {redirect, useLoaderData, Await} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
@@ -8,12 +8,11 @@ import {
   getProductOptions,
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
-  Image,
-  Money,
 } from '@shopify/hydrogen';
 import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
+import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
@@ -130,6 +129,8 @@ export default function Product() {
       image: selectedVariant?.image?.url,
       price: selectedVariant?.price?.amount,
       currencyCode: selectedVariant?.price?.currencyCode,
+      variantId: selectedVariant?.id,
+      available: selectedVariant?.availableForSale,
     });
   }, [product.id, product.handle, product.title, selectedVariant]);
 
@@ -298,29 +299,7 @@ function RecommendedProducts({
             return (
               <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
                 {items.map((p) => (
-                  <Link
-                    key={p.id}
-                    to={`/products/${p.handle}`}
-                    prefetch="intent"
-                    className="group block"
-                  >
-                    <div className="overflow-hidden">
-                      {p.featuredImage && (
-                        <Image
-                          data={p.featuredImage}
-                          aspectRatio="3/4"
-                          sizes="(min-width: 768px) 25vw, 50vw"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                    </div>
-                    <h3 className="mt-3 font-display text-[16px] font-medium">
-                      {p.title}
-                    </h3>
-                    <div className="mt-1 font-sans text-[14px] text-folia-mist">
-                      <Money data={p.priceRange.minVariantPrice} />
-                    </div>
-                  </Link>
+                  <ProductCard key={p.id} product={p} />
                 ))}
               </div>
             );
@@ -433,6 +412,10 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       id
       title
       handle
+      selectedOrFirstAvailableVariant {
+        id
+        availableForSale
+      }
       priceRange {
         minVariantPrice {
           amount

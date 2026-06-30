@@ -1,16 +1,13 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/($locale)._index';
 import {Suspense, useState, useEffect, useRef} from 'react';
-import {Image, Money} from '@shopify/hydrogen';
+import {Image} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
-  RecommendedProductFragment,
 } from 'storefrontapi.generated';
 import {MockShopNotice} from '~/components/MockShopNotice';
-import {WishlistButton} from '~/components/folia/WishlistButton';
-import {AddToCartButton} from '~/components/AddToCartButton';
-import {useAside} from '~/components/Aside';
+import {ProductCard} from '~/components/ProductCard';
 import {Reveal} from '~/components/folia/Reveal';
 import {HeroCtaLink} from '~/components/folia/HeroCtaLink';
 import {getReviews, type Review} from '~/lib/reviews';
@@ -232,64 +229,6 @@ function ProductGrid({
         </Link>
       </div>
     </section>
-  );
-}
-
-function ProductCard({product}: {product: RecommendedProductFragment}) {
-  const {open} = useAside();
-  const variant = product.selectedOrFirstAvailableVariant;
-  const pdp = `/products/${product.handle}`;
-  return (
-    <div className="group relative">
-      <div className="relative overflow-hidden">
-        <Link to={pdp} prefetch="intent" className="block">
-          {product.featuredImage && (
-            <Image
-              data={product.featuredImage}
-              aspectRatio="3/4"
-              sizes="(min-width: 768px) 25vw, 50vw"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          )}
-        </Link>
-        <WishlistButton
-          floating
-          className="opacity-100 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100"
-          item={{
-            id: product.id,
-            handle: product.handle,
-            title: product.title,
-            image: product.featuredImage?.url,
-            price: product.priceRange.minVariantPrice.amount,
-            currencyCode: product.priceRange.minVariantPrice.currencyCode,
-          }}
-        />
-        {variant?.availableForSale ? (
-          <div className="absolute inset-x-0 bottom-0 translate-y-0 transition-transform duration-300 md:translate-y-full md:group-hover:translate-y-0">
-            <AddToCartButton
-              lines={[{merchandiseId: variant.id, quantity: 1}]}
-              onClick={() => open('cart')}
-              className="folia-soft w-full border-2 border-folia-ink bg-folia-ink/80 py-[10px] font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white"
-            >
-              Sepete Ekle
-            </AddToCartButton>
-          </div>
-        ) : (
-          <div className="absolute inset-x-0 bottom-0 bg-neutral-900/80 py-3 text-center font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white">
-            Stokta Yok
-          </div>
-        )}
-      </div>
-      <Link to={pdp} prefetch="intent" className="mt-3 inline-block">
-        <h3 className="relative inline-block font-display text-[16px] font-medium">
-          {product.title}
-          <span className="nav-underline" />
-        </h3>
-      </Link>
-      <div className="mt-1 font-sans text-[14px] text-folia-mist">
-        <Money data={product.priceRange.minVariantPrice} />
-      </div>
-    </div>
   );
 }
 

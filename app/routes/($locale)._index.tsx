@@ -1,6 +1,6 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/($locale)._index';
-import {Suspense, useState} from 'react';
+import {Suspense, useState, useEffect, useRef} from 'react';
 import {Image, Money} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
@@ -420,11 +420,11 @@ function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
       <h2 className="mb-12 font-display text-[clamp(26px,3.4vw,40px)] font-semibold">
         Müşterilerimiz Ne Diyor?
       </h2>
-      <Suspense fallback={<TestimonialGrid items={TESTIMONIAL_FALLBACK} />}>
+      <Suspense fallback={<TestimonialCarousel items={TESTIMONIAL_FALLBACK} />}>
         <Await resolve={reviews}>
           {(list) => (
-            <TestimonialGrid
-              items={list?.length ? list.slice(0, 3) : TESTIMONIAL_FALLBACK}
+            <TestimonialCarousel
+              items={list?.length ? list.slice(0, 10) : TESTIMONIAL_FALLBACK}
             />
           )}
         </Await>
@@ -433,17 +433,100 @@ function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
   );
 }
 
-function TestimonialGrid({items}: {items: TestimonialItem[]}) {
+const TESTIMONIAL_INTERVAL = 6000;
+
+function TestimonialCarousel({items}: {items: TestimonialItem[]}) {
+  const [index, setIndex] = useState(0);
+  // +1 forward (enter from right), -1 backward (enter from left).
+  const [dir, setDir] = useState(1);
+  const count = items.length;
+  // Latest index in a ref so the auto-advance interval reads the current value
+  // without being re-created on every tick.
+  const indexRef = useRef(index);
+  indexRef.current = index;
+
+  const go = (next: number, d: number) => {
+    setDir(d);
+    setIndex(((next % count) + count) % count);
+  };
+
+  // Auto-advance forward at a fixed interval; the timer resets whenever the
+  // user navigates (index change) so a manual click restarts the countdown.
+  useEffect(() => {
+    if (count < 2) return;
+    const id = setInterval(() => {
+      setDir(1);
+      setIndex((i) => (i + 1) % count);
+    }, TESTIMONIAL_INTERVAL);
+    return () => clearInterval(id);
+  }, [count, index]);
+
   return (
-    <div
-      className={`mx-auto grid max-w-[1100px] gap-10 ${
-        items.length > 1 ? 'md:grid-cols-3' : 'max-w-[760px]'
-      }`}
-    >
-      {items.map((r, i) => (
-        <TestimonialCard key={i} {...r} />
-      ))}
+    <div className="mx-auto flex max-w-[820px] items-center gap-2 md:gap-5">
+      {count > 1 && (
+        <CarouselArrow
+          dir="prev"
+          onClick={() => go(index - 1, -1)}
+          label="Önceki yorum"
+        />
+      )}
+      <div className="relative flex-1 overflow-hidden px-2 py-2">
+        <div
+          key={index}
+          className={
+            dir === 1
+              ? 'animate-[folia-testi-in-right_0.45s_ease-out]'
+              : 'animate-[folia-testi-in-left_0.45s_ease-out]'
+          }
+        >
+          <TestimonialCard {...items[index]} />
+        </div>
+      </div>
+      {count > 1 && (
+        <CarouselArrow
+          dir="next"
+          onClick={() => go(index + 1, 1)}
+          label="Sonraki yorum"
+        />
+      )}
     </div>
+  );
+}
+
+function CarouselArrow({
+  dir,
+  onClick,
+  label,
+}: {
+  dir: 'prev' | 'next';
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors hover:border-folia-teal hover:text-folia-teal"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={dir === 'prev' ? '-ml-px' : 'ml-px'}
+      >
+        {dir === 'prev' ? (
+          <path d="M15 6l-6 6 6 6" />
+        ) : (
+          <path d="M9 6l6 6-6 6" />
+        )}
+      </svg>
+    </button>
   );
 }
 

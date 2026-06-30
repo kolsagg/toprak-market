@@ -90,6 +90,9 @@ Bias toward caution over speed; use judgment on trivial tasks.
 - **This store uses the Headless channel** (not Hydrogen): `shopify hydrogen link` / `--customer-account-push` fail (need Hydrogen channel). Populate `.env` by hand from the Headless app; `/account` OAuth needs a public domain (tunnel/Oxygen).
 - **Folia code**: design components in `app/components/folia/`; client features in `app/lib/` (`wishlist.ts`, `recentlyViewed.ts`, `reviews.ts`). Tokens in `app/styles/tailwind.css` `@theme` (`font-display`/`font-sans`, `folia-*` colors).
 - **Merchant-owned metaobjects** are queried by plain `type: "review"` (no `$app:` prefix — that's only for toml apps); definition needs Storefront access `public_read`. Reads are fallback-safe (empty until defined).
+- **CSS comments must not contain `*/`** — writing a Tailwind utility like `bg-*/80` inside a comment closes it early; Lightning CSS (Tailwind v4) then **silently drops the next rule block** (no error, re-syncs at the following selector). Symptom: a class's base rule is missing from the CSSOM while its `::before`/`::after` survive. Write `bg-<color>/80`.
+- **`folia-shine` is shared** (home CTAs + `CartMain`/`CartSummary`): editing its `::before`/`::after` affects all. For a different hover (e.g. opacity-reveal `.folia-soft` — translucent `bg-*/80` + an opaque `::before` curtain that wipes out left→right via `folia-uncover`), add a **new class** rather than changing the shared one.
+- **Diagnosing CSS-not-applying**: when the claude-in-chrome extension is down, Playwright MCP `browser_evaluate` works (dev server already on `:3000`). Scan `document.styleSheets` / `getComputedStyle(el, '::before')` to confirm which rules actually parsed.
 
 ## E2E (Playwright)
 

@@ -2,7 +2,7 @@ import {useLoaderData} from 'react-router';
 import {Link} from 'react-router';
 import {useEffect, useState, startTransition} from 'react';
 import type {Route} from './+types/($locale).firsatlar';
-import {ProductItem} from '~/components/ProductItem';
+import {ProductCard} from '~/components/ProductCard';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Folia | Fırsatlar'}];
@@ -53,7 +53,7 @@ export default function Firsatlar() {
       {products.length ? (
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
           {products.map((product, i) => (
-            <ProductItem
+            <ProductCard
               key={product.id}
               product={product}
               loading={i < 4 ? 'eager' : undefined}
@@ -138,6 +138,10 @@ const FIRSATLAR_QUERY = `#graphql
       url
       width
       height
+    }
+    selectedOrFirstAvailableVariant {
+      id
+      availableForSale
     }
     priceRange {
       minVariantPrice {

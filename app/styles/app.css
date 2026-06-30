@@ -782,11 +782,17 @@ button.reset:hover:not(:has(> *)) {
   flex-direction: column;
 }
 
-/* White X cursor when hovering outside an open aside panel. */
-.overlay.expanded {
+/* X cursor when hovering outside an open aside panel. Raster PNG (not SVG):
+   Chrome renders SVG data-URI cursors unreliably — it shows them on the first
+   hover then drops back to the default on the next mouse move. A PNG cursor is
+   honored consistently. White core + dark outline so it reads on any backdrop.
+   Set on `.close-outside` (the actual backdrop hit-target), not just inherited
+   from `.overlay`, so nothing in between can reset it. */
+.overlay.expanded,
+.overlay.expanded .close-outside {
   cursor:
-    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='30'%20height='30'%20viewBox='0%200%2030%2030'%3E%3Cg%20stroke='white'%20stroke-width='2.4'%20stroke-linecap='round'%3E%3Cline%20x1='9'%20y1='9'%20x2='21'%20y2='21'/%3E%3Cline%20x1='21'%20y1='9'%20x2='9'%20y2='21'/%3E%3C/g%3E%3C/svg%3E")
-      15 15,
+    url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAcUlEQVR42mNgGAXkABEREVkQpol6ERGRZ8iYquqhLnn2HwHM8WmCqjWHKYZaIkuKBTgtQTecKAtwaUS3hBg1ZFtCseGELKGK4QQsoY7hRFhCueE0t4CmQUTTSKZpMqVpRqN5UUHzwo7mxTVdKpxRgA4ANVb4iEglwlwAAAAASUVORK5CYII=")
+      12 12,
     pointer;
 }
 

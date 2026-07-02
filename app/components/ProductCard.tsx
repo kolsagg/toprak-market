@@ -72,6 +72,8 @@ export function ProductCard({
             image: product.featuredImage?.url,
             price: product.priceRange.minVariantPrice.amount,
             currencyCode: product.priceRange.minVariantPrice.currencyCode,
+            variantId: variant?.id,
+            available: variant?.availableForSale,
           }}
         />
         {variant && variant.availableForSale ? (

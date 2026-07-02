@@ -154,6 +154,12 @@ test.describe('Folia storefront', () => {
     ).toBeVisible();
     // At least one wishlist card link is present.
     await expect(page.locator('a[href*="/products/"]').first()).toBeVisible();
+    // The shared ProductCard is used, so hovering reveals the add-to-cart bar.
+    await waitForHydration(page);
+    await page.locator('main a[href*="/products/"]').first().hover();
+    await expect(
+      page.getByRole('button', {name: /sepete ekle/i}).first(),
+    ).toBeVisible();
   });
 
   test('collection page sorts via the sort menu', async ({page}) => {

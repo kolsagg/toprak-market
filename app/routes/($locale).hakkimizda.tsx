@@ -59,7 +59,7 @@ export default function Hakkimizda() {
             Hikayemiz
           </h2>
           <p className="mt-5 font-sans text-[15px] leading-relaxed text-folia-ink">
-            {COMPANY.brand}, "herkesin evinde yaşayan bir yeşil köşe olsun"
+            {COMPANY.brand}, “herkesin evinde yaşayan bir yeşil köşe olsun”
             fikriyle kuruldu. Şehir hayatının içinde doğayla bağ kurmanın en
             kolay yolunun sağlıklı, iyi paketlenmiş ve doğru bakım rehberiyle
             gelen bitkiler olduğuna inanıyoruz.

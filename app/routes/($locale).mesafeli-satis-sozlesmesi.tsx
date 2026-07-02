@@ -9,9 +9,9 @@ export default function MesafeliSatisSozlesmesi() {
     <LegalPage title="Mesafeli Satış Sözleşmesi" updatedAt="2 Temmuz 2026">
       <LegalSection title="1. Taraflar">
         <p>
-          İşbu Mesafeli Satış Sözleşmesi ("Sözleşme"); bir tarafta{' '}
-          {COMPANY.legalName} ("Satıcı") ile diğer tarafta {COMPANY.website}{' '}
-          sitesi üzerinden sipariş veren müşteri ("Alıcı") arasında, 6502
+          İşbu Mesafeli Satış Sözleşmesi (“Sözleşme”); bir tarafta{' '}
+          {COMPANY.legalName} (“Satıcı”) ile diğer tarafta {COMPANY.website}{' '}
+          sitesi üzerinden sipariş veren müşteri (“Alıcı”) arasında, 6502
           sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler
           Yönetmeliği hükümlerine uygun olarak elektronik ortamda kurulmuştur.
         </p>
@@ -25,7 +25,7 @@ export default function MesafeliSatisSozlesmesi() {
       </LegalSection>
       <LegalSection title="2. Konu">
         <p>
-          Sözleşmenin konusu, Alıcı'nın Satıcı'ya ait internet sitesinden
+          Sözleşmenin konusu, Alıcı’nın Satıcı’ya ait internet sitesinden
           elektronik ortamda siparişini verdiği, sipariş özetinde nitelikleri
           ve satış fiyatı belirtilen ürünlerin satışı ve teslimi ile ilgili
           tarafların hak ve yükümlülüklerinin belirlenmesidir.
@@ -34,7 +34,7 @@ export default function MesafeliSatisSozlesmesi() {
       <LegalSection title="3. Ürün, Fiyat ve Teslimat">
         <p>
           Ürünlerin cinsi, adedi ve vergiler dâhil satış fiyatı sipariş
-          özetinde ve Alıcı'ya iletilen sipariş onayı e-postasında yer alır.
+          özetinde ve Alıcı’ya iletilen sipariş onayı e-postasında yer alır.
           Siparişler ödemenin onaylanmasını takiben {COMPANY.deliveryWindow}{' '}
           içinde kargoya verilir; teslimat süresi her hâlükârda 30 günü aşamaz.
           {' '}{COMPANY.freeShippingThreshold} ve üzeri siparişlerde kargo
@@ -63,7 +63,7 @@ export default function MesafeliSatisSozlesmesi() {
       <LegalSection title="5. Cayma Hakkının İstisnaları">
         <p>
           Mesafeli Sözleşmeler Yönetmeliği m.15 uyarınca; çabuk bozulabilen
-          veya son kullanma tarihi geçebilecek mallar ile Alıcı'nın istekleri
+          veya son kullanma tarihi geçebilecek mallar ile Alıcı’nın istekleri
           doğrultusunda hazırlanan kişiye özel ürünlerde cayma hakkı
           kullanılamaz. Kesme çiçek ve raf ömrü kısa canlı ürünler bu kapsamda
           değerlendirilir; saksılı bitkilerde sağlıklı teslim edilen ürünün
@@ -72,14 +72,14 @@ export default function MesafeliSatisSozlesmesi() {
       </LegalSection>
       <LegalSection title="6. Uyuşmazlık">
         <p>
-          İşbu Sözleşme'den doğan uyuşmazlıklarda, Ticaret Bakanlığı'nca ilan
-          edilen parasal sınırlar dâhilinde Alıcı'nın yerleşim yerindeki
+          İşbu Sözleşme’den doğan uyuşmazlıklarda, Ticaret Bakanlığı’nca ilan
+          edilen parasal sınırlar dâhilinde Alıcı’nın yerleşim yerindeki
           Tüketici Hakem Heyetleri ile Tüketici Mahkemeleri yetkilidir.
         </p>
       </LegalSection>
       <LegalSection title="7. Yürürlük">
         <p>
-          Alıcı, sipariş onayı öncesinde işbu Sözleşme'nin tüm koşullarını
+          Alıcı, sipariş onayı öncesinde işbu Sözleşme’nin tüm koşullarını
           okuduğunu ve kabul ettiğini beyan eder. Sözleşme, sipariş tarihinde
           yürürlüğe girer.
         </p>

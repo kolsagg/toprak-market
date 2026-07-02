@@ -51,7 +51,7 @@ export default function KargoVeIade() {
           <Link to="/mesafeli-satis-sozlesmesi">
             Mesafeli Satış Sözleşmesi
           </Link>
-          'ne bakınız.
+          ’ne bakınız.
         </p>
       </LegalSection>
     </LegalPage>

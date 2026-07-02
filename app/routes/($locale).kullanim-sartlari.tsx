@@ -17,7 +17,7 @@ export default function KullanimSartlari() {
       <LegalSection title="2. Fikri Mülkiyet">
         <p>
           Sitedeki tüm içerik (metin, görsel, logo, tasarım) {COMPANY.brand}
-          'ya aittir veya lisanslıdır; izinsiz kopyalanamaz, çoğaltılamaz ve
+          ’ya aittir veya lisanslıdır; izinsiz kopyalanamaz, çoğaltılamaz ve
           ticari amaçla kullanılamaz.
         </p>
       </LegalSection>

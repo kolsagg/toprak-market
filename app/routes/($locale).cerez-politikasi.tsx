@@ -89,7 +89,7 @@ export default function CerezPolitikasi() {
         <p>
           İlk ziyaretinizde çıkan bantta analitik ve pazarlama çerezlerini ayrı
           ayrı kabul veya reddedebilirsiniz. Kararınızı daha sonra sayfa
-          altındaki "Çerez Tercihleri" bağlantısından değiştirebilirsiniz.
+          altındaki “Çerez Tercihleri” bağlantısından değiştirebilirsiniz.
           Ayrıca tarayıcınızın ayarlarından çerezleri silebilir veya
           engelleyebilirsiniz; zorunlu çerezlerin engellenmesi sitenin
           çalışmasını bozabilir.

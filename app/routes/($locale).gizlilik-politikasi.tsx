@@ -9,7 +9,7 @@ export default function GizlilikPolitikasi() {
     <LegalPage title="Gizlilik Politikası" updatedAt="2 Temmuz 2026">
       <LegalSection title="1. Veri Sorumlusu">
         <p>
-          6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca
+          6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca
           kişisel verileriniz, veri sorumlusu sıfatıyla {COMPANY.legalName}
           {' '}({COMPANY.address}) tarafından aşağıda açıklanan kapsamda
           işlenmektedir.
@@ -43,7 +43,7 @@ export default function GizlilikPolitikasi() {
       <LegalSection title="4. Aktarım">
         <p>
           Veriler; teslimat için kargo firmalarına, ödeme için ödeme
-          kuruluşlarına, altyapı hizmeti için Shopify Inc.'e (yurt dışı
+          kuruluşlarına, altyapı hizmeti için Shopify Inc.’e (yurt dışı
           aktarım, KVKK m.9 kapsamında) ve yasal zorunluluk hâlinde yetkili
           kurumlara aktarılabilir.
         </p>

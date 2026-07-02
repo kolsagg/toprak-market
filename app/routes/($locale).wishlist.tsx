@@ -1,10 +1,12 @@
 import {Link} from 'react-router';
+import type {CurrencyCode} from '@shopify/hydrogen/storefront-api-types';
 import {useWishlist} from '~/lib/wishlist';
+import {ProductCard} from '~/components/ProductCard';
 
 export const meta = () => [{title: 'Folia | Favorilerim'}];
 
 export default function Wishlist() {
-  const {items, remove} = useWishlist();
+  const {items} = useWishlist();
 
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
@@ -28,33 +30,27 @@ export default function Wishlist() {
       ) : (
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
           {items.map((item) => (
-            <div key={item.id} className="group relative">
-              <button
-                type="button"
-                aria-label="Favorilerden çıkar"
-                onClick={() => remove(item.id)}
-                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow-sm transition hover:text-folia-terracotta"
-              >
-                ✕
-              </button>
-              <Link to={`/products/${item.handle}`} prefetch="intent">
-                {item.image && (
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="aspect-[3/4] w-full object-cover"
-                  />
-                )}
-                <h3 className="mt-3 font-display text-[16px] font-medium">
-                  {item.title}
-                </h3>
-                {item.price && (
-                  <div className="mt-1 font-sans text-[14px] text-folia-mist">
-                    {item.price} {item.currencyCode === 'TRY' ? '₺' : item.currencyCode}
-                  </div>
-                )}
-              </Link>
-            </div>
+            <ProductCard
+              key={item.id}
+              product={{
+                id: item.id,
+                handle: item.handle,
+                title: item.title,
+                featuredImage: item.image ? {url: item.image} : null,
+                priceRange: {
+                  minVariantPrice: {
+                    amount: item.price ?? '0',
+                    currencyCode: (item.currencyCode ?? 'TRY') as CurrencyCode,
+                  },
+                },
+                selectedOrFirstAvailableVariant: item.variantId
+                  ? {
+                      id: item.variantId,
+                      availableForSale: item.available ?? true,
+                    }
+                  : null,
+              }}
+            />
           ))}
         </div>
       )}

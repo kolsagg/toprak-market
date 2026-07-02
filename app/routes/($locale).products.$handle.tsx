@@ -167,6 +167,8 @@ export default function Product() {
                 image: selectedVariant?.image?.url,
                 price: selectedVariant?.price?.amount,
                 currencyCode: selectedVariant?.price?.currencyCode,
+                variantId: selectedVariant?.id,
+                available: selectedVariant?.availableForSale,
               }}
             />
             <span className="font-sans text-[13px] text-folia-mist">

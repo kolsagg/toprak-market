@@ -12,6 +12,10 @@ export type WishlistItem = {
   image?: string | null;
   price?: string | null;
   currencyCode?: string | null;
+  // Variant info lets the shared ProductCard drive its add-to-cart button.
+  // Older entries stored before this was tracked simply omit it.
+  variantId?: string | null;
+  available?: boolean | null;
 };
 
 const KEY = 'folia_wishlist_v1';

@@ -25,4 +25,12 @@ test.describe('Statik sayfalar', () => {
       await expect(page.locator('h1').first()).toBeVisible();
     });
   }
+
+  test('footer legal links point to local routes', async ({page}) => {
+    await page.goto('/');
+    const footer = page.locator('footer');
+    for (const path of STATIC_PAGES) {
+      await expect(footer.locator(`a[href="${path}"]`)).toHaveCount(1);
+    }
+  });
 });

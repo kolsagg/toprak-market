@@ -13,18 +13,18 @@ type FooterLink = {label: string; url: string};
 // Curated Folia footer columns. The "Mağaza" column is replaced by the
 // Shopify-managed footer menu when one is configured (see ShopColumn).
 const EXPLORE_LINKS: FooterLink[] = [
-  {label: 'Hakkımızda', url: '/pages/hakkimizda'},
-  {label: 'Kullanım Şartları', url: '/policies/terms-of-service'},
-  {label: 'Gizlilik Politikası', url: '/policies/privacy-policy'},
-  {label: 'Kargo & İade', url: '/policies/refund-policy'},
-  {label: 'Çerez Politikası', url: '/pages/cerez-politikasi'},
+  {label: 'Hakkımızda', url: '/hakkimizda'},
+  {label: 'Kullanım Şartları', url: '/kullanim-sartlari'},
+  {label: 'Gizlilik Politikası', url: '/gizlilik-politikasi'},
+  {label: 'Kargo & İade', url: '/kargo-ve-iade'},
+  {label: 'Çerez Politikası', url: '/cerez-politikasi'},
 ];
 
 const MORE_LINKS: FooterLink[] = [
   {label: 'Hesabım', url: '/account'},
   {label: 'İletişim', url: '/iletisim'},
   {label: 'SSS', url: '/sss'},
-  {label: 'Mesafeli Satış Sözleşmesi', url: '/policies/subscription-policy'},
+  {label: 'Mesafeli Satış Sözleşmesi', url: '/mesafeli-satis-sozlesmesi'},
 ];
 
 const SHOP_LINKS: FooterLink[] = [

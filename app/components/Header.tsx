@@ -154,7 +154,7 @@ export function HeaderMenu({viewport}: {viewport: Viewport}) {
       ['Ana Sayfa', '/'],
       ['Kategoriler', '/collections'],
       ['Fırsatlar', '/firsatlar'],
-      ['Hikayemiz', '/pages/hakkimizda'],
+      ['Hikayemiz', '/hakkimizda'],
       ['İletişim', '/iletisim'],
       ['SSS', '/sss'],
       ['Blog', '/blogs'],

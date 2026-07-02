@@ -50,7 +50,7 @@ function SearchResultsArticles({
       <ul className="flex flex-col divide-y divide-neutral-200 border-y border-neutral-200">
         {articles?.nodes?.map((article) => {
           const articleUrl = urlWithTrackingParams({
-            baseUrl: `/blogs/${article.handle}`,
+            baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
             trackingParams: article.trackingParameters,
             term,
           });

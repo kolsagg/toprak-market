@@ -264,7 +264,7 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
 function AboutAside() {
   const {close} = useAside();
   const links: Array<[string, string]> = [
-    ['Hikayemiz', '/pages/hakkimizda'],
+    ['Hikayemiz', '/hakkimizda'],
     ['İletişime Geç', '/iletisim'],
     ['SSS', '/sss'],
     ['Blog', '/blogs'],

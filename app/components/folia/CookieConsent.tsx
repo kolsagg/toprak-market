@@ -87,7 +87,7 @@ export function CookieConsent() {
           her zaman aktiftir; analitik ve pazarlama çerezlerini kabul edebilir
           ya da reddedebilirsin. Detay:{' '}
           <Link
-            to="/pages/cerez-politikasi"
+            to="/cerez-politikasi"
             className="underline hover:text-folia-teal"
           >
             Çerez Politikası

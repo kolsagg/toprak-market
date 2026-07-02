@@ -96,7 +96,11 @@ test.describe('Folia storefront', () => {
     await expect(page).toHaveURL(/\/products\//);
     await waitForHydration(page);
 
-    const addToCart = page.getByRole('button', {name: /sepete ekle/i});
+    // The recommended-product cards also render "Sepete Ekle" buttons; the
+    // main product form button is the first in DOM order.
+    const addToCart = page
+      .getByRole('button', {name: /sepete ekle/i})
+      .first();
     await expect(addToCart).toBeEnabled();
     await addToCart.click();
 

@@ -33,4 +33,18 @@ test.describe('Statik sayfalar', () => {
       await expect(footer.locator(`a[href="${path}"]`)).toHaveCount(1);
     }
   });
+
+  test('/blogs renders the magazine landing', async ({page}) => {
+    const response = await page.goto('/blogs');
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', {name: 'Keşfet', exact: true}),
+    ).toBeVisible();
+    // Dergi landing tek makale grid'i gösterir; eski "blog listesi" değil.
+    // Not: page.locator('main') 6 elemana çözülüyor (her Aside drawer'ı
+    // gizliyken bile kendi <main>'ini render ediyor, visibility:hidden ile).
+    // getByRole('main') erişilebilirlik ağacını kullanır ve yalnızca görünür
+    // sayfa main'ini eşler.
+    await expect(page.getByRole('main')).not.toContainText('→');
+  });
 });

@@ -119,6 +119,11 @@ function ArticleItem({
         <h3 className="mt-4 font-display text-[18px] font-medium">
           {article.title}
         </h3>
+        {article.excerpt && (
+          <p className="mt-2 line-clamp-2 font-sans text-[14px] leading-relaxed text-folia-mist">
+            {article.excerpt}
+          </p>
+        )}
         <small className="mt-1 block font-sans text-[13px] text-folia-mist">
           {publishedAt}
         </small>
@@ -156,7 +161,6 @@ const BLOGS_QUERY = `#graphql
         pageInfo {
           hasPreviousPage
           hasNextPage
-          hasNextPage
           endCursor
           startCursor
         }
@@ -168,7 +172,7 @@ const BLOGS_QUERY = `#graphql
     author: authorV2 {
       name
     }
-    contentHtml
+    excerpt
     handle
     id
     image {

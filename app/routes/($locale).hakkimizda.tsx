@@ -50,7 +50,7 @@ export default function Hakkimizda() {
 
       <section className="mx-auto grid max-w-[1320px] items-center gap-10 px-6 py-16 md:grid-cols-2 md:px-12">
         <img
-          src="https://images.unsplash.com/photo-1463320726281-696a485928c7?auto=format&fit=crop&w=1200&q=80"
+          src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=80"
           alt="Saksıda yeşil bitkiler"
           className="aspect-[4/5] w-full object-cover"
         />

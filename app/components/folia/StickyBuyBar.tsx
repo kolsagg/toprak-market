@@ -43,8 +43,8 @@ export function StickyBuyBar({
     <div
       data-testid="sticky-buy-bar"
       aria-hidden={!show}
-      className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-neutral-200 bg-white px-4 py-3 transition-transform duration-300 md:hidden ${
-        show ? 'translate-y-0' : 'pointer-events-none translate-y-full'
+      className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-neutral-200 bg-white px-4 py-3 transition-[transform,visibility] duration-300 md:hidden ${
+        show ? 'visible translate-y-0' : 'pointer-events-none invisible translate-y-full'
       }`}
     >
       <div className="min-w-0 flex-1">

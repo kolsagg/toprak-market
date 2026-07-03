@@ -42,6 +42,7 @@ const REVIEWS_QUERY = `#graphql
         }
         product: field(key: "product") {
           reference {
+            __typename
             ... on Product {
               id
             }

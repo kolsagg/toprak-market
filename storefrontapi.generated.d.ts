@@ -484,7 +484,21 @@ export type ReviewsQuery = {
           Pick<StorefrontAPI.MetaobjectField, 'value'>
         >;
         product?: StorefrontAPI.Maybe<{
-          reference?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Product, 'id'>>;
+          reference?: StorefrontAPI.Maybe<
+            | {
+                __typename:
+                  | 'Article'
+                  | 'Collection'
+                  | 'GenericFile'
+                  | 'MediaImage'
+                  | 'Metaobject'
+                  | 'Model3d'
+                  | 'Page'
+                  | 'ProductVariant'
+                  | 'Video';
+              }
+            | ({__typename: 'Product'} & Pick<StorefrontAPI.Product, 'id'>)
+          >;
         }>;
       }
     >;
@@ -1492,7 +1506,7 @@ interface GeneratedQueryTypes {
     return: HomeSectionsQuery;
     variables: HomeSectionsQueryVariables;
   };
-  '#graphql\n  query Reviews($first: Int, $country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    metaobjects(type: "review", first: $first) {\n      nodes {\n        id\n        rating: field(key: "rating") {\n          value\n        }\n        title: field(key: "title") {\n          value\n        }\n        body: field(key: "body") {\n          value\n        }\n        author: field(key: "author_name") {\n          value\n        }\n        status: field(key: "status") {\n          value\n        }\n        product: field(key: "product") {\n          reference {\n            ... on Product {\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  query Reviews($first: Int, $country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    metaobjects(type: "review", first: $first) {\n      nodes {\n        id\n        rating: field(key: "rating") {\n          value\n        }\n        title: field(key: "title") {\n          value\n        }\n        body: field(key: "body") {\n          value\n        }\n        author: field(key: "author_name") {\n          value\n        }\n        status: field(key: "status") {\n          value\n        }\n        product: field(key: "product") {\n          reference {\n            __typename\n            ... on Product {\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: ReviewsQuery;
     variables: ReviewsQueryVariables;
   };

@@ -166,7 +166,7 @@ const USPS_FALLBACK = [
   },
   {
     title: 'Kapına Kadar Teslimat',
-    body: 'Ürünlerini kapına kadar getiriyoruz. %100 memnun kalmazsan 30 gün içinde bize bildir, hemen çözelim.',
+    body: 'Ürünlerini kapına kadar getiriyoruz. Memnun kalmazsan 14 gün içinde cayma hakkın var — bize bildir, hemen çözelim.',
   },
   {
     title: 'İhtiyacın Olan Tüm Destek',

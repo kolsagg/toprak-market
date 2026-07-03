@@ -196,7 +196,7 @@ export default function Product() {
           <ul className="mt-8 grid gap-2 border-t border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
             <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
             <li>🚚 1–3 gün içinde teslimat · ₺2.500 üzeri ücretsiz kargo</li>
-            <li>↩️ 30 gün içinde memnuniyet garantisi</li>
+            <li>↩️ 14 gün içinde koşulsuz cayma hakkı</li>
           </ul>
 
           <div className="mt-8 border-t border-neutral-200">
@@ -220,7 +220,7 @@ export default function Product() {
                 ambalajla gönderilir.
               </p>
               <p className="mt-2">
-                Teslimattan sonra 30 gün memnuniyet garantisi geçerlidir.
+                Teslimattan itibaren 14 gün içinde cayma hakkınız vardır.
                 Ayrıntılar için{' '}
                 <Link
                   to="/kargo-ve-iade"

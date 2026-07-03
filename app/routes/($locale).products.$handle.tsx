@@ -16,6 +16,7 @@ import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
+import {RatingStars} from '~/components/folia/RatingStars';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -219,7 +220,10 @@ export default function Product() {
 
 function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
   return (
-    <section className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+    <section
+      id="reviews"
+      className="mx-auto max-w-[1320px] scroll-mt-[120px] px-6 py-12 md:px-12"
+    >
       <h2 className="mb-6 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
         Değerlendirmeler
       </h2>
@@ -237,9 +241,7 @@ function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
             return (
               <div>
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="text-[18px] tracking-[3px] text-folia-gold">
-                    {'★'.repeat(Math.round(avg ?? 0))}
-                  </span>
+                  <RatingStars rating={avg ?? 0} className="text-[18px]" />
                   <span className="font-sans text-[14px] text-folia-mist">
                     {avg} / 5 · {list.length} değerlendirme
                   </span>
@@ -247,8 +249,8 @@ function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
                 <ul className="grid gap-6 md:grid-cols-2">
                   {list.map((r) => (
                     <li key={r.id} className="border border-neutral-100 p-5">
-                      <div className="mb-1 text-[14px] tracking-[2px] text-folia-gold">
-                        {'★'.repeat(Math.round(r.rating))}
+                      <div className="mb-1">
+                        <RatingStars rating={r.rating} className="text-[14px]" />
                       </div>
                       {r.title && (
                         <p className="font-display text-[16px] font-medium">

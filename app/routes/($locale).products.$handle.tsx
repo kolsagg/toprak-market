@@ -11,7 +11,7 @@ import {
 } from '@shopify/hydrogen';
 import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
-import {ProductImage} from '~/components/ProductImage';
+import {ProductGallery} from '~/components/folia/ProductGallery';
 import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
@@ -139,7 +139,10 @@ export default function Product() {
     <div>
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2 md:px-12">
         <div className="md:sticky md:top-[120px] md:self-start">
-          <ProductImage image={selectedVariant?.image} />
+          <ProductGallery
+            images={product.images.nodes}
+            variantImage={selectedVariant?.image}
+          />
         </div>
         <div className="flex flex-col">
           <h1 className="font-display text-[clamp(26px,3vw,38px)] font-semibold">

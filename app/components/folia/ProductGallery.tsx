@@ -29,7 +29,11 @@ export function ProductGallery({
       : [variantImage, ...images];
   }, [images, variantImage]);
 
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => {
+    if (!variantImage?.id) return 0;
+    const idx = all.findIndex((img) => img.id === variantImage.id);
+    return idx >= 0 ? idx : 0;
+  });
   const [lightbox, setLightbox] = useState(false);
 
   // Variant change → show that variant's image.

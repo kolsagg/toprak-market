@@ -1,4 +1,4 @@
-import {Suspense, useEffect, useState} from 'react';
+import {Suspense, useEffect, useRef, useState} from 'react';
 import {redirect, useLoaderData, Await, Link} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
@@ -17,6 +17,7 @@ import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
 import {RatingStars} from '~/components/folia/RatingStars';
+import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -115,6 +116,7 @@ export default function Product() {
   useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
 
   const [quantity, setQuantity] = useState(1);
+  const buyBoxRef = useRef<HTMLDivElement>(null);
 
   // Get the product options array
   const productOptions = getProductOptions({
@@ -158,7 +160,7 @@ export default function Product() {
             />
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6" ref={buyBoxRef}>
             <ProductForm
               productOptions={productOptions}
               selectedVariant={selectedVariant}
@@ -244,6 +246,12 @@ export default function Product() {
       <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
+      <StickyBuyBar
+        watchRef={buyBoxRef}
+        selectedVariant={selectedVariant}
+        title={title}
+        quantity={quantity}
+      />
     </div>
   );
 }

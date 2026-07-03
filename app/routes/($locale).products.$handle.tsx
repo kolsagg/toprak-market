@@ -357,6 +357,18 @@ const PRODUCT_FRAGMENT = `#graphql
     handle
     descriptionHtml
     description
+    images(first: 10) {
+      nodes {
+        id
+        url
+        altText
+        width
+        height
+      }
+    }
+    careGuide: metafield(namespace: "custom", key: "care_guide") {
+      value
+    }
     encodedVariantExistence
     encodedVariantAvailability
     options {

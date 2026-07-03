@@ -1,4 +1,4 @@
-import {Suspense, useEffect} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import {redirect, useLoaderData, Await} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
@@ -114,6 +114,8 @@ export default function Product() {
   // only when no search params are set in the url
   useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
 
+  const [quantity, setQuantity] = useState(1);
+
   // Get the product options array
   const productOptions = getProductOptions({
     ...product,
@@ -160,6 +162,8 @@ export default function Product() {
             <ProductForm
               productOptions={productOptions}
               selectedVariant={selectedVariant}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
             />
           </div>
 

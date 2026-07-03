@@ -1,5 +1,5 @@
 import {Suspense, useEffect, useState} from 'react';
-import {redirect, useLoaderData, Await} from 'react-router';
+import {redirect, useLoaderData, Await, Link} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
@@ -185,23 +185,45 @@ export default function Product() {
             </span>
           </div>
 
-          <ul className="mt-8 grid gap-2 border-y border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
+          <ul className="mt-8 grid gap-2 border-t border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
             <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
             <li>🚚 1–3 gün içinde teslimat · ₺2.500 üzeri ücretsiz kargo</li>
             <li>↩️ 30 gün içinde memnuniyet garantisi</li>
           </ul>
 
-          {descriptionHtml && (
-            <div className="mt-8">
-              <h2 className="mb-3 font-display text-[18px] font-semibold">
-                Ürün Açıklaması
-              </h2>
-              <div
-                className="prose-folia font-sans text-[15px] leading-relaxed text-neutral-700"
-                dangerouslySetInnerHTML={{__html: descriptionHtml}}
-              />
-            </div>
-          )}
+          <div className="mt-8 border-t border-neutral-200">
+            {descriptionHtml ? (
+              <ProductAccordion title="Ürün Açıklaması" defaultOpen>
+                <div
+                  className="prose-folia"
+                  dangerouslySetInnerHTML={{__html: descriptionHtml}}
+                />
+              </ProductAccordion>
+            ) : null}
+            {product.careGuide?.value ? (
+              <ProductAccordion title="Bakım Rehberi">
+                <p className="whitespace-pre-line">{product.careGuide.value}</p>
+              </ProductAccordion>
+            ) : null}
+            <ProductAccordion title="Kargo & İade">
+              <p>
+                Siparişler 1–3 iş günü içinde kargoya verilir; ₺2.500 üzeri
+                siparişlerde kargo ücretsizdir. Canlı bitkiler özel korumalı
+                ambalajla gönderilir.
+              </p>
+              <p className="mt-2">
+                Teslimattan sonra 30 gün memnuniyet garantisi geçerlidir.
+                Ayrıntılar için{' '}
+                <Link
+                  to="/kargo-ve-iade"
+                  className="underline underline-offset-4"
+                >
+                  Kargo &amp; İade sayfamıza
+                </Link>{' '}
+                göz atın.
+              </p>
+            </ProductAccordion>
+          </div>
         </div>
       </div>
       <Analytics.ProductView
@@ -223,6 +245,33 @@ export default function Product() {
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
     </div>
+  );
+}
+
+function ProductAccordion({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="group border-b border-neutral-200" open={defaultOpen}>
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-display text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span
+          aria-hidden="true"
+          className="text-[20px] font-normal text-folia-mist transition-transform duration-200 group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <div className="pb-5 font-sans text-[15px] leading-relaxed text-neutral-700">
+        {children}
+      </div>
+    </details>
   );
 }
 

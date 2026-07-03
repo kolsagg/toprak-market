@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Image} from '@shopify/hydrogen';
 
 type GalleryImage = {
@@ -109,61 +110,59 @@ export function ProductGallery({
         </div>
       )}
 
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-folia-ink/90 p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ürün görseli"
-        >
-          <button
-            type="button"
-            aria-hidden="true"
-            tabIndex={-1}
-            className="absolute inset-0 cursor-default"
-            onClick={() => setLightbox(false)}
-          />
-          {all.length > 1 && (
-            <button
-              type="button"
-              aria-label="Önceki görsel"
-              className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-3xl text-white/80 transition hover:text-white"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActive((i) => (i - 1 + all.length) % all.length);
-              }}
-            >
-              ‹
-            </button>
-          )}
-          <img
-            src={current.url}
-            alt={current.altText || 'Ürün görseli'}
-            className="relative max-h-full max-w-full object-contain"
-          />
-          {all.length > 1 && (
-            <button
-              type="button"
-              aria-label="Sonraki görsel"
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-3xl text-white/80 transition hover:text-white"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActive((i) => (i + 1) % all.length);
-              }}
-            >
-              ›
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Kapat"
-            className="absolute right-4 top-4 p-3 text-2xl text-white/80 transition hover:text-white"
-            onClick={() => setLightbox(false)}
+      {lightbox &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-folia-ink/90 p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Ürün görseli"
           >
-            ✕
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              aria-hidden="true"
+              tabIndex={-1}
+              className="absolute inset-0 cursor-default"
+              onClick={() => setLightbox(false)}
+            />
+            {all.length > 1 && (
+              <button
+                type="button"
+                aria-label="Önceki görsel"
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 text-3xl text-white/80 transition hover:text-white"
+                onClick={() =>
+                  setActive((i) => (i - 1 + all.length) % all.length)
+                }
+              >
+                ‹
+              </button>
+            )}
+            <img
+              src={current.url}
+              alt={current.altText || 'Ürün görseli'}
+              className="relative max-h-full max-w-full object-contain"
+            />
+            {all.length > 1 && (
+              <button
+                type="button"
+                aria-label="Sonraki görsel"
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 text-3xl text-white/80 transition hover:text-white"
+                onClick={() => setActive((i) => (i + 1) % all.length)}
+              >
+                ›
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="Kapat"
+              className="absolute right-4 top-4 p-3 text-2xl text-white/80 transition hover:text-white"
+              onClick={() => setLightbox(false)}
+            >
+              ✕
+            </button>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

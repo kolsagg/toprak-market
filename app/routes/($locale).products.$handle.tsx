@@ -145,6 +145,7 @@ export default function Product() {
           <h1 className="font-display text-[clamp(26px,3vw,38px)] font-semibold">
             {title}
           </h1>
+          <ProductRatingRow reviews={reviews} />
           <div className="mt-3 text-[20px] text-folia-ink">
             <ProductPrice
               price={selectedVariant?.price}
@@ -215,6 +216,36 @@ export default function Product() {
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
     </div>
+  );
+}
+
+function ProductRatingRow({reviews}: {reviews: Promise<Review[]>}) {
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="mt-2 min-h-[24px]" />}>
+      <Await resolve={reviews}>
+        {(list) => {
+          const avg = averageRating(list ?? []);
+          if (avg == null) return null;
+          return (
+            <button
+              type="button"
+              data-testid="rating-row"
+              className="mt-2 flex min-h-[24px] items-center gap-2 self-start"
+              onClick={() => {
+                document
+                  .getElementById('reviews')
+                  ?.scrollIntoView({behavior: 'smooth'});
+              }}
+            >
+              <RatingStars rating={avg} className="text-[16px]" />
+              <span className="font-sans text-[13px] text-folia-mist underline-offset-4 hover:underline">
+                {avg} · {list.length} değerlendirme
+              </span>
+            </button>
+          );
+        }}
+      </Await>
+    </Suspense>
   );
 }
 

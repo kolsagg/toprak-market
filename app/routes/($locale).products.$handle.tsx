@@ -139,6 +139,12 @@ export default function Product() {
     });
   }, [product.id, product.handle, product.title, selectedVariant]);
 
+  // New product, fresh quantity — the route component is reused across
+  // PDP→PDP navigations.
+  useEffect(() => {
+    setQuantity(1);
+  }, [product.id]);
+
   return (
     <div>
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2 md:px-12">

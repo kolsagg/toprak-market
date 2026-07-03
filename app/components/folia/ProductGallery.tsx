@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Image} from '@shopify/hydrogen';
 
@@ -36,10 +36,15 @@ export function ProductGallery({
     return idx >= 0 ? idx : 0;
   });
   const [lightbox, setLightbox] = useState(false);
+  const lastSyncedVariantImageId = useRef(variantImage?.id ?? null);
 
-  // Variant change → show that variant's image.
+  // Variant change → show that variant's image. Guarded by the last-synced
+  // id so loader revalidations (new array identity, same variant) don't
+  // yank the user off a thumbnail they picked.
   useEffect(() => {
-    if (!variantImage?.id) return;
+    if (!variantImage?.id || variantImage.id === lastSyncedVariantImageId.current)
+      return;
+    lastSyncedVariantImageId.current = variantImage.id;
     const idx = all.findIndex((img) => img.id === variantImage.id);
     if (idx >= 0) setActive(idx);
   }, [variantImage?.id, all]);
@@ -138,7 +143,7 @@ export function ProductGallery({
               </button>
             )}
             <img
-              src={current.url}
+              src={`${current.url}${current.url.includes('?') ? '&' : '?'}width=1600`}
               alt={current.altText || 'Ürün görseli'}
               className="relative max-h-full max-w-full object-contain"
             />

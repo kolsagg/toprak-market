@@ -52,6 +52,7 @@ test.describe('PDP (Folia redesign)', () => {
 
   test('gallery thumbnails switch the main image', async ({page}) => {
     await gotoFirstProduct(page);
+    await waitForHydration(page);
     const thumbs = page.locator('[data-testid="gallery-thumb"]');
     const count = await thumbs.count();
     test.skip(count < 2, 'product has a single image');

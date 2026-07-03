@@ -115,8 +115,14 @@ export function ProductGallery({
           role="dialog"
           aria-modal="true"
           aria-label="Ürün görseli"
-          onClick={() => setLightbox(false)}
         >
+          <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 cursor-default"
+            onClick={() => setLightbox(false)}
+          />
           {all.length > 1 && (
             <button
               type="button"
@@ -133,8 +139,7 @@ export function ProductGallery({
           <img
             src={current.url}
             alt={current.altText || 'Ürün görseli'}
-            className="max-h-full max-w-full object-contain"
-            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-full max-w-full object-contain"
           />
           {all.length > 1 && (
             <button

@@ -1,5 +1,5 @@
-import {Suspense, useEffect} from 'react';
-import {redirect, useLoaderData, Await} from 'react-router';
+import {Suspense, useEffect, useRef, useState} from 'react';
+import {redirect, useLoaderData, Await, Link} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
@@ -11,11 +11,13 @@ import {
 } from '@shopify/hydrogen';
 import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
-import {ProductImage} from '~/components/ProductImage';
+import {ProductGallery} from '~/components/folia/ProductGallery';
 import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
+import {RatingStars} from '~/components/folia/RatingStars';
+import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -113,6 +115,9 @@ export default function Product() {
   // only when no search params are set in the url
   useSelectedOptionInUrlParam(selectedVariant.selectedOptions);
 
+  const [quantity, setQuantity] = useState(1);
+  const buyBoxRef = useRef<HTMLDivElement>(null);
+
   // Get the product options array
   const productOptions = getProductOptions({
     ...product,
@@ -134,16 +139,26 @@ export default function Product() {
     });
   }, [product.id, product.handle, product.title, selectedVariant]);
 
+  // New product, fresh quantity — the route component is reused across
+  // PDP→PDP navigations.
+  useEffect(() => {
+    setQuantity(1);
+  }, [product.id]);
+
   return (
     <div>
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2 md:px-12">
         <div className="md:sticky md:top-[120px] md:self-start">
-          <ProductImage image={selectedVariant?.image} />
+          <ProductGallery
+            images={product.images.nodes}
+            variantImage={selectedVariant?.image}
+          />
         </div>
         <div className="flex flex-col">
           <h1 className="font-display text-[clamp(26px,3vw,38px)] font-semibold">
             {title}
           </h1>
+          <ProductRatingRow reviews={reviews} />
           <div className="mt-3 text-[20px] text-folia-ink">
             <ProductPrice
               price={selectedVariant?.price}
@@ -151,10 +166,12 @@ export default function Product() {
             />
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6" ref={buyBoxRef}>
             <ProductForm
               productOptions={productOptions}
               selectedVariant={selectedVariant}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
             />
           </div>
 
@@ -176,23 +193,45 @@ export default function Product() {
             </span>
           </div>
 
-          <ul className="mt-8 grid gap-2 border-y border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
+          <ul className="mt-8 grid gap-2 border-t border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
             <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
             <li>🚚 1–3 gün içinde teslimat · ₺2.500 üzeri ücretsiz kargo</li>
-            <li>↩️ 30 gün içinde memnuniyet garantisi</li>
+            <li>↩️ 14 gün içinde koşulsuz cayma hakkı</li>
           </ul>
 
-          {descriptionHtml && (
-            <div className="mt-8">
-              <h2 className="mb-3 font-display text-[18px] font-semibold">
-                Ürün Açıklaması
-              </h2>
-              <div
-                className="prose-folia font-sans text-[15px] leading-relaxed text-neutral-700"
-                dangerouslySetInnerHTML={{__html: descriptionHtml}}
-              />
-            </div>
-          )}
+          <div className="mt-8 border-t border-neutral-200">
+            {descriptionHtml ? (
+              <ProductAccordion title="Ürün Açıklaması" defaultOpen>
+                <div
+                  className="prose-folia"
+                  dangerouslySetInnerHTML={{__html: descriptionHtml}}
+                />
+              </ProductAccordion>
+            ) : null}
+            {product.careGuide?.value ? (
+              <ProductAccordion title="Bakım Rehberi">
+                <p className="whitespace-pre-line">{product.careGuide.value}</p>
+              </ProductAccordion>
+            ) : null}
+            <ProductAccordion title="Kargo & İade">
+              <p>
+                Siparişler 1–3 iş günü içinde kargoya verilir; ₺2.500 üzeri
+                siparişlerde kargo ücretsizdir. Canlı bitkiler özel korumalı
+                ambalajla gönderilir.
+              </p>
+              <p className="mt-2">
+                Teslimattan itibaren 14 gün içinde cayma hakkınız vardır.
+                Ayrıntılar için{' '}
+                <Link
+                  to="/kargo-ve-iade"
+                  className="underline underline-offset-4"
+                >
+                  Kargo &amp; İade sayfamıza
+                </Link>{' '}
+                göz atın.
+              </p>
+            </ProductAccordion>
+          </div>
         </div>
       </div>
       <Analytics.ProductView
@@ -213,13 +252,79 @@ export default function Product() {
       <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
+      <StickyBuyBar
+        watchRef={buyBoxRef}
+        selectedVariant={selectedVariant}
+        title={title}
+        quantity={quantity}
+      />
     </div>
+  );
+}
+
+function ProductAccordion({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="group border-b border-neutral-200" open={defaultOpen}>
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-display text-[16px] font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span
+          aria-hidden="true"
+          className="text-[20px] font-normal text-folia-mist transition-transform duration-200 group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <div className="pb-5 font-sans text-[15px] leading-relaxed text-neutral-700">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+function ProductRatingRow({reviews}: {reviews: Promise<Review[]>}) {
+  return (
+    <Suspense fallback={<div aria-hidden="true" className="mt-2 min-h-[24px]" />}>
+      <Await resolve={reviews}>
+        {(list) => {
+          const avg = averageRating(list ?? []);
+          if (avg == null) return null;
+          return (
+            <button
+              type="button"
+              data-testid="rating-row"
+              className="mt-2 flex min-h-[24px] items-center gap-2 self-start"
+              onClick={() => {
+                document
+                  .getElementById('reviews')
+                  ?.scrollIntoView({behavior: 'smooth'});
+              }}
+            >
+              <RatingStars rating={avg} className="text-[16px]" />
+              <span className="font-sans text-[13px] text-folia-mist underline-offset-4 hover:underline">
+                {avg} · {list.length} değerlendirme
+              </span>
+            </button>
+          );
+        }}
+      </Await>
+    </Suspense>
   );
 }
 
 function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
   return (
-    <section className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
+    <section
+      id="reviews"
+      className="mx-auto max-w-[1320px] scroll-mt-[120px] px-6 py-12 md:px-12"
+    >
       <h2 className="mb-6 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
         Değerlendirmeler
       </h2>
@@ -237,9 +342,7 @@ function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
             return (
               <div>
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="text-[18px] tracking-[3px] text-folia-gold">
-                    {'★'.repeat(Math.round(avg ?? 0))}
-                  </span>
+                  <RatingStars rating={avg ?? 0} className="text-[18px]" />
                   <span className="font-sans text-[14px] text-folia-mist">
                     {avg} / 5 · {list.length} değerlendirme
                   </span>
@@ -247,8 +350,8 @@ function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
                 <ul className="grid gap-6 md:grid-cols-2">
                   {list.map((r) => (
                     <li key={r.id} className="border border-neutral-100 p-5">
-                      <div className="mb-1 text-[14px] tracking-[2px] text-folia-gold">
-                        {'★'.repeat(Math.round(r.rating))}
+                      <div className="mb-1">
+                        <RatingStars rating={r.rating} className="text-[14px]" />
                       </div>
                       {r.title && (
                         <p className="font-display text-[16px] font-medium">
@@ -357,6 +460,18 @@ const PRODUCT_FRAGMENT = `#graphql
     handle
     descriptionHtml
     description
+    images(first: 10) {
+      nodes {
+        id
+        url
+        altText
+        width
+        height
+      }
+    }
+    careGuide: metafield(namespace: "custom", key: "care_guide") {
+      value
+    }
     encodedVariantExistence
     encodedVariantAvailability
     options {

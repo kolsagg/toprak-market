@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {Link, useFetcher} from 'react-router';
 
 type ReviewActionResult = {ok: true} | {ok: false; error: string};
@@ -17,6 +17,7 @@ export function ReviewForm({
 }) {
   const fetcher = useFetcher<ReviewActionResult>();
   const [rating, setRating] = useState(0);
+  const starRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const result = fetcher.data;
   const sending = fetcher.state !== 'idle';
 
@@ -45,14 +46,28 @@ export function ReviewForm({
         className="flex items-center gap-1"
         role="radiogroup"
         aria-label="Puanın"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          const next =
+            e.key === 'ArrowRight'
+              ? Math.min(5, rating + 1)
+              : Math.max(1, rating - 1);
+          setRating(next);
+          starRefs.current[next - 1]?.focus();
+        }}
       >
         {[1, 2, 3, 4, 5].map((v) => (
           <button
             key={v}
+            ref={(el) => {
+              starRefs.current[v - 1] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={rating === v}
             aria-label={`${v} yıldız`}
+            tabIndex={v === Math.max(1, rating) ? 0 : -1}
             className={`text-[24px] transition ${
               v <= rating
                 ? 'text-folia-gold'
@@ -66,11 +81,13 @@ export function ReviewForm({
       </div>
       <input
         name="title"
+        aria-label="Başlık"
         placeholder="Başlık (isteğe bağlı)"
         className="border border-neutral-300 px-3 py-2 font-sans text-[14px]"
       />
       <textarea
         name="body"
+        aria-label="Yorumun"
         required
         rows={3}
         placeholder="Yorumun"
@@ -78,6 +95,7 @@ export function ReviewForm({
       />
       <input
         name="authorName"
+        aria-label="Yayınlanacak adın"
         required
         defaultValue={defaultName}
         placeholder="Yayınlanacak adın"

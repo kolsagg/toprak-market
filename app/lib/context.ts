@@ -58,6 +58,12 @@ export async function createHydrogenRouterContext(
       cart: {
         queryFragment: CART_QUERY_FRAGMENT,
       },
+      customerAccount: {
+        // Redirect URIs are registered manually in the Headless app
+        // (Customer Account API settings) — we use our own tunnel/domain
+        // instead of the Hydrogen dev tunnel, which this flag opts out of.
+        useCustomAuthDomain: true,
+      },
     },
     additionalContext,
   );

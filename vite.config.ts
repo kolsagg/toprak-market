@@ -34,6 +34,7 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['.tryhydrogen.dev'],
+    // .ngrok-free.dev: local tunnel for Customer Account API OAuth testing.
+    allowedHosts: ['.tryhydrogen.dev', '.ngrok-free.dev'],
   },
 });

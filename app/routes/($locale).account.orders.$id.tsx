@@ -117,12 +117,20 @@ export async function action({request, params, context}: Route.ActionArgs) {
     return {ok: false as const, error: 'Oturum bulunamadı — yeniden giriş yap.'};
   }
 
-  const orderId = atob(params.id);
-  const {data, errors}: {data: OrderQuery; errors?: Array<{message: string}>} =
-    await customerAccount.query(CUSTOMER_ORDER_QUERY, {
-      variables: {orderId, language: customerAccount.i18n.language},
-    });
-  const order = errors?.length ? null : data?.order;
+  let order: OrderQuery['order'] = null;
+  try {
+    const orderId = atob(params.id);
+    const {
+      data,
+      errors,
+    }: {data: OrderQuery; errors?: Array<{message: string}>} =
+      await customerAccount.query(CUSTOMER_ORDER_QUERY, {
+        variables: {orderId, language: customerAccount.i18n.language},
+      });
+    order = errors?.length ? null : data?.order;
+  } catch (error) {
+    console.error('order fetch failed in review action:', error);
+  }
   if (!order) {
     return {ok: false as const, error: 'Sipariş bulunamadı.'};
   }

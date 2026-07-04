@@ -100,5 +100,8 @@ test.describe('PDP (Folia redesign)', () => {
     await expect(
       page.getByRole('link', {name: /siparişlerinden değerlendirebilirsin/i}),
     ).toBeVisible();
+    await expect(
+      page.getByRole('link', {name: /siparişlerinden değerlendirebilirsin/i}),
+    ).toHaveAttribute('href', /\/account\/orders$/);
   });
 });

@@ -103,6 +103,12 @@ export async function action({request, params, context}: Route.ActionArgs) {
   if (!authorName) {
     return {ok: false as const, error: 'Yayınlanacak adını yaz.'};
   }
+  if (title.length > 200 || authorName.length > 200 || body.length > 5000) {
+    return {
+      ok: false as const,
+      error: 'Yorum çok uzun — başlık/ad en fazla 200, yorum 5000 karakter.',
+    };
+  }
   if (!consent) {
     return {
       ok: false as const,
@@ -314,7 +320,7 @@ function OrderLineRow({
   const reviewable = canReview && !!lineItem.productId;
   return (
     <>
-      <tr key={lineItem.id}>
+      <tr>
         <td className="py-4 pr-4">
           <div className="flex items-center gap-4">
             {lineItem?.image && (

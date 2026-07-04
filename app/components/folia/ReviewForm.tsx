@@ -34,7 +34,10 @@ export function ReviewForm({
 
   if (result?.ok) {
     return (
-      <p className="mt-3 font-sans text-[14px] text-folia-teal">
+      <p
+        role="status"
+        className="mt-3 font-sans text-[14px] text-folia-teal"
+      >
         Yorumun alındı 🌱 Onaydan sonra yayınlanacak.
       </p>
     );
@@ -116,7 +119,7 @@ export function ReviewForm({
         </span>
       </label>
       {result && !result.ok && (
-        <p className="font-sans text-[13px] text-folia-terracotta">
+        <p role="status" className="font-sans text-[13px] text-folia-terracotta">
           {result.error}
         </p>
       )}

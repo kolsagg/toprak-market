@@ -3,7 +3,7 @@ import type {CurrencyCode} from '@shopify/hydrogen/storefront-api-types';
 import {useWishlist} from '~/lib/wishlist';
 import {ProductCard} from '~/components/ProductCard';
 
-export const meta = () => [{title: 'Folia | Favorilerim'}];
+export const meta = () => [{title: '3A Tarım | Favorilerim'}];
 
 export default function Wishlist() {
   const {items} = useWishlist();

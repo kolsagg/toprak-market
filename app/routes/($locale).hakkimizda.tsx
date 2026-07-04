@@ -1,7 +1,7 @@
 import {Link} from 'react-router';
 import {COMPANY} from '~/lib/company';
 
-export const meta = () => [{title: 'Folia | Hakkımızda'}];
+export const meta = () => [{title: '3A Tarım | Hakkımızda'}];
 
 const VALUES: Array<[title: string, body: string]> = [
   [
@@ -34,7 +34,7 @@ export default function Hakkimizda() {
       <section className="relative h-[46vh] min-h-[320px] w-full overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1920&q=80"
-          alt="Folia serasında yeşillik"
+          alt="3A Tarım serasında yeşillik"
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-folia-ink/40" />

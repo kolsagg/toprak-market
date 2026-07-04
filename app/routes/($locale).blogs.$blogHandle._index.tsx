@@ -6,7 +6,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Folia | ${data?.blog.title ?? 'Keşfet'}`}];
+  return [{title: `3A Tarım | ${data?.blog.title ?? 'Keşfet'}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

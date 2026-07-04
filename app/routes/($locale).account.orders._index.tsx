@@ -30,7 +30,7 @@ type OrdersLoaderData = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Folia | Siparişlerim'}];
+  return [{title: '3A Tarım | Siparişlerim'}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {

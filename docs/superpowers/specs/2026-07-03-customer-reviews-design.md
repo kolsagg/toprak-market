@@ -18,7 +18,7 @@ Tarih: 2026-07-03 · Durum: onaylandı (kullanıcı, bu oturum)
 
 ## 1. Shopify tarafı kurulum (mağaza sahibi checklist'i)
 
-1. **Custom app**: Admin → Ayarlar → Uygulamalar ve satış kanalları → Uygulama geliştir → "Uygulama oluştur" (`folia-reviews`). Admin API scope: **yalnız `write_metaobjects`**. Yükle → çıkan `shpat_...` token'ı kopyala.
+1. **Custom app (Dev Dashboard üzerinden)**: Admin'deki eski "Uygulama geliştir" yolu 1 Ocak 2026'da yeni oluşturmaya kapandı (admin'deki uyarı bu). Yerine **dev.shopify.com (Dev Dashboard)** → mağaza hesabınla giriş → yeni uygulama (`folia-reviews`, custom/tek mağaza dağıtımı) → Admin API scope **yalnız `write_metaobjects`** → `e-merchant-elfo` mağazasına yükle → Admin API access token'ı (`shpat_...`) kopyala. (Mevcut Headless app'e dokunulmaz — o Storefront/Customer Account API için kalır; Admin API token'ı vermez.) Kesin tık-yolu implementation sırasında birlikte yürünecek.
 2. **`.env`'e elle ekle** (hook nedeniyle araçla yazılamaz; dev server restart gerekir): `PRIVATE_ADMIN_API_TOKEN="shpat_..."`. İleride Oxygen deploy'da aynı isimle secret olarak eklenecek. Token yalnız sunucuda kullanılır, tarayıcıya asla gitmez.
 3. **Tunnel + Customer Account callback**: ngrok hesabı + ücretsiz **sabit** domain (quick-tunnel URL'i her açılışta değişir, callback kaydını bozar). Headless app → Customer Account API ayarlarına tunnel domain'iyle callback/JavaScript origin/logout URI kayıtları (tam URI listesi implementation planında).
 4. **Test verisi**: test ürününü (`multi-resim-test-urun`) içeren gerçek bir sipariş + admin'de fulfillment oluşturup **teslim edildi** işaretle.

@@ -12,10 +12,58 @@ const METAOBJECT_CREATE_MUTATION = `
   }
 `;
 
+// Dev Dashboard apps don't expose a static Admin token; short-lived tokens
+// are minted via the OAuth client credentials grant (24h TTL) and cached at
+// module level until shortly before expiry.
+let cachedToken: {value: string; expiresAt: number} | null = null;
+
+async function getAdminAccessToken(env: Env): Promise<string> {
+  const clientId = env.PRIVATE_ADMIN_CLIENT_ID;
+  const clientSecret = env.PRIVATE_ADMIN_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error(
+      'PRIVATE_ADMIN_CLIENT_ID / PRIVATE_ADMIN_CLIENT_SECRET is not set',
+    );
+  }
+  if (cachedToken && Date.now() < cachedToken.expiresAt) {
+    return cachedToken.value;
+  }
+
+  const response = await fetch(
+    `https://${env.PUBLIC_STORE_DOMAIN}/admin/oauth/access_token`,
+    {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: clientId,
+        client_secret: clientSecret,
+      }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Admin token exchange HTTP ${response.status}`);
+  }
+  const json = (await response.json()) as {
+    access_token?: string;
+    expires_in?: number;
+  };
+  if (!json.access_token) {
+    throw new Error('Admin token exchange returned no token');
+  }
+  cachedToken = {
+    value: json.access_token,
+    // Refresh 5 minutes before the token actually expires.
+    expiresAt: Date.now() + Math.max(0, (json.expires_in ?? 0) - 300) * 1000,
+  };
+  return cachedToken.value;
+}
+
 /**
  * Writes a customer review as a pending `review` metaobject via the Admin
- * API. Requires a custom app token with the write_metaobjects scope in
- * PRIVATE_ADMIN_API_TOKEN — server-side only, never expose to the client.
+ * API. Requires the Dev Dashboard app's client credentials (write_metaobjects
+ * scope) in PRIVATE_ADMIN_CLIENT_ID / PRIVATE_ADMIN_CLIENT_SECRET —
+ * server-side only.
  */
 export async function createPendingReview(
   env: Env,
@@ -27,8 +75,7 @@ export async function createPendingReview(
     productId: string;
   },
 ): Promise<string | undefined> {
-  const token = env.PRIVATE_ADMIN_API_TOKEN;
-  if (!token) throw new Error('PRIVATE_ADMIN_API_TOKEN is not set');
+  const token = await getAdminAccessToken(env);
 
   const fields = [
     {key: 'rating', value: String(review.rating)},

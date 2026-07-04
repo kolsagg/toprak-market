@@ -92,4 +92,13 @@ test.describe('PDP (Folia redesign)', () => {
     );
     await expect(bar).toBeInViewport();
   });
+
+  test('reviews section links to account orders for submissions', async ({
+    page,
+  }) => {
+    await gotoFirstProduct(page);
+    await expect(
+      page.getByRole('link', {name: /siparişlerinden değerlendirebilirsin/i}),
+    ).toBeVisible();
+  });
 });

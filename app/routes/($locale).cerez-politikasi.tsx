@@ -1,7 +1,7 @@
 import {COMPANY} from '~/lib/company';
 import {LegalPage, LegalSection} from '~/components/folia/LegalPage';
 
-export const meta = () => [{title: 'Folia | Çerez Politikası'}];
+export const meta = () => [{title: '3A Tarım | Çerez Politikası'}];
 
 const COOKIE_ROWS: Array<[name: string, purpose: string, duration: string]> = [
   [

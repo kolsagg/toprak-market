@@ -5,7 +5,7 @@ import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Folia | Koleksiyonlar'}];
+  return [{title: '3A Tarım | Koleksiyonlar'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

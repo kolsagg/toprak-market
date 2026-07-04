@@ -126,8 +126,17 @@ export function Header({
 
         {/* nav row */}
         <div className="mx-auto grid max-w-[1560px] grid-cols-[1fr_auto_1fr] items-center px-6 py-4 md:px-12">
-          <NavLink prefetch="intent" to="/" end className="justify-self-start">
+          <NavLink
+            prefetch="intent"
+            to="/"
+            end
+            aria-label="3A Tarım"
+            className="flex items-center gap-2 justify-self-start"
+          >
             <FoliaLogo />
+            <span className="hidden font-display text-[17px] font-bold tracking-[0.18em] sm:inline">
+              3A TARIM
+            </span>
           </NavLink>
 
           <HeaderMenu viewport="desktop" />
@@ -337,7 +346,7 @@ function FoliaLogo() {
       strokeWidth="2"
       strokeLinejoin="round"
       strokeLinecap="round"
-      aria-label="Folia"
+      aria-hidden="true"
     >
       <path d="M24 7 L41 24 L24 43 L7 24 Z" />
       <path d="M14 14 L20 21 M34 14 L28 21" />

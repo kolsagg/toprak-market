@@ -14,7 +14,7 @@ import type {
 } from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Folia | Arama`}];
+  return [{title: `3A Tarım | Arama`}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {

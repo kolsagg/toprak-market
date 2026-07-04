@@ -1,4 +1,4 @@
-export const meta = () => [{title: 'Folia | İletişim'}];
+export const meta = () => [{title: '3A Tarım | İletişim'}];
 
 // TODO: Mağaza gerçek iletişim/şirket bilgileriyle güncelle (KVKK + mesafeli satış zorunlu alanlar).
 const EMAIL = 'destek@folia.com.tr';
@@ -27,7 +27,7 @@ export default function Iletisim() {
             Adres
           </p>
           <p className="font-sans text-[15px] text-neutral-700">
-            Folia · İstanbul, Türkiye
+            3A Tarım · İstanbul, Türkiye
           </p>
         </div>
       </div>

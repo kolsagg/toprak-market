@@ -19,7 +19,7 @@ import {
 } from '~/lib/homeSections';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Folia | Tarım & Bahçe Market'}];
+  return [{title: '3A Tarım | Tarım & Bahçe Market'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -118,12 +118,12 @@ function Hero({
           data={image}
           sizes="100vw"
           className="absolute inset-0 h-full w-full object-cover"
-          alt={image.altText || 'Folia'}
+          alt={image.altText || '3A Tarım'}
         />
       ) : (
         <img
           src={DEFAULT_HERO_IMAGE}
-          alt="Folia bahçe"
+          alt="3A Tarım bahçe"
           className="absolute inset-0 h-full w-full object-cover"
           loading="eager"
         />

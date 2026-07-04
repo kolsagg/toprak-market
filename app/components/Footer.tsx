@@ -57,7 +57,7 @@ export function Footer({
               <div className="mt-14 flex flex-col gap-8 border-t border-neutral-100 pt-8 md:flex-row md:items-end md:justify-between">
                 <div className="flex flex-col gap-2">
                   <p className="font-sans text-[13px] text-neutral-400">
-                    © {new Date().getFullYear()} Folia. Tüm hakları saklıdır.
+                    © {new Date().getFullYear()} 3A Tarım. Tüm hakları saklıdır.
                   </p>
                   <p className="font-sans text-[13px] font-semibold text-neutral-500">
                     Powered by Shopify

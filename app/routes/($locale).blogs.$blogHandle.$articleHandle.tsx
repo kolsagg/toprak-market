@@ -4,7 +4,7 @@ import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Folia | ${data?.article.title ?? ''}`}];
+  return [{title: `3A Tarım | ${data?.article.title ?? ''}`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

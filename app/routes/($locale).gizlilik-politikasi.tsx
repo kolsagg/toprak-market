@@ -2,7 +2,7 @@ import {Link} from 'react-router';
 import {COMPANY} from '~/lib/company';
 import {LegalPage, LegalSection} from '~/components/folia/LegalPage';
 
-export const meta = () => [{title: 'Folia | Gizlilik Politikası'}];
+export const meta = () => [{title: '3A Tarım | Gizlilik Politikası'}];
 
 export default function GizlilikPolitikasi() {
   return (

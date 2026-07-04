@@ -7,7 +7,7 @@ import {ProductCard} from '~/components/ProductCard';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Folia | Tüm Ürünler`}];
+  return [{title: `3A Tarım | Tüm Ürünler`}];
 };
 
 const SORT_OPTIONS: Record<

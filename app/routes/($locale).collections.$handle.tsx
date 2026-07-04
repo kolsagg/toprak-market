@@ -8,7 +8,7 @@ import {ProductCard} from '~/components/ProductCard';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Folia | ${data?.collection.title ?? 'Koleksiyon'}`}];
+  return [{title: `3A Tarım | ${data?.collection.title ?? 'Koleksiyon'}`}];
 };
 
 /** URL ?sort= value → Storefront sort key + direction. */

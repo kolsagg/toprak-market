@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/($locale).account.orders.$id';
 import {Money, Image} from '@shopify/hydrogen';
@@ -6,6 +7,8 @@ import type {
   OrderQuery,
 } from 'customer-accountapi.generated';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
+import {ReviewForm} from '~/components/folia/ReviewForm';
+import {createPendingReview} from '~/lib/admin';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `3A Tarım | Sipariş ${data?.order?.name}`}];
@@ -70,7 +73,83 @@ export async function loader({params, context}: Route.LoaderArgs) {
     discountValue,
     discountPercentage,
     fulfillmentStatus,
+    canReview: isOrderDelivered(order),
+    reviewerName: order.shippingAddress?.name ?? '',
   };
+}
+
+export async function action({request, params, context}: Route.ActionArgs) {
+  const {customerAccount, env} = context;
+  const form = await request.formData();
+
+  // Honeypot: bots fill every field; pretend success so they get no signal.
+  if (String(form.get('website') ?? '') !== '') {
+    return {ok: true as const};
+  }
+
+  const rating = Number(form.get('rating'));
+  const title = String(form.get('title') ?? '').trim();
+  const body = String(form.get('body') ?? '').trim();
+  const authorName = String(form.get('authorName') ?? '').trim();
+  const productId = String(form.get('productId') ?? '');
+  const consent = form.get('consent') === 'on';
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return {ok: false as const, error: 'Lütfen 1–5 arası bir puan seç.'};
+  }
+  if (!body) {
+    return {ok: false as const, error: 'Yorum alanı boş olamaz.'};
+  }
+  if (!authorName) {
+    return {ok: false as const, error: 'Yayınlanacak adını yaz.'};
+  }
+  if (!consent) {
+    return {
+      ok: false as const,
+      error: 'Adının yayınlanmasını onaylamalısın.',
+    };
+  }
+  if (!productId.startsWith('gid://shopify/Product/') || !params.id) {
+    return {ok: false as const, error: 'Ürün doğrulanamadı.'};
+  }
+
+  if (!(await customerAccount.isLoggedIn())) {
+    return {ok: false as const, error: 'Oturum bulunamadı — yeniden giriş yap.'};
+  }
+
+  const orderId = atob(params.id);
+  const {data, errors}: {data: OrderQuery; errors?: Array<{message: string}>} =
+    await customerAccount.query(CUSTOMER_ORDER_QUERY, {
+      variables: {orderId, language: customerAccount.i18n.language},
+    });
+  const order = errors?.length ? null : data?.order;
+  if (!order) {
+    return {ok: false as const, error: 'Sipariş bulunamadı.'};
+  }
+
+  const line = order.lineItems.nodes.find((n) => n.productId === productId);
+  if (!line) {
+    return {ok: false as const, error: 'Bu siparişte bu ürün bulunamadı.'};
+  }
+
+  if (!isOrderDelivered(order)) {
+    return {
+      ok: false as const,
+      error:
+        'Siparişin henüz teslim edilmedi — teslimattan sonra değerlendirebilirsin.',
+    };
+  }
+
+  try {
+    await createPendingReview(env, {rating, title, body, authorName, productId});
+  } catch (error) {
+    console.error('createPendingReview failed:', error);
+    return {
+      ok: false as const,
+      error: 'Yorum gönderilemedi, daha sonra tekrar dene.',
+    };
+  }
+  return {ok: true as const};
 }
 
 export default function OrderRoute() {
@@ -80,6 +159,8 @@ export default function OrderRoute() {
     discountValue,
     discountPercentage,
     fulfillmentStatus,
+    canReview,
+    reviewerName,
   } = useLoaderData<typeof loader>();
   return (
     <div>
@@ -116,7 +197,12 @@ export default function OrderRoute() {
           <tbody className="divide-y divide-neutral-200">
             {lineItems.map((lineItem, lineItemIndex) => (
               // eslint-disable-next-line react/no-array-index-key
-              <OrderLineRow key={lineItemIndex} lineItem={lineItem} />
+              <OrderLineRow
+                key={lineItemIndex}
+                lineItem={lineItem}
+                canReview={canReview}
+                reviewerName={reviewerName}
+              />
             ))}
           </tbody>
           <tfoot className="border-t border-neutral-200">
@@ -208,31 +294,81 @@ export default function OrderRoute() {
   );
 }
 
-function OrderLineRow({lineItem}: {lineItem: OrderLineItemFullFragment}) {
+function OrderLineRow({
+  lineItem,
+  canReview,
+  reviewerName,
+}: {
+  lineItem: OrderLineItemFullFragment;
+  canReview: boolean;
+  reviewerName: string;
+}) {
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const reviewable = canReview && !!lineItem.productId;
   return (
-    <tr key={lineItem.id}>
-      <td className="py-4 pr-4">
-        <div className="flex items-center gap-4">
-          {lineItem?.image && (
-            <div className="shrink-0 overflow-hidden border border-neutral-200">
-              <Image data={lineItem.image} width={72} height={72} />
-            </div>
-          )}
-          <div>
-            <p className="font-medium text-folia-ink">{lineItem.title}</p>
-            {lineItem.variantTitle && (
-              <small className="text-folia-mist">{lineItem.variantTitle}</small>
+    <>
+      <tr key={lineItem.id}>
+        <td className="py-4 pr-4">
+          <div className="flex items-center gap-4">
+            {lineItem?.image && (
+              <div className="shrink-0 overflow-hidden border border-neutral-200">
+                <Image data={lineItem.image} width={72} height={72} />
+              </div>
             )}
+            <div>
+              <p className="font-medium text-folia-ink">{lineItem.title}</p>
+              {lineItem.variantTitle && (
+                <small className="text-folia-mist">
+                  {lineItem.variantTitle}
+                </small>
+              )}
+              {reviewable && (
+                <button
+                  type="button"
+                  className="mt-1 block font-sans text-[13px] text-folia-teal underline-offset-4 hover:underline"
+                  onClick={() => setReviewOpen((open) => !open)}
+                >
+                  {reviewOpen ? 'Vazgeç' : 'Değerlendir'}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </td>
-      <td className="py-4 pr-4 text-folia-mist">
-        <Money data={lineItem.price!} />
-      </td>
-      <td className="py-4 pr-4 text-folia-mist">{lineItem.quantity}</td>
-      <td className="py-4 text-right text-folia-mist">
-        <Money data={lineItem.totalDiscount!} />
-      </td>
-    </tr>
+        </td>
+        <td className="py-4 pr-4 text-folia-mist">
+          <Money data={lineItem.price!} />
+        </td>
+        <td className="py-4 pr-4 text-folia-mist">{lineItem.quantity}</td>
+        <td className="py-4 text-right text-folia-mist">
+          <Money data={lineItem.totalDiscount!} />
+        </td>
+      </tr>
+      {reviewOpen && lineItem.productId && (
+        <tr>
+          <td colSpan={4} className="pb-6">
+            <ReviewForm
+              productId={lineItem.productId}
+              defaultName={reviewerName}
+            />
+          </td>
+        </tr>
+      )}
+    </>
   );
+}
+
+function isOrderDelivered(order: {
+  fulfillmentStatus: string;
+  fulfillments: {
+    nodes: Array<{
+      status?: string | null;
+      latestShipmentStatus?: string | null;
+    }>;
+  };
+}) {
+  const fulfillment = order.fulfillments.nodes[0];
+  if (fulfillment?.latestShipmentStatus) {
+    return fulfillment.latestShipmentStatus === 'DELIVERED';
+  }
+  // Kargo takip eventi yoksa (manuel fulfil) FULFILLED teslim sayılır.
+  return order.fulfillmentStatus === 'FULFILLED';
 }

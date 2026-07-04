@@ -328,6 +328,16 @@ function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
       <h2 className="mb-6 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
         Değerlendirmeler
       </h2>
+      <p className="mb-6 font-sans text-[14px] text-folia-mist">
+        Bu ürünü satın aldıysan{' '}
+        <Link
+          to="/account/orders"
+          className="underline underline-offset-4"
+        >
+          siparişlerinden değerlendirebilirsin
+        </Link>
+        .
+      </p>
       <Suspense fallback={null}>
         <Await resolve={reviews}>
           {(list) => {

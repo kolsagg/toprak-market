@@ -21,6 +21,17 @@ export function ReviewForm({
   const result = fetcher.data;
   const sending = fetcher.state !== 'idle';
 
+  const handleStarKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next =
+      e.key === 'ArrowRight'
+        ? Math.min(5, rating + 1)
+        : Math.max(1, rating - 1);
+    setRating(next);
+    starRefs.current[next - 1]?.focus();
+  };
+
   if (result?.ok) {
     return (
       <p className="mt-3 font-sans text-[14px] text-folia-teal">
@@ -46,16 +57,6 @@ export function ReviewForm({
         className="flex items-center gap-1"
         role="radiogroup"
         aria-label="Puanın"
-        onKeyDown={(e) => {
-          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-          e.preventDefault();
-          const next =
-            e.key === 'ArrowRight'
-              ? Math.min(5, rating + 1)
-              : Math.max(1, rating - 1);
-          setRating(next);
-          starRefs.current[next - 1]?.focus();
-        }}
       >
         {[1, 2, 3, 4, 5].map((v) => (
           <button
@@ -74,6 +75,7 @@ export function ReviewForm({
                 : 'text-neutral-300 hover:text-folia-gold/60'
             }`}
             onClick={() => setRating(v)}
+            onKeyDown={handleStarKeyDown}
           >
             ★
           </button>

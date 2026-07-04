@@ -203,10 +203,9 @@ export default function OrderRoute() {
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-200">
-            {lineItems.map((lineItem, lineItemIndex) => (
-              // eslint-disable-next-line react/no-array-index-key
+            {lineItems.map((lineItem) => (
               <OrderLineRow
-                key={lineItemIndex}
+                key={lineItem.id}
                 lineItem={lineItem}
                 canReview={canReview}
                 reviewerName={reviewerName}

@@ -96,7 +96,16 @@ export async function createPendingReview(
       },
       body: JSON.stringify({
         query: METAOBJECT_CREATE_MUTATION,
-        variables: {metaobject: {type: 'review', fields}},
+        variables: {
+          metaobject: {
+            type: 'review',
+            fields,
+            // Publish immediately: the Storefront API never returns DRAFT
+            // entries, and moderation is enforced by the custom `status`
+            // field (pending entries stay hidden until approved).
+            capabilities: {publishable: {status: 'ACTIVE'}},
+          },
+        },
       }),
     },
   );

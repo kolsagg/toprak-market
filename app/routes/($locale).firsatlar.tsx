@@ -5,7 +5,7 @@ import type {Route} from './+types/($locale).firsatlar';
 import {ProductCard} from '~/components/ProductCard';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Folia | Fırsatlar'}];
+  return [{title: '3A Tarım | Fırsatlar'}];
 };
 
 /**

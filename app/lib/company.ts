@@ -4,10 +4,10 @@
  * kadar tek yerden güncellenir. (Yayın öncesi doldurulması zorunlu.)
  */
 export const COMPANY = {
-  brand: 'Folia',
-  legalName: '[Folia Bitki ve Bahçe Ürünleri Ticaret A.Ş.]',
+  brand: '3A Tarım',
+  legalName: '[3A Tarım Bitki ve Bahçe Ürünleri Ticaret A.Ş.]',
   address: '[Mahalle, Cadde No, İlçe / İl]',
-  email: '[destek@folia.com.tr]',
+  email: '[destek@3atarim.com.tr]',
   phone: '[+90 850 000 00 00]',
   mersis: '[MERSİS No]',
   taxOffice: '[Vergi Dairesi]',

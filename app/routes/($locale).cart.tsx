@@ -5,7 +5,7 @@ import {CartForm} from '@shopify/hydrogen';
 import {CartMain} from '~/components/CartMain';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Folia | Sepet`}];
+  return [{title: `3A Tarım | Sepet`}];
 };
 
 export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;

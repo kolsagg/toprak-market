@@ -8,7 +8,7 @@ import type {
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Folia | Sipariş ${data?.order?.name}`}];
+  return [{title: `3A Tarım | Sipariş ${data?.order?.name}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {

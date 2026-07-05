@@ -20,6 +20,19 @@ async function gotoFirstProduct(page: Page) {
   await expect(page).toHaveURL(/\/products\//);
 }
 
+// Cart-dependent cases need a purchasable product: pick the first card that
+// renders an add-to-cart bar (out-of-stock cards show "Stokta Yok" instead).
+async function gotoFirstInStockProduct(page: Page) {
+  await page.goto('/collections/all');
+  const inStockCard = page
+    .locator('main .group', {
+      has: page.locator('button:has-text("Sepete Ekle")'),
+    })
+    .first();
+  await inStockCard.locator('a[href*="/products/"]').first().click();
+  await expect(page).toHaveURL(/\/products\//);
+}
+
 test.describe('PDP (Folia redesign)', () => {
   test.beforeEach(async ({page}) => {
     await page.addInitScript(SUPPRESS_CONSENT);
@@ -28,7 +41,7 @@ test.describe('PDP (Folia redesign)', () => {
   test('quantity selector adds the chosen amount to the cart', async ({
     page,
   }) => {
-    await gotoFirstProduct(page);
+    await gotoFirstInStockProduct(page);
     await waitForHydration(page);
 
     await page.getByRole('button', {name: 'Adedi artır'}).click();

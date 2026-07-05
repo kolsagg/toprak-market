@@ -142,9 +142,15 @@ test.describe('Folia storefront', () => {
   }) => {
     await page.goto('/');
     await waitForHydration(page);
-    const heart = page
-      .getByRole('button', {name: /favorilere ekle/i})
+    // Wishlist an in-stock product — the wishlist-page assertion below needs
+    // the card's add-to-cart bar, which out-of-stock cards replace with a
+    // "Stokta Yok" badge.
+    const inStockCard = page
+      .locator('main .group', {
+        has: page.locator('button:has-text("Sepete Ekle")'),
+      })
       .first();
+    const heart = inStockCard.getByRole('button', {name: /favorilere ekle/i});
     await expect(heart).toBeVisible({timeout: 15_000});
     await heart.click();
     await page.waitForFunction(() => {

@@ -54,7 +54,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   ]);
 
   if (!collection) {
-    throw new Response(`Collection ${handle} not found`, {status: 404});
+    throw new Response(`"${handle}" koleksiyonu bulunamadı`, {status: 404});
   }
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});

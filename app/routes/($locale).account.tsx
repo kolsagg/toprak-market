@@ -21,7 +21,7 @@ export async function loader({context}: Route.LoaderArgs) {
   });
 
   if (errors?.length || !data?.customer) {
-    throw new Error('Customer not found');
+    throw new Error('Müşteri bulunamadı');
   }
 
   return remixData(

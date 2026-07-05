@@ -29,7 +29,7 @@ export async function action({request, context}: Route.ActionArgs) {
   const {customerAccount} = context;
 
   if (request.method !== 'PUT') {
-    return data({error: 'Method not allowed'}, {status: 405});
+    return data({error: 'Geçersiz istek yöntemi'}, {status: 405});
   }
 
   const form = await request.formData();
@@ -62,7 +62,7 @@ export async function action({request, context}: Route.ActionArgs) {
     }
 
     if (!data?.customerUpdate?.customer) {
-      throw new Error('Customer profile update failed.');
+      throw new Error('Profil güncellenemedi. Lütfen tekrar dene.');
     }
 
     return {

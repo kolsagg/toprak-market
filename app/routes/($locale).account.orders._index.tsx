@@ -52,7 +52,7 @@ export async function loader({request, context}: Route.LoaderArgs) {
   });
 
   if (errors?.length || !data?.customer) {
-    throw Error('Customer orders not found');
+    throw Error('Siparişler bulunamadı');
   }
 
   return {customer: data.customer, filters};

@@ -30,7 +30,7 @@ export async function loader({params, context}: Route.LoaderArgs) {
     });
 
   if (errors?.length || !data?.order) {
-    throw new Error('Order not found');
+    throw new Error('Sipariş bulunamadı');
   }
 
   const {order} = data;

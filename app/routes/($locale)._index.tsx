@@ -6,7 +6,6 @@ import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
 } from 'storefrontapi.generated';
-import {MockShopNotice} from '~/components/MockShopNotice';
 import {ProductCard} from '~/components/ProductCard';
 import {Reveal} from '~/components/folia/Reveal';
 import {HeroCtaLink} from '~/components/folia/HeroCtaLink';
@@ -37,7 +36,6 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   ]);
 
   return {
-    isShopLinked: Boolean(context.env.PUBLIC_STORE_DOMAIN),
     featuredCollection: collections.nodes[0],
     collections: collections.nodes,
     homeSections,
@@ -65,11 +63,6 @@ export default function Homepage() {
   const giveaway = pickSection(sections, 'giveaway');
   return (
     <div>
-      {data.isShopLinked ? null : (
-        <div className="px-6 pt-28 md:px-12">
-          <MockShopNotice />
-        </div>
-      )}
       <Hero collection={data.featuredCollection} section={hero} />
       <Reveal>
         <WhyFolia usps={usps} />

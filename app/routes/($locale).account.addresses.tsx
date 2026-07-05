@@ -47,14 +47,14 @@ export async function action({request, context}: Route.ActionArgs) {
       ? String(form.get('addressId'))
       : null;
     if (!addressId) {
-      throw new Error('You must provide an address id.');
+      throw new Error('Adres kimliği eksik.');
     }
 
     // this will ensure redirecting to login never happen for mutatation
     const isLoggedIn = await customerAccount.isLoggedIn();
     if (!isLoggedIn) {
       return data(
-        {error: {[addressId]: 'Unauthorized'}},
+        {error: {[addressId]: 'Oturum açman gerekiyor'}},
         {
           status: 401,
         },
@@ -109,7 +109,7 @@ export async function action({request, context}: Route.ActionArgs) {
           }
 
           if (!data?.customerAddressCreate?.customerAddress) {
-            throw new Error('Customer address create failed.');
+            throw new Error('Adres eklenemedi. Lütfen tekrar dene.');
           }
 
           return {
@@ -159,7 +159,7 @@ export async function action({request, context}: Route.ActionArgs) {
           }
 
           if (!data?.customerAddressUpdate?.customerAddress) {
-            throw new Error('Customer address update failed.');
+            throw new Error('Adres güncellenemedi. Lütfen tekrar dene.');
           }
 
           return {
@@ -207,7 +207,7 @@ export async function action({request, context}: Route.ActionArgs) {
           }
 
           if (!data?.customerAddressDelete?.deletedAddressId) {
-            throw new Error('Customer address delete failed.');
+            throw new Error('Adres silinemedi. Lütfen tekrar dene.');
           }
 
           return {error: null, deletedAddress: addressId};
@@ -231,7 +231,7 @@ export async function action({request, context}: Route.ActionArgs) {
 
       default: {
         return data(
-          {error: {[addressId]: 'Method not allowed'}},
+          {error: {[addressId]: 'Geçersiz istek yöntemi'}},
           {
             status: 405,
           },

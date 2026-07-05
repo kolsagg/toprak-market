@@ -29,7 +29,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   });
 
   if (!params.blogHandle) {
-    throw new Response(`blog not found`, {status: 404});
+    throw new Response(`Blog bulunamadı`, {status: 404});
   }
 
   const [{blog}] = await Promise.all([
@@ -43,7 +43,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   ]);
 
   if (!blog?.articles) {
-    throw new Response('Not found', {status: 404});
+    throw new Response('Blog bulunamadı', {status: 404});
   }
 
   redirectIfHandleIsLocalized(request, {handle: params.blogHandle, data: blog});

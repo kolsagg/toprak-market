@@ -25,7 +25,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   const {blogHandle, articleHandle} = params;
 
   if (!articleHandle || !blogHandle) {
-    throw new Response('Not found', {status: 404});
+    throw new Response('Yazı bulunamadı', {status: 404});
   }
 
   const [{blog}] = await Promise.all([

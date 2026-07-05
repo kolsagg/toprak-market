@@ -49,7 +49,7 @@ export async function loader({request, context, params}: Route.LoaderArgs) {
   const cartResult = result.cart;
 
   if (result.errors?.length || !cartResult) {
-    throw new Response('Link may be expired. Try checking the URL.', {
+    throw new Response('Bağlantının süresi dolmuş olabilir. Adresi kontrol et.', {
       status: 410,
     });
   }
@@ -61,7 +61,7 @@ export async function loader({request, context, params}: Route.LoaderArgs) {
   if (cartResult.checkoutUrl) {
     return redirect(cartResult.checkoutUrl, {headers});
   } else {
-    throw new Error('No checkout URL found');
+    throw new Error('Ödeme bağlantısı oluşturulamadı');
   }
 }
 

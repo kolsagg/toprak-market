@@ -128,7 +128,7 @@ function CartEmpty({layout}: {layout: CartMainProps['layout']}) {
       className={
         layout === 'page'
           ? 'flex flex-col items-center py-20 text-center'
-          : 'flex flex-col items-center py-16 text-center'
+          : 'flex flex-1 flex-col items-center justify-center px-6 pb-[20vh] text-center'
       }
     >
       <p className="mb-6 max-w-[360px] font-sans text-[15px] leading-relaxed text-folia-mist">

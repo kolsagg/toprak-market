@@ -398,6 +398,11 @@ button.reset:hover:not(:has(> *)) {
   animation: folia-shine 0.55s ease-out forwards;
 }
 
+/* Cart drawer spans a quarter of the viewport (never narrower than default). */
+.overlay.cart {
+  --aside-width: max(400px, 25vw);
+}
+
 /* Cart drawer: pin the order summary + checkout to the bottom. */
 .overlay.cart aside main {
   margin: 0;

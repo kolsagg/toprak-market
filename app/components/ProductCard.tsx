@@ -79,7 +79,29 @@ export function ProductCard({
         {variant && variant.availableForSale ? (
           <div className="absolute inset-x-0 bottom-0 translate-y-0 transition-transform duration-300 md:translate-y-full md:group-hover:translate-y-0">
             <AddToCartButton
-              lines={[{merchandiseId: variant.id, quantity: 1}]}
+              lines={[
+                {
+                  merchandiseId: variant.id,
+                  quantity: 1,
+                  // Synthetic variant so useOptimisticCart can render the line
+                  // before the server responds (the card fragments only carry
+                  // id/availableForSale). selectedOptions must be an array —
+                  // CartLineItem reads its .length.
+                  selectedVariant: {
+                    id: variant.id,
+                    availableForSale: variant.availableForSale,
+                    title: product.title,
+                    selectedOptions: [],
+                    image: product.featuredImage ?? undefined,
+                    price: product.priceRange.minVariantPrice,
+                    product: {
+                      id: product.id,
+                      handle: product.handle,
+                      title: product.title,
+                    },
+                  },
+                },
+              ]}
               onClick={() => open('cart')}
               className="folia-soft w-full border-2 border-folia-ink bg-folia-ink/80 py-[10px] font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-white"
             >

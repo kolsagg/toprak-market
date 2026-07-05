@@ -36,7 +36,7 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
   ]);
 
   if (!blog?.articleByHandle) {
-    throw new Response(null, {status: 404});
+    throw new Response('Yazı bulunamadı', {status: 404});
   }
 
   redirectIfHandleIsLocalized(

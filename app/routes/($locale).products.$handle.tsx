@@ -62,7 +62,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   ]);
 
   if (!product?.id) {
-    throw new Response(null, {status: 404});
+    throw new Response('Ürün bulunamadı', {status: 404});
   }
 
   // The API handle might be localized, so redirect to the localized handle

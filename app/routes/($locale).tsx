@@ -9,7 +9,7 @@ export async function loader({params, context}: LoaderFunctionArgs) {
   ) {
     // If the locale URL param is defined, yet we are still at the default locale
     // then the locale param must be invalid, send to the 404 page
-    throw new Response(null, {status: 404});
+    throw new Response('Sayfa bulunamadı', {status: 404});
   }
 
   return null;

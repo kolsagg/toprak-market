@@ -61,6 +61,9 @@ test.describe('Touch targets (WCAG 2.5.x)', () => {
 
   test('aside close button is >=44px', async ({page}) => {
     await page.goto('/');
+    // Cart drawer opens client-side, so wait for hydration before clicking or
+    // the handler isn't attached yet and the drawer never expands (flake).
+    await waitForHydration(page);
     // The cart/mobile drawers use the standard header close; search is a
     // full-width panel with its own close.
     await page.locator('header.fixed a[aria-label^="Sepet"]').click();

@@ -11,7 +11,6 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import {getAnnouncements} from '~/lib/announcements';
 import resetStyles from '~/styles/reset.css?url';
@@ -73,7 +72,8 @@ export function links() {
       rel: 'stylesheet',
       href: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap',
     },
-    {rel: 'icon', type: 'image/svg+xml', href: favicon},
+    {rel: 'icon', type: 'image/png', href: '/favicon.png'},
+    {rel: 'apple-touch-icon', href: '/apple-touch-icon.png'},
   ];
 }
 

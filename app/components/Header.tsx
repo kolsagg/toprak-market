@@ -131,12 +131,16 @@ export function Header({
             to="/"
             end
             aria-label="3A Tarım"
-            className="flex items-center gap-2 justify-self-start"
+            className="flex items-center justify-self-start"
           >
-            <FoliaLogo />
-            <span className="hidden font-display text-[17px] font-bold tracking-[0.18em] sm:inline">
-              3A TARIM
-            </span>
+            <img
+              src="/logo.webp"
+              alt="3A Tarım"
+              width="56"
+              height="56"
+              className="h-14 w-auto"
+              draggable={false}
+            />
           </NavLink>
 
           <HeaderMenu viewport="desktop" />
@@ -333,26 +337,6 @@ function CartBanner() {
   const originalCart = useAsyncValue() as CartApiQueryFragment | null;
   const cart = useOptimisticCart(originalCart);
   return <CartBadge count={cart?.totalQuantity ?? 0} />;
-}
-
-function FoliaLogo() {
-  return (
-    <svg
-      width="42"
-      height="42"
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M24 7 L41 24 L24 43 L7 24 Z" />
-      <path d="M14 14 L20 21 M34 14 L28 21" />
-      <path d="M19 27 L24 31 L29 27" />
-    </svg>
-  );
 }
 
 function GlobeIcon() {

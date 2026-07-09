@@ -95,7 +95,6 @@ function Hero({
   collection?: FeaturedCollectionFragment;
   section?: HomeSection;
 }) {
-  const image = collection?.image;
   const shopHref =
     section?.ctaUrl ||
     (collection ? `/collections/${collection.handle}` : '/collections/all');
@@ -106,21 +105,15 @@ function Hero({
   const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
   return (
     <section className="relative flex min-h-[75vh] items-center overflow-hidden bg-folia-teal">
-      {image ? (
-        <Image
-          data={image}
-          sizes="100vw"
-          className="absolute inset-0 h-full w-full object-cover"
-          alt={image.altText || '3A Tarım'}
-        />
-      ) : (
-        <img
-          src={DEFAULT_HERO_IMAGE}
-          alt="3A Tarım bahçe"
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="eager"
-        />
-      )}
+      {/* Hero uses a fixed background image, not the featured collection's
+          image (collections now carry their own images used elsewhere). */}
+      <img
+        src={DEFAULT_HERO_IMAGE}
+        alt="3A Tarım bahçe"
+        className="absolute inset-0 h-full w-full object-cover"
+        loading="eager"
+      />
+
       <div
         aria-hidden
         className="absolute inset-0"
@@ -163,7 +156,7 @@ const USPS_FALLBACK = [
   },
   {
     title: 'İhtiyacın Olan Tüm Destek',
-    body: 'Sana ücretsiz bir bakım rehberi gönderiyoruz ve uzmanlarımız her zaman bir telefon uzağında.',
+    body: 'Sana ücretsiz bir kullanım rehberi gönderiyoruz ve uzmanlarımız her zaman bir telefon uzağında.',
   },
 ];
 
@@ -226,9 +219,9 @@ function ProductGrid({
 }
 
 const GIFTING_IMAGES = [
-  'https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=640&q=70',
-  'https://images.unsplash.com/photo-1462530260150-162092dbf011?auto=format&fit=crop&w=640&q=70',
-  'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=640&q=70',
+  'https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=640&q=70',
+  'https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=640&q=70',
+  'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=640&q=70',
 ];
 
 function GiftingSection() {
@@ -237,14 +230,15 @@ function GiftingSection() {
       <div className="grid items-center gap-12 md:grid-cols-2">
         <div>
           <p className="mb-3 font-sans text-[13px] font-medium tracking-[0.3em] text-folia-terracotta">
-            DOĞAYA BİR ARMAĞAN
+            TOPRAKTAN GELEN BEREKET
           </p>
           <h2 className="font-display text-[clamp(28px,3.6vw,44px)] font-semibold">
-            Bahçenize İyilik Yapın
+            Toprağınıza İyilik Yapın
           </h2>
           <p className="mt-5 max-w-[460px] font-sans text-[15px] leading-relaxed text-folia-mist">
-            Doğru tohum, sağlıklı fide ve özenli bakım ürünleriyle bahçenizi
-            besleyin. Toprağa dokunun, emeğinizin meyvesini birlikte toplayalım.
+            Kaliteli toprak, gübre ve tohumla bereketli bir üretim başlar.
+            Emeğinize değer katan ürünlerle toprağınızı besleyin, hasadın tadını
+            birlikte çıkaralım.
           </p>
           <Link
             to="/collections/all"
@@ -279,6 +273,29 @@ function GiftingSection() {
   );
 }
 
+// Distinct fallback image per collection, shown when the Shopify collection
+// has no image of its own. Matched by title/handle keyword so the picture fits
+// the category regardless of ordering; unmatched collections fall back by index.
+const CATEGORY_IMAGE_RULES: Array<[RegExp, string]> = [
+  [/hidroponik/i, 'photo-1592982537447-7440770cbfc9'],
+  [/gübre|gubre/i, 'photo-1574943320219-553eb213f72d'],
+  [/düzenleyici|duzenleyici/i, 'photo-1560493676-04071c5f467b'],
+  [/taze toprak|toprak serisi/i, 'photo-1466692476868-aef1dfb1e735'],
+  [/saksı|saksi|dekoratif/i, 'photo-1416879595882-3373a0480b5b'],
+];
+const CATEGORY_IMAGE_POOL = CATEGORY_IMAGE_RULES.map(([, id]) => id);
+
+function categoryFallbackImage(
+  c: FeaturedCollectionFragment,
+  index: number,
+): string {
+  const match = CATEGORY_IMAGE_RULES.find(
+    ([re]) => re.test(c.title) || re.test(c.handle),
+  );
+  const id = match?.[1] ?? CATEGORY_IMAGE_POOL[index % CATEGORY_IMAGE_POOL.length];
+  return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=960&q=70`;
+}
+
 function CategoryShowcase({
   collections,
 }: {
@@ -301,7 +318,17 @@ function CategoryShowcase({
                 i === active ? 'opacity-100' : 'opacity-0'
               }`}
             />
-          ) : null,
+          ) : (
+            <img
+              key={c.id}
+              src={categoryFallbackImage(c, i)}
+              alt=""
+              aria-hidden
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                i === active ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ),
         )}
       </div>
       <div className="flex flex-col justify-center bg-folia-teal px-8 py-16 text-white md:px-[80px]">

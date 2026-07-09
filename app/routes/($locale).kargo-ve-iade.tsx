@@ -10,9 +10,9 @@ export default function KargoVeIade() {
       <LegalSection title="Teslimat">
         <p>
           Siparişler ödemenin onaylanmasını takiben {COMPANY.deliveryWindow}{' '}
-          içinde kargoya verilir. Türkiye genelinde teslimat yapıyoruz. Canlı
-          bitkiler, taşıma sırasında zarar görmemesi için özel tasarlanmış
-          kutularda gönderilir.
+          içinde kargoya verilir. Türkiye genelinde teslimat yapıyoruz.
+          Ürünler, taşıma sırasında zarar görmemesi için özenle paketlenerek
+          gönderilir.
         </p>
       </LegalSection>
       <LegalSection title="Kargo Ücreti">
@@ -46,8 +46,8 @@ export default function KargoVeIade() {
           </li>
         </ul>
         <p>
-          Çabuk bozulabilen ürünlerde (kesme çiçek vb.) cayma hakkı istisnaları
-          için{' '}
+          Çabuk bozulabilen ürünlerde (ör. safran soğanı gibi canlı bitkisel
+          materyaller) cayma hakkı istisnaları için{' '}
           <Link to="/mesafeli-satis-sozlesmesi">
             Mesafeli Satış Sözleşmesi
           </Link>

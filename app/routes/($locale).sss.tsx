@@ -22,8 +22,8 @@ const FAQS_FALLBACK: Faq[] = [
     a: 'Teslimattan sonraki 7 gün içinde fotoğrafla bize ulaş; ürünü ücretsiz değiştirelim veya iade edelim.',
   },
   {
-    q: 'Ürün bakımı ve kullanımı konusunda destek alabilir miyim?',
-    a: 'Evet. Her siparişe ücretsiz bakım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin.',
+    q: 'Ürün kullanımı konusunda destek alabilir miyim?',
+    a: 'Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin.',
   },
   {
     q: 'Hangi bölgelere teslimat yapıyorsunuz?',

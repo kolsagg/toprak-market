@@ -42,7 +42,7 @@ export default function MesafeliSatisSozlesmesi() {
           gösterilir.
         </p>
         <p>
-          Canlı bitkiler taşıma sırasında zarar görmeyecek şekilde özel
+          Ürünler taşıma sırasında zarar görmeyecek şekilde özel
           ambalajla gönderilir. Teslim anında hasarlı olduğu tespit edilen
           paketler için kargo görevlisine tutanak tutturulmalı ve{' '}
           {COMPANY.email} adresine bildirilmelidir.
@@ -65,9 +65,10 @@ export default function MesafeliSatisSozlesmesi() {
           Mesafeli Sözleşmeler Yönetmeliği m.15 uyarınca; çabuk bozulabilen
           veya son kullanma tarihi geçebilecek mallar ile Alıcı’nın istekleri
           doğrultusunda hazırlanan kişiye özel ürünlerde cayma hakkı
-          kullanılamaz. Kesme çiçek ve raf ömrü kısa canlı ürünler bu kapsamda
-          değerlendirilir; saksılı bitkilerde sağlıklı teslim edilen ürünün
-          bakım hatasından kaynaklanan bozulmalar iade kapsamı dışındadır.
+          kullanılamaz. Safran soğanı gibi çabuk bozulabilen canlı bitkisel
+          ürünler bu kapsamda değerlendirilir; sağlıklı teslim edilen üründe
+          saklama veya kullanım hatasından kaynaklanan bozulmalar iade kapsamı
+          dışındadır.
         </p>
       </LegalSection>
       <LegalSection title="6. Uyuşmazlık">

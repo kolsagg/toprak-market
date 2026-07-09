@@ -14,7 +14,6 @@ export const COMPANY = {
   taxNo: '[Vergi No]',
   returnAddress: '[İade adresi — anlaşmalı kargo ile]',
   website: '3atarim.com',
-  freeShippingThreshold: '₺2.500',
   deliveryWindow: '1–3 iş günü',
   withdrawalDays: 14,
 } as const;

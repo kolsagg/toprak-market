@@ -27,7 +27,7 @@ const FAQS_FALLBACK: Faq[] = [
   },
   {
     q: 'Hangi bölgelere teslimat yapıyorsunuz?',
-    a: 'Türkiye genelinde teslimat yapıyoruz. ₺2.500 ve üzeri siparişlerde kargo ücretsizdir.',
+    a: 'Türkiye genelinde teslimat yapıyoruz ve tüm siparişlerde kargo ücretsizdir.',
   },
   {
     q: 'İade ve cayma hakkım nedir?',

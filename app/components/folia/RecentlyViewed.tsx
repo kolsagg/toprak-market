@@ -12,7 +12,7 @@ export function RecentlyViewed({excludeId}: {excludeId?: string}) {
       <h2 className="mb-8 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
         Son Gezdiklerin
       </h2>
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
         {items.slice(0, 4).map((p) => (
           <ProductCard
             key={p.id}

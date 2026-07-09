@@ -17,9 +17,8 @@ export default function KargoVeIade() {
       </LegalSection>
       <LegalSection title="Kargo Ücreti">
         <p>
-          {COMPANY.freeShippingThreshold} ve üzeri siparişlerde kargo
-          ücretsizdir. Bu tutarın altındaki siparişlerde kargo bedeli ödeme
-          adımında ayrıca gösterilir.
+          Tüm siparişlerde kargo ücretsizdir; teslimat için ek bir kargo bedeli
+          alınmaz.
         </p>
       </LegalSection>
       <LegalSection title="Hasarlı Teslimat">

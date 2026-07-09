@@ -20,7 +20,7 @@ type Viewport = 'desktop' | 'mobile';
 
 // Shown when the `announcement` metaobject type is undefined or empty.
 const ANNOUNCEMENTS_FALLBACK = [
-  '₺2.500 ÜZERİ ÜCRETSİZ KARGO',
+  'TÜM SİPARİŞLERDE ÜCRETSİZ KARGO',
   '4.97 / 5 PUAN',
   '1–3 GÜN İÇİNDE TESLİMAT',
 ];
@@ -85,26 +85,19 @@ export function Header({
   const half = Array.from({length: perHalf}).flatMap((_, i) =>
     messages.map((msg, j) => ({msg, k: `${i}-${j}`})),
   );
-  // Duration must scale with track width, otherwise more (or longer) messages =
-  // a wider track scrolled in the same fixed time = faster. Measure the rendered
-  // half-width and derive the duration for a constant pixels-per-second speed
-  // regardless of how many messages the merchant adds or how long they are.
-  // Item-count is a rough SSR/first-paint estimate until the measurement lands.
-  const MARQUEE_SPEED = 45; // px per second (lower = slower)
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [marqueeDuration, setMarqueeDuration] = useState(
-    `${Math.round(half.length * 1.4)}s`,
+  // Keep a constant pixels-per-second speed no matter how many messages the
+  // merchant adds or how long they are. Estimate the half-track width from the
+  // text (pure compute — no DOM measurement) so the speed is right on the very
+  // first paint and every re-render: no fast flash before an effect runs, and
+  // no reset when the header re-renders (e.g. on hover / opening an aside).
+  const APPROX_CHAR_PX = 7; // ~px per character at this font/size
+  const ITEM_PADDING_PX = 80; // px-8 both sides + bullet/gap
+  const MARQUEE_SPEED = 40; // px per second (lower = slower)
+  const halfWidthPx = half.reduce(
+    (w, {msg}) => w + msg.length * APPROX_CHAR_PX + ITEM_PADDING_PX,
+    0,
   );
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const halfWidth = el.scrollWidth / 2;
-    if (halfWidth > 0) {
-      startTransition(() =>
-        setMarqueeDuration(`${Math.round(halfWidth / MARQUEE_SPEED)}s`),
-      );
-    }
-  }, [messages]);
+  const marqueeDuration = `${Math.round(halfWidthPx / MARQUEE_SPEED)}s`;
 
   return (
     <header
@@ -133,7 +126,6 @@ export function Header({
           }}
         >
           <div
-            ref={trackRef}
             className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]"
             style={{animationDuration: marqueeDuration}}
           >
@@ -190,7 +182,6 @@ export function HeaderMenu({viewport}: {viewport: Viewport}) {
     const mobileLinks: Array<[string, string]> = [
       ['Ana Sayfa', '/'],
       ['Kategoriler', '/collections'],
-      ['Fırsatlar', '/firsatlar'],
       ['Hikayemiz', '/hakkimizda'],
       ['İletişim', '/iletisim'],
       ['SSS', '/sss'],

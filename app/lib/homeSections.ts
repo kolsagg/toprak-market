@@ -24,6 +24,7 @@ export type HomeSection = {
   body: string;
   ctaLabel: string;
   ctaUrl: string;
+  imageUrl: string;
   position: number;
 };
 
@@ -50,6 +51,15 @@ const HOME_SECTIONS_QUERY = `#graphql
         }
         ctaUrl: field(key: "cta_url") {
           value
+        }
+        image: field(key: "image") {
+          reference {
+            ... on MediaImage {
+              image {
+                url
+              }
+            }
+          }
         }
         position: field(key: "position") {
           value
@@ -82,6 +92,7 @@ export async function getHomeSections(
         body: n.body?.value?.trim() ?? '',
         ctaLabel: n.ctaLabel?.value?.trim() ?? '',
         ctaUrl: n.ctaUrl?.value?.trim() ?? '',
+        imageUrl: n.image?.reference?.image?.url ?? '',
         position: Number(n.position?.value) || 0,
       }))
       .filter((n) => n.type)

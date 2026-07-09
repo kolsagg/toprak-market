@@ -29,7 +29,7 @@ export async function loader(args: Route.LoaderArgs) {
 
 async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
-  const paginationVariables = getPaginationVariables(request, {pageBy: 12});
+  const paginationVariables = getPaginationVariables(request, {pageBy: 15});
 
   const url = new URL(request.url);
   const sortParam = url.searchParams.get('sort') ?? 'featured';
@@ -85,7 +85,7 @@ export default function Collection() {
 
       <PaginatedResourceSection<CollectionItemFragment>
         connection={products}
-        resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-4"
+        resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5"
       >
         {({node: product, index}) => (
           <ProductCard

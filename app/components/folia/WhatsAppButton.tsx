@@ -1,8 +1,10 @@
+import {COMPANY} from '~/lib/company';
+
 /**
  * Floating WhatsApp support button (TR market convention).
- * Number is a placeholder — replace WHATSAPP_NUMBER with the store's line.
+ * Number comes from COMPANY.phone (digits only for wa.me).
  */
-const WHATSAPP_NUMBER = '905555555555'; // TODO: gerçek numarayla değiştir
+const WHATSAPP_NUMBER = COMPANY.phone.replace(/\D/g, '');
 const PREFILL = 'Merhaba, ürün seçiminde yardım alabilir miyim?';
 
 export function WhatsAppButton() {

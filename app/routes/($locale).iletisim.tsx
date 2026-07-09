@@ -1,9 +1,11 @@
+import {COMPANY} from '~/lib/company';
+
 export const meta = () => [{title: '3A Tarım | İletişim'}];
 
-// TODO: Mağaza gerçek iletişim/şirket bilgileriyle güncelle (KVKK + mesafeli satış zorunlu alanlar).
-const EMAIL = 'destek@folia.com.tr';
-const WHATSAPP = '905555555555';
-const PHONE = '+90 555 555 55 55';
+const EMAIL = COMPANY.email;
+const PHONE = COMPANY.phone;
+// wa.me / tel: need a bare digit string.
+const WHATSAPP = COMPANY.phone.replace(/\D/g, '');
 
 export default function Iletisim() {
   const wa = `https://wa.me/${WHATSAPP}`;
@@ -13,9 +15,9 @@ export default function Iletisim() {
         İletişim
       </h1>
       <p className="mb-10 max-w-xl font-sans text-[15px] leading-relaxed text-folia-mist">
-        Ürün seçimi, sipariş ya da bakım konusunda yardıma mı ihtiyacın var?
-        Aşağıdaki kanallardan bize ulaşabilirsin; genellikle aynı gün içinde
-        yanıt veriyoruz.
+        Ürün seçimi, sipariş ya da toptan alım konusunda yardıma mı ihtiyacın
+        var? Aşağıdaki kanallardan bize ulaşabilirsin; genellikle aynı gün
+        içinde yanıt veriyoruz.
       </p>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -27,7 +29,7 @@ export default function Iletisim() {
             Adres
           </p>
           <p className="font-sans text-[15px] text-neutral-700">
-            3A Tarım · İstanbul, Türkiye
+            {COMPANY.brand} · Türkiye
           </p>
         </div>
       </div>

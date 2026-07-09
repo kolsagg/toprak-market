@@ -1,14 +1,9 @@
 import {Link} from 'react-router';
-import {Image, Money, Pagination} from '@shopify/hydrogen';
+import {Image, Pagination} from '@shopify/hydrogen';
+import {ProductCard, type ProductCardData} from '~/components/ProductCard';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
 
 type SearchItems = RegularSearchReturn['result']['items'];
-type PartialSearchResult<ItemType extends keyof SearchItems> = Pick<
-  SearchItems,
-  ItemType
-> &
-  Pick<RegularSearchReturn, 'term'>;
-
 type SearchResultsProps = RegularSearchReturn & {
   children: (args: SearchItems & {term: string}) => React.ReactNode;
 };
@@ -25,157 +20,132 @@ export function SearchResults({
   return children({...result.items, term});
 }
 
-SearchResults.Articles = SearchResultsArticles;
-SearchResults.Pages = SearchResultsPages;
-SearchResults.Products = SearchResultsProducts;
+SearchResults.Grid = SearchResultsGrid;
 SearchResults.Empty = SearchResultsEmpty;
 
-function SectionHeading({children}: {children: React.ReactNode}) {
+const dateFormatter = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** Small type badge pinned to the top-left of every result tile. */
+function TypeBadge({children}: {children: React.ReactNode}) {
   return (
-    <h2 className="mb-6 font-display text-[22px] font-semibold">{children}</h2>
+    <span className="absolute left-3 top-3 z-10 bg-white px-2.5 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-folia-ink">
+      {children}
+    </span>
   );
 }
 
-function SearchResultsArticles({
-  term,
-  articles,
-}: PartialSearchResult<'articles'>) {
-  if (!articles?.nodes.length) {
-    return null;
-  }
-
-  return (
-    <div>
-      <SectionHeading>Rehberler</SectionHeading>
-      <ul className="flex flex-col divide-y divide-neutral-200 border-y border-neutral-200">
-        {articles?.nodes?.map((article) => {
-          const articleUrl = urlWithTrackingParams({
-            baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
-            trackingParams: article.trackingParameters,
-            term,
-          });
-
-          return (
-            <li key={article.id}>
-              <Link
-                prefetch="intent"
-                to={articleUrl}
-                className="block py-4 font-sans text-[15px] transition hover:text-folia-teal"
-              >
-                {article.title}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
-  if (!pages?.nodes.length) {
-    return null;
-  }
-
-  return (
-    <div>
-      <SectionHeading>Sayfalar</SectionHeading>
-      <ul className="flex flex-col divide-y divide-neutral-200 border-y border-neutral-200">
-        {pages?.nodes?.map((page) => {
-          const pageUrl = urlWithTrackingParams({
-            baseUrl: `/pages/${page.handle}`,
-            trackingParams: page.trackingParameters,
-            term,
-          });
-
-          return (
-            <li key={page.id}>
-              <Link
-                prefetch="intent"
-                to={pageUrl}
-                className="block py-4 font-sans text-[15px] transition hover:text-folia-teal"
-              >
-                {page.title}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function SearchResultsProducts({
-  term,
+/**
+ * Unified search grid: products, blog articles and pages share one grid, each
+ * tile carrying a type badge (ÜRÜN / BLOG / SAYFA). Products reuse the
+ * site-wide ProductCard; articles and pages render bespoke tiles matching the
+ * card silhouette. Products lead, then articles, then pages.
+ */
+function SearchResultsGrid({
   products,
-}: PartialSearchResult<'products'>) {
-  if (!products?.nodes.length) {
-    return null;
-  }
+  articles,
+  pages,
+  term,
+}: SearchItems & {term: string}) {
+  const hasProducts = Boolean(products?.nodes?.length);
 
   return (
-    <div>
-      <SectionHeading>Ürünler</SectionHeading>
-      <Pagination connection={products}>
-        {({nodes, isLoading, NextLink, PreviousLink}) => {
-          const ItemsMarkup = nodes.map((product) => {
-            const productUrl = urlWithTrackingParams({
-              baseUrl: `/products/${product.handle}`,
-              trackingParams: product.trackingParameters,
-              term,
-            });
-
-            const price = product?.selectedOrFirstAvailableVariant?.price;
-            const image = product?.selectedOrFirstAvailableVariant?.image;
-
-            return (
-              <Link
-                key={product.id}
-                prefetch="intent"
-                to={productUrl}
-                className="group block"
-              >
-                <div className="overflow-hidden">
-                  {image && (
-                    <Image
-                      data={image}
-                      alt={product.title}
-                      aspectRatio="3/4"
-                      sizes="(min-width: 768px) 25vw, 50vw"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <h3 className="mt-3 font-display text-[16px] font-medium">
-                  {product.title}
-                </h3>
-                <div className="mt-1 font-sans text-[14px] text-folia-mist">
-                  {price && <Money data={price} />}
-                </div>
-              </Link>
-            );
-          });
-
-          return (
-            <div className="flex flex-col gap-8">
-              <div className="flex justify-center">
-                <PreviousLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist hover:text-folia-ink">
-                  {isLoading ? 'Yükleniyor…' : <span>↑ Öncekiler</span>}
-                </PreviousLink>
-              </div>
-              <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-                {ItemsMarkup}
-              </div>
-              <div className="flex justify-center">
-                <NextLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist hover:text-folia-ink">
-                  {isLoading ? 'Yükleniyor…' : <span>Daha fazla ↓</span>}
-                </NextLink>
-              </div>
+    <Pagination connection={products}>
+      {({nodes, isLoading, NextLink, PreviousLink}) => (
+        <div className="flex flex-col gap-10">
+          {hasProducts ? (
+            <div className="flex justify-center">
+              <PreviousLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist hover:text-folia-ink">
+                {isLoading ? 'Yükleniyor…' : <span>↑ Öncekiler</span>}
+              </PreviousLink>
             </div>
-          );
-        }}
-      </Pagination>
-    </div>
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+            {nodes.map((product) => (
+              <div className="relative" key={product.id}>
+                <TypeBadge>Ürün</TypeBadge>
+                <ProductCard product={product as ProductCardData} />
+              </div>
+            ))}
+
+            {articles?.nodes?.map((article) => {
+              const articleUrl = urlWithTrackingParams({
+                baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
+                trackingParams: article.trackingParameters,
+                term,
+              });
+
+              return (
+                <Link
+                  key={article.id}
+                  prefetch="intent"
+                  to={articleUrl}
+                  className="group relative block"
+                >
+                  <TypeBadge>Blog</TypeBadge>
+                  <div className="aspect-[3/4] overflow-hidden bg-neutral-100">
+                    {article.image?.url && (
+                      <Image
+                        data={article.image}
+                        alt={article.title}
+                        aspectRatio="3/4"
+                        sizes="(min-width: 768px) 25vw, 50vw"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  {article.publishedAt && (
+                    <div className="mt-3 font-sans text-[11px] uppercase tracking-[0.14em] text-folia-mist">
+                      {dateFormatter.format(new Date(article.publishedAt))}
+                    </div>
+                  )}
+                  <h3 className="relative mt-1 inline-block font-display text-[16px] font-medium">
+                    {article.title}
+                    <span className="nav-underline" />
+                  </h3>
+                </Link>
+              );
+            })}
+
+            {pages?.nodes?.map((page) => {
+              const pageUrl = urlWithTrackingParams({
+                baseUrl: `/pages/${page.handle}`,
+                trackingParams: page.trackingParameters,
+                term,
+              });
+
+              return (
+                <Link
+                  key={page.id}
+                  prefetch="intent"
+                  to={pageUrl}
+                  className="group relative block"
+                >
+                  <TypeBadge>Sayfa</TypeBadge>
+                  <div className="flex aspect-[3/4] items-center justify-center bg-neutral-100 p-6 text-center transition-colors group-hover:bg-neutral-200/70">
+                    <h3 className="font-display text-[18px] font-medium text-folia-ink">
+                      {page.title}
+                    </h3>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {hasProducts ? (
+            <div className="flex justify-center">
+              <NextLink className="font-sans text-[13px] tracking-[0.16em] text-folia-mist hover:text-folia-ink">
+                {isLoading ? 'Yükleniyor…' : <span>Daha fazla ↓</span>}
+              </NextLink>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </Pagination>
   );
 }
 

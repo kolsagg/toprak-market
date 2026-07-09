@@ -1,5 +1,5 @@
 import {Await, Link, useLocation} from 'react-router';
-import {Suspense, useId} from 'react';
+import {Suspense, useEffect} from 'react';
 import type {
   CartApiQueryFragment,
   FooterQuery,
@@ -19,6 +19,14 @@ import {
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 
 export type HeaderCollection = {id: string; title: string; handle: string};
+
+// Shared curated nav used by the About aside and the empty search state.
+const ABOUT_LINKS: Array<[string, string]> = [
+  ['Hikayemiz', '/hakkimizda'],
+  ['İletişime Geç', '/iletisim'],
+  ['SSS', '/sss'],
+  ['Blog', '/blogs'],
+];
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -50,7 +58,7 @@ export function PageLayout({
     <Aside.Provider>
       <RouteProgress />
       <CartAside cart={cart} />
-      <SearchAside />
+      <SearchAside collections={headerCollections} />
       <MobileMenuAside />
       <CategoriesAside collections={headerCollections} />
       <AboutAside />
@@ -89,15 +97,35 @@ function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
   );
 }
 
-function SearchAside() {
-  const queriesDatalistId = useId();
-  const {close} = useAside();
+function SearchAside({collections}: {collections: HeaderCollection[]}) {
+  const {type, close} = useAside();
+  // Focus the input as soon as the panel opens so the user can type without a
+  // second click. A single rAF fires before the panel finishes revealing and
+  // the focus doesn't stick, so retry across frames until it lands (capped).
+  useEffect(() => {
+    if (type !== 'search') return;
+    let raf = 0;
+    let tries = 0;
+    const attempt = () => {
+      const el = document.querySelector<HTMLInputElement>(
+        '.overlay.search input[type="search"]',
+      );
+      el?.focus();
+      if (document.activeElement !== el && tries++ < 45) {
+        raf = requestAnimationFrame(attempt);
+      }
+    };
+    raf = requestAnimationFrame(attempt);
+    return () => cancelAnimationFrame(raf);
+  }, [type]);
   return (
     <Aside type="search" heading={null}>
-      <SearchFormPredictive>
+      {/* max-w-none/w-full override reset.css's global `form { max-width: 400px }`
+          which otherwise shrinks the panel to a narrow top-left box. */}
+      <SearchFormPredictive className="predictive-search-form w-full max-w-none">
         {({fetchResults, inputRef}) => (
-          <div className="border-b border-neutral-200">
-            <div className="mx-auto flex max-w-[1000px] items-center gap-4 px-6 py-5">
+          <div className="relative border-b border-neutral-200 px-6 py-6">
+            <div className="mx-auto flex max-w-[760px] items-center gap-3 rounded-full bg-neutral-100 px-6 py-4">
               <svg
                 width="22"
                 height="22"
@@ -115,11 +143,11 @@ function SearchAside() {
                 name="q"
                 onChange={fetchResults}
                 onFocus={fetchResults}
-                placeholder="Ara…"
+                placeholder="Ürün, kategori veya sayfa ara…"
                 ref={inputRef}
                 type="search"
-                list={queriesDatalistId}
-                className="m-0 flex-1 border-0 bg-transparent p-0 font-sans text-[18px] outline-none placeholder:text-neutral-400"
+                autoComplete="off"
+                className="m-0 flex-1 border-0 bg-transparent p-0 font-sans text-[17px] outline-none placeholder:text-neutral-400"
               />
               <button
                 type="button"
@@ -131,91 +159,153 @@ function SearchAside() {
                     el.focus();
                   }
                 }}
-                className="shrink-0 font-sans text-[13px] text-folia-mist transition hover:text-folia-ink"
+                aria-label="Temizle"
+                className="shrink-0 cursor-pointer font-sans text-[13px] text-folia-mist transition hover:text-folia-ink"
               >
                 Temizle
               </button>
-              <button
-                onClick={close}
-                aria-label="Kapat"
-                className="flex h-11 w-11 shrink-0 items-center justify-center text-folia-ink/60 transition hover:text-folia-ink"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  aria-hidden
-                >
-                  <line x1="5" y1="5" x2="19" y2="19" />
-                  <line x1="19" y1="5" x2="5" y2="19" />
-                </svg>
-              </button>
             </div>
+            <button
+              onClick={close}
+              aria-label="Kapat"
+              className="absolute right-6 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center text-folia-ink/60 transition hover:text-folia-ink"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden
+              >
+                <line x1="5" y1="5" x2="19" y2="19" />
+                <line x1="19" y1="5" x2="5" y2="19" />
+              </svg>
+            </button>
           </div>
         )}
       </SearchFormPredictive>
 
-      <div className="mx-auto max-h-[68vh] max-w-[1000px] overflow-y-auto px-6 py-6">
+      <div className="mx-auto max-h-[64vh] max-w-[1000px] overflow-y-auto px-6 py-10">
         <SearchResultsPredictive>
           {({items, total, term, state, closeSearch}) => {
-            const {articles, collections, pages, products, queries} = items;
+            const {pages, products} = items;
 
-            if (state === 'loading' && term.current) {
+            // Empty state: no term typed yet — curated categories + info.
+            if (!term.current) {
               return (
-                <div className="mt-6 font-sans text-[14px] text-folia-mist">
-                  Yükleniyor…
-                </div>
+                <SearchEmptyState
+                  collections={collections}
+                  closeSearch={closeSearch}
+                />
               );
             }
 
+            // Keep showing the last results while a new query loads so the
+            // panel never blanks/flashes between keystrokes. Only fall back to
+            // a loading line when there is nothing to show yet.
             if (!total) {
+              if (state === 'loading') {
+                return (
+                  <p className="py-10 text-center font-sans text-[14px] text-folia-mist">
+                    Aranıyor…
+                  </p>
+                );
+              }
               return <SearchResultsPredictive.Empty term={term} />;
             }
 
+            const hasPages = pages.length > 0;
             return (
-              <>
-                <SearchResultsPredictive.Queries
-                  queries={queries}
-                  queriesDatalistId={queriesDatalistId}
-                />
+              <div
+                className={
+                  hasPages
+                    ? 'grid gap-10 md:grid-cols-[1fr_minmax(0,200px)]'
+                    : 'flex flex-col gap-10'
+                }
+              >
                 <SearchResultsPredictive.Products
                   products={products}
                   closeSearch={closeSearch}
                   term={term}
                 />
-                <SearchResultsPredictive.Collections
-                  collections={collections}
-                  closeSearch={closeSearch}
-                  term={term}
-                />
-                <SearchResultsPredictive.Pages
-                  pages={pages}
-                  closeSearch={closeSearch}
-                  term={term}
-                />
-                <SearchResultsPredictive.Articles
-                  articles={articles}
-                  closeSearch={closeSearch}
-                  term={term}
-                />
-                {term.current && total ? (
-                  <Link
-                    onClick={closeSearch}
-                    to={`${SEARCH_ENDPOINT}?q=${term.current}`}
-                    className="mt-4 block bg-folia-ink py-3.5 text-center font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-folia-ink/90"
-                  >
-                    “{term.current}” için ara
-                  </Link>
-                ) : null}
-              </>
+                {hasPages && (
+                  <div className="md:border-l md:border-neutral-100 md:pl-8">
+                    <SearchResultsPredictive.Pages
+                      pages={pages}
+                      closeSearch={closeSearch}
+                      term={term}
+                    />
+                  </div>
+                )}
+                <Link
+                  onClick={closeSearch}
+                  to={`${SEARCH_ENDPOINT}?q=${encodeURIComponent(term.current)}`}
+                  className={`folia-shine mx-auto block w-full max-w-[420px] bg-folia-ink py-3.5 text-center font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white ${hasPages ? 'md:col-span-2' : ''}`}
+                >
+                  “{term.current}” için tüm sonuçlar
+                </Link>
+              </div>
             );
           }}
         </SearchResultsPredictive>
       </div>
     </Aside>
+  );
+}
+
+function SearchEmptyState({
+  collections,
+  closeSearch,
+}: {
+  collections: HeaderCollection[];
+  closeSearch: () => void;
+}) {
+  return (
+    <div className="grid gap-10 md:grid-cols-2">
+      <div>
+        <h5 className="mb-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-folia-mist">
+          Kategoriler
+        </h5>
+        <ul className="flex flex-col gap-3">
+          {(collections.length
+            ? collections.map((c) => [c.title, `/collections/${c.handle}`])
+            : [['Tüm Koleksiyonlar', '/collections']]
+          ).map(([label, to]) => (
+            <li key={to}>
+              <Link
+                to={to}
+                prefetch="intent"
+                onClick={closeSearch}
+                className="font-sans text-[16px] text-folia-ink transition-colors hover:text-folia-teal"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h5 className="mb-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-folia-mist">
+          Hakkımızda
+        </h5>
+        <ul className="flex flex-col gap-3">
+          {ABOUT_LINKS.map(([label, to]) => (
+            <li key={to}>
+              <Link
+                to={to}
+                prefetch="intent"
+                onClick={closeSearch}
+                className="font-sans text-[16px] text-folia-ink transition-colors hover:text-folia-teal"
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -263,16 +353,10 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
 
 function AboutAside() {
   const {close} = useAside();
-  const links: Array<[string, string]> = [
-    ['Hikayemiz', '/hakkimizda'],
-    ['İletişime Geç', '/iletisim'],
-    ['SSS', '/sss'],
-    ['Blog', '/blogs'],
-  ];
   return (
     <Aside type="about" heading="HAKKIMIZDA">
       <nav className="flex flex-col items-start gap-1 pl-[12%]" role="navigation">
-        {links.map(([label, to]) => (
+        {ABOUT_LINKS.map(([label, to]) => (
           <Link
             key={to}
             to={to}

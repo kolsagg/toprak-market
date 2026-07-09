@@ -45,9 +45,6 @@ export function SearchResultsPredictive({
   const aside = useAside();
   const {term, inputRef, fetcher, total, items} = usePredictiveSearch();
 
-  /*
-   * Utility that resets the search input
-   */
   function resetInput() {
     if (inputRef.current) {
       inputRef.current.blur();
@@ -55,9 +52,6 @@ export function SearchResultsPredictive({
     }
   }
 
-  /**
-   * Utility that resets the search input and closes the search aside
-   */
   function closeSearch() {
     resetInput();
     aside.close();
@@ -73,101 +67,71 @@ export function SearchResultsPredictive({
   });
 }
 
-SearchResultsPredictive.Articles = SearchResultsPredictiveArticles;
-SearchResultsPredictive.Collections = SearchResultsPredictiveCollections;
 SearchResultsPredictive.Pages = SearchResultsPredictivePages;
 SearchResultsPredictive.Products = SearchResultsPredictiveProducts;
-SearchResultsPredictive.Queries = SearchResultsPredictiveQueries;
 SearchResultsPredictive.Empty = SearchResultsPredictiveEmpty;
 
-function SearchResultsPredictiveArticles({
-  term,
-  articles,
-  closeSearch,
-}: PartialPredictiveSearchResult<'articles'>) {
-  if (!articles.length) return null;
-
+function SectionLabel({children}: {children: React.ReactNode}) {
   return (
-    <div className="mb-6" key="articles">
-      <h5 className="mb-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-folia-mist">
-        Rehberler
-      </h5>
-      <ul className="flex flex-col">
-        {articles.map((article) => {
-          const articleUrl = urlWithTrackingParams({
-            baseUrl: `/blogs/${article.blog.handle}/${article.handle}`,
-            trackingParams: article.trackingParameters,
-            term: term.current ?? '',
-          });
-
-          return (
-            <li key={article.id}>
-              <Link
-                onClick={closeSearch}
-                to={articleUrl}
-                className="flex items-center gap-4 border-b border-neutral-100 py-3 font-sans text-[15px] transition-colors hover:text-folia-teal"
-              >
-                {article.image?.url && (
-                  <Image
-                    alt={article.image.altText ?? ''}
-                    src={article.image.url}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 object-cover"
-                  />
-                )}
-                <span>{article.title}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <h5 className="mb-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-folia-mist">
+      {children}
+    </h5>
   );
 }
 
-function SearchResultsPredictiveCollections({
+function SearchResultsPredictiveProducts({
   term,
-  collections,
+  products,
   closeSearch,
-}: PartialPredictiveSearchResult<'collections'>) {
-  if (!collections.length) return null;
+}: PartialPredictiveSearchResult<'products'>) {
+  if (!products.length) return null;
 
   return (
-    <div className="mb-6" key="collections">
-      <h5 className="mb-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-folia-mist">
-        Koleksiyonlar
-      </h5>
-      <ul className="flex flex-col">
-        {collections.map((collection) => {
-          const collectionUrl = urlWithTrackingParams({
-            baseUrl: `/collections/${collection.handle}`,
-            trackingParams: collection.trackingParameters,
+    <div key="products">
+      <SectionLabel>Ürünler</SectionLabel>
+      <div className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        {products.map((product) => {
+          const productUrl = urlWithTrackingParams({
+            baseUrl: `/products/${product.handle}`,
+            trackingParams: product.trackingParameters,
             term: term.current,
           });
 
+          const price = product?.selectedOrFirstAvailableVariant?.price;
+          const image = product?.selectedOrFirstAvailableVariant?.image;
           return (
-            <li key={collection.id}>
-              <Link
-                onClick={closeSearch}
-                to={collectionUrl}
-                className="flex items-center gap-4 border-b border-neutral-100 py-3 font-sans text-[15px] transition-colors hover:text-folia-teal"
-              >
-                {collection.image?.url && (
+            <Link
+              key={product.id}
+              to={productUrl}
+              onClick={closeSearch}
+              className="group flex items-center gap-4"
+            >
+              <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-md bg-neutral-100">
+                {image && (
                   <Image
-                    alt={collection.image.altText ?? ''}
-                    src={collection.image.url}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 object-cover"
+                    alt={image.altText ?? ''}
+                    src={image.url}
+                    width={72}
+                    height={72}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 )}
-                <span>{collection.title}</span>
-              </Link>
-            </li>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="relative inline-block font-display text-[15px] font-medium leading-snug">
+                  {product.title}
+                  <span className="nav-underline" />
+                </p>
+                {price && (
+                  <div className="mt-1 font-sans text-[13px] text-folia-mist">
+                    <Money data={price} />
+                  </div>
+                )}
+              </div>
+            </Link>
           );
         })}
-      </ul>
+      </div>
     </div>
   );
 }
@@ -180,11 +144,9 @@ function SearchResultsPredictivePages({
   if (!pages.length) return null;
 
   return (
-    <div className="mb-6" key="pages">
-      <h5 className="mb-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-folia-mist">
-        Sayfalar
-      </h5>
-      <ul className="flex flex-col">
+    <div key="pages">
+      <SectionLabel>Sayfalar</SectionLabel>
+      <ul className="flex flex-col gap-3">
         {pages.map((page) => {
           const pageUrl = urlWithTrackingParams({
             baseUrl: `/pages/${page.handle}`,
@@ -197,7 +159,7 @@ function SearchResultsPredictivePages({
               <Link
                 onClick={closeSearch}
                 to={pageUrl}
-                className="block border-b border-neutral-100 py-3 font-sans text-[15px] transition-colors hover:text-folia-teal"
+                className="font-sans text-[14px] text-folia-teal transition-colors hover:text-folia-teal-dark"
               >
                 {page.title}
               </Link>
@@ -206,80 +168,6 @@ function SearchResultsPredictivePages({
         })}
       </ul>
     </div>
-  );
-}
-
-function SearchResultsPredictiveProducts({
-  term,
-  products,
-  closeSearch,
-}: PartialPredictiveSearchResult<'products'>) {
-  if (!products.length) return null;
-
-  return (
-    <div className="mb-6" key="products">
-      <h5 className="mb-3 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] text-folia-mist">
-        Ürünler
-      </h5>
-      <ul className="flex flex-col">
-        {products.map((product) => {
-          const productUrl = urlWithTrackingParams({
-            baseUrl: `/products/${product.handle}`,
-            trackingParams: product.trackingParameters,
-            term: term.current,
-          });
-
-          const price = product?.selectedOrFirstAvailableVariant?.price;
-          const image = product?.selectedOrFirstAvailableVariant?.image;
-          return (
-            <li key={product.id}>
-              <Link
-                to={productUrl}
-                onClick={closeSearch}
-                className="flex items-center gap-4 border-b border-neutral-100 py-3 transition-colors hover:text-folia-teal"
-              >
-                {image && (
-                  <Image
-                    alt={image.altText ?? ''}
-                    src={image.url}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 object-cover"
-                  />
-                )}
-                <div className="min-w-0">
-                  <p className="font-display text-[15px] font-medium">
-                    {product.title}
-                  </p>
-                  <small className="font-sans text-[13px] text-folia-mist">
-                    {price && <Money data={price} />}
-                  </small>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function SearchResultsPredictiveQueries({
-  queries,
-  queriesDatalistId,
-}: PartialPredictiveSearchResult<'queries', never> & {
-  queriesDatalistId: string;
-}) {
-  if (!queries.length) return null;
-
-  return (
-    <datalist id={queriesDatalistId}>
-      {queries.map((suggestion) => {
-        if (!suggestion) return null;
-
-        return <option key={suggestion.text} value={suggestion.text} />;
-      })}
-    </datalist>
   );
 }
 
@@ -293,7 +181,7 @@ function SearchResultsPredictiveEmpty({
   }
 
   return (
-    <p className="py-6 font-sans text-[15px] text-folia-mist">
+    <p className="py-10 text-center font-sans text-[15px] text-folia-mist">
       <q>{term.current}</q> için sonuç bulunamadı.
     </p>
   );
@@ -301,11 +189,7 @@ function SearchResultsPredictiveEmpty({
 
 /**
  * Hook that returns the predictive search results and fetcher and input ref.
- * @example
- * '''ts
- * const { items, total, inputRef, term, fetcher } = usePredictiveSearch();
- * '''
- **/
+ */
 function usePredictiveSearch(): UsePredictiveSearchReturn {
   const fetcher = useFetcher<PredictiveSearchReturn>({key: 'search'});
   const term = useRef<string>('');

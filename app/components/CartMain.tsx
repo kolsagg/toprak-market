@@ -12,9 +12,6 @@ export type CartMainProps = {
   layout: CartLayout;
 };
 
-/** Free-shipping threshold (TRY). Matches the header announcement copy. */
-const FREE_SHIPPING_THRESHOLD = 2500;
-
 export type LineItemChildrenMap = {[parentId: string]: CartLine[]};
 /** Returns a map of all line items and their children. */
 function getLineItemChildrenMap(lines: CartLine[]): LineItemChildrenMap {
@@ -48,7 +45,6 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const cartHasItems = cart?.totalQuantity ? cart.totalQuantity > 0 : false;
   const childrenMap = getLineItemChildrenMap(cart?.lines?.nodes ?? []);
-  const subtotal = Number(cart?.cost?.subtotalAmount?.amount || 0);
 
   if (!linesCount) {
     return <CartEmpty layout={layout} />;
@@ -70,7 +66,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
       }
     >
       <div className={layout === 'aside' ? 'flex-1 overflow-auto px-1' : ''}>
-        <FreeShippingBar subtotal={subtotal} />
+        <FreeShippingBar />
         <p id="cart-lines" className="sr-only">
           Sepet ürünleri
         </p>
@@ -93,30 +89,13 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   );
 }
 
-/** Progress bar nudging the buyer toward the free-shipping threshold. */
-function FreeShippingBar({subtotal}: {subtotal: number}) {
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-  const reached = remaining <= 0;
-
+/** Shipping is free on every order — a simple reassurance banner. */
+function FreeShippingBar() {
   return (
-    <div className="mb-6 rounded-md bg-folia-teal/8 px-4 py-3">
+    <div className="mb-6 rounded-md bg-folia-teal/8 px-4 py-3 text-center">
       <p className="font-sans text-[13px] text-folia-ink">
-        {reached ? (
-          <>Tebrikler! <strong>Ücretsiz kargo</strong> kazandın 🎉</>
-        ) : (
-          <>
-            <strong>₺{remaining.toLocaleString('tr-TR')}</strong> daha ekle,
-            kargo bedava!
-          </>
-        )}
+        🎉 <strong>Tüm siparişlerde kargo ücretsiz</strong>
       </p>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-folia-teal/15">
-        <div
-          className="h-full rounded-full bg-folia-teal transition-[width] duration-500"
-          style={{width: `${pct}%`}}
-        />
-      </div>
     </div>
   );
 }

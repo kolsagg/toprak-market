@@ -13,6 +13,7 @@ import {
 import type {Route} from './+types/root';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import {getAnnouncements} from '~/lib/announcements';
+import {sortCollectionsByPreferredOrder} from '~/lib/collectionOrder';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -129,7 +130,9 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  const headerCollections = headerCollectionsData?.collections?.nodes ?? [];
+  const headerCollections = sortCollectionsByPreferredOrder(
+    headerCollectionsData?.collections?.nodes ?? [],
+  );
 
   return {header, announcements, headerCollections};
 }

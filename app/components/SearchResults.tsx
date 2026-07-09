@@ -64,7 +64,7 @@ function SearchResultsGrid({
             </div>
           ) : null}
 
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 lg:grid-cols-5">
             {nodes.map((product) => (
               <div className="relative" key={product.id}>
                 <TypeBadge>Ürün</TypeBadge>

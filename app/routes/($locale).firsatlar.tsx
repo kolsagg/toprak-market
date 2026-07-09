@@ -51,7 +51,7 @@ export default function Firsatlar() {
       </div>
 
       {products.length ? (
-        <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
           {products.map((product, i) => (
             <ProductCard
               key={product.id}
@@ -166,7 +166,7 @@ const FIRSATLAR_QUERY = `#graphql
       campaignEnds: metafield(namespace: "custom", key: "campaign_ends") {
         value
       }
-      products(first: 12) {
+      products(first: 15) {
         nodes {
           ...FirsatProduct
         }

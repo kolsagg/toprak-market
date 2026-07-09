@@ -37,9 +37,7 @@ export default function MesafeliSatisSozlesmesi() {
           özetinde ve Alıcı’ya iletilen sipariş onayı e-postasında yer alır.
           Siparişler ödemenin onaylanmasını takiben {COMPANY.deliveryWindow}{' '}
           içinde kargoya verilir; teslimat süresi her hâlükârda 30 günü aşamaz.
-          {' '}{COMPANY.freeShippingThreshold} ve üzeri siparişlerde kargo
-          ücretsizdir; altındaki siparişlerde kargo bedeli ödeme adımında
-          gösterilir.
+          {' '}Tüm siparişlerde kargo ücretsizdir.
         </p>
         <p>
           Ürünler taşıma sırasında zarar görmeyecek şekilde özel

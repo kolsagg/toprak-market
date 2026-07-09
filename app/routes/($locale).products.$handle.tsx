@@ -195,7 +195,7 @@ export default function Product() {
 
           <ul className="mt-8 grid gap-2 border-t border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
             <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
-            <li>🚚 1–3 gün içinde teslimat · ₺2.500 üzeri ücretsiz kargo</li>
+            <li>🚚 1–3 gün içinde teslimat · tüm siparişlerde ücretsiz kargo</li>
             <li>↩️ 14 gün içinde koşulsuz cayma hakkı</li>
           </ul>
 
@@ -215,7 +215,7 @@ export default function Product() {
             ) : null}
             <ProductAccordion title="Kargo & İade">
               <p>
-                Siparişler 1–3 iş günü içinde kargoya verilir; ₺2.500 üzeri
+                Siparişler 1–3 iş günü içinde kargoya verilir; tüm
                 siparişlerde kargo ücretsizdir. Ürünler özel korumalı
                 ambalajla gönderilir.
               </p>
@@ -400,7 +400,7 @@ function RecommendedProducts({
       </h2>
       <Suspense
         fallback={
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
             {Array.from({length: 4}).map((_, i) => (
               <div key={i} className="aspect-[3/4] animate-pulse bg-neutral-100" />
             ))}
@@ -412,7 +412,7 @@ function RecommendedProducts({
             const items = response?.productRecommendations?.slice(0, 4) ?? [];
             if (!items.length) return null;
             return (
-              <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
                 {items.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

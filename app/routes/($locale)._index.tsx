@@ -1,6 +1,6 @@
 import {Await, useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/($locale)._index';
-import {Suspense, useState, useEffect, useRef} from 'react';
+import {Suspense, useState, useEffect} from 'react';
 import {Image} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
@@ -9,10 +9,9 @@ import type {
 import {ProductCard} from '~/components/ProductCard';
 import {Reveal} from '~/components/folia/Reveal';
 import {HeroCtaLink} from '~/components/folia/HeroCtaLink';
-import {getReviews, type Review} from '~/lib/reviews';
+import {sortCollectionsByPreferredOrder} from '~/lib/collectionOrder';
 import {
   getHomeSections,
-  pickSection,
   pickSections,
   type HomeSection,
 } from '~/lib/homeSections';
@@ -35,9 +34,11 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     getHomeSections(context.storefront),
   ]);
 
+  const orderedCollections = sortCollectionsByPreferredOrder(collections.nodes);
+
   return {
-    featuredCollection: collections.nodes[0],
-    collections: collections.nodes,
+    featuredCollection: orderedCollections[0],
+    collections: orderedCollections,
     homeSections,
   };
 }
@@ -50,36 +51,25 @@ function loadDeferredData({context}: Route.LoaderArgs) {
       return null;
     });
 
-  const reviews = getReviews(context.storefront, {first: 20}).catch(() => []);
-
-  return {recommendedProducts, reviews};
+  return {recommendedProducts};
 }
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   const sections = data.homeSections;
-  const hero = pickSection(sections, 'hero');
-  const usps = pickSections(sections, 'usp');
-  const giveaway = pickSection(sections, 'giveaway');
+  const heroes = pickSections(sections, 'hero');
   return (
     <div>
-      <Hero collection={data.featuredCollection} section={hero} />
-      <Reveal>
-        <WhyFolia usps={usps} />
-      </Reveal>
+      <HeroSlider heroes={heroes} collection={data.featuredCollection} />
       <Reveal>
         <ProductGrid products={data.recommendedProducts} />
       </Reveal>
       <Reveal>
-        <GiftingSection />
-      </Reveal>
-      <Reveal>
         <CategoryShowcase collections={data.collections} />
       </Reveal>
-      <Reveal>
-        <Testimonials reviews={data.reviews} />
-      </Reveal>
-      <GiveawayMarquee section={giveaway} />
+      {/* TODO: "İndirimli Ürünler" bölümü buraya gelecek (indirimli = variant'ta
+          compareAtPrice > price). Kaynak kararı: 'indirim' koleksiyonu mu yoksa
+          compareAtPrice'a göre otomatik mi — sonra netleşecek. */}
     </div>
   );
 }
@@ -88,12 +78,75 @@ export default function Homepage() {
 const DEFAULT_HERO_IMAGE =
   'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1920&q=70';
 
-function Hero({
+/**
+ * Hero as an auto-rotating slider. Each slide is a `home_section` entry of type
+ * `hero` (ordered by position), so the merchant can run several campaigns at
+ * once. Falls back to one default slide when no hero entry exists. Each slide
+ * can carry its own `image`; empty images fall back to DEFAULT_HERO_IMAGE.
+ */
+function HeroSlider({
+  heroes,
   collection,
-  section,
 }: {
+  heroes: HomeSection[];
   collection?: FeaturedCollectionFragment;
+}) {
+  const slides: Array<HomeSection | undefined> = heroes.length
+    ? heroes
+    : [undefined];
+  const count = slides.length;
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (count < 2) return;
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), 6000);
+    return () => clearInterval(id);
+  }, [count]);
+
+  const go = (n: number) => setIndex(((n % count) + count) % count);
+
+  return (
+    <section className="relative min-h-[75vh] overflow-hidden bg-folia-teal">
+      {slides.map((s, i) => (
+        <HeroSlide
+          key={i}
+          section={s}
+          collection={collection}
+          active={i === index}
+        />
+      ))}
+
+      {count > 1 && (
+        <>
+          <HeroArrow dir="prev" onClick={() => go(index - 1)} />
+          <HeroArrow dir="next" onClick={() => go(index + 1)} />
+          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2.5">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`${i + 1}. kampanya`}
+                onClick={() => go(i)}
+                className={`h-2 rounded-full transition-all ${
+                  i === index ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function HeroSlide({
+  section,
+  collection,
+  active,
+}: {
   section?: HomeSection;
+  collection?: FeaturedCollectionFragment;
+  active: boolean;
 }) {
   const shopHref =
     section?.ctaUrl ||
@@ -103,17 +156,21 @@ function Hero({
     section?.heading ||
     'Herkes için tarım ve bahçe, gezegen dostu bir şekilde.';
   const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
+  const image = section?.imageUrl || DEFAULT_HERO_IMAGE;
+
   return (
-    <section className="relative flex min-h-[75vh] items-center overflow-hidden bg-folia-teal">
-      {/* Hero uses a fixed background image, not the featured collection's
-          image (collections now carry their own images used elsewhere). */}
+    <div
+      aria-hidden={!active}
+      className={`absolute inset-0 flex items-center transition-opacity duration-700 ${
+        active ? 'opacity-100' : 'pointer-events-none opacity-0'
+      }`}
+    >
       <img
-        src={DEFAULT_HERO_IMAGE}
-        alt="3A Tarım bahçe"
+        src={image}
+        alt=""
         className="absolute inset-0 h-full w-full object-cover"
         loading="eager"
       />
-
       <div
         aria-hidden
         className="absolute inset-0"
@@ -140,50 +197,39 @@ function Hero({
           </svg>
         </HeroCtaLink>
       </div>
-    </section>
+    </div>
   );
 }
 
-// Shown when no `home_section` entries of type `usp` exist.
-const USPS_FALLBACK = [
-  {
-    title: 'Eşsiz Kalite',
-    body: 'Doğrudan en iyi üreticilerden tedarik ediyoruz; en kaliteli ürünleri en uygun fiyatlarla sunuyoruz.',
-  },
-  {
-    title: 'Kapına Kadar Teslimat',
-    body: 'Ürünlerini kapına kadar getiriyoruz. Memnun kalmazsan 14 gün içinde cayma hakkın var — bize bildir, hemen çözelim.',
-  },
-  {
-    title: 'İhtiyacın Olan Tüm Destek',
-    body: 'Sana ücretsiz bir kullanım rehberi gönderiyoruz ve uzmanlarımız her zaman bir telefon uzağında.',
-  },
-];
-
-function WhyFolia({usps}: {usps: HomeSection[]}) {
-  const cards = usps.length
-    ? usps.map((u) => ({title: u.heading, body: u.body}))
-    : USPS_FALLBACK;
+function HeroArrow({
+  dir,
+  onClick,
+}: {
+  dir: 'prev' | 'next';
+  onClick: () => void;
+}) {
   return (
-    <section className="mx-auto max-w-[1320px] px-6 pt-24 pb-6 text-center md:px-12">
-      <h2 className="relative m-0 inline-block font-display text-[clamp(28px,4vw,44px)] font-semibold">
-        Neden Biz?
-        <span className="absolute -bottom-3 left-1/2 h-1 w-28 -translate-x-1/2 rounded-full bg-folia-gold" />
-      </h2>
-      <div className="mt-16 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-16">
-        {cards.map((u) => (
-          <div key={u.title}>
-            <LeafIcon />
-            <h3 className="mt-3 mb-3 font-display text-[21px] font-semibold">
-              {u.title}
-            </h3>
-            <p className="mx-auto max-w-[360px] font-sans text-[15px] leading-relaxed text-folia-mist">
-              {u.body}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir === 'prev' ? 'Önceki kampanya' : 'Sonraki kampanya'}
+      className={`absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur transition hover:bg-white/35 ${
+        dir === 'prev' ? 'left-4 md:left-8' : 'right-4 md:right-8'
+      }`}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {dir === 'prev' ? <path d="M15 6l-6 6 6 6" /> : <path d="M9 6l6 6-6 6" />}
+      </svg>
+    </button>
   );
 }
 
@@ -197,7 +243,7 @@ function ProductGrid({
       <Suspense fallback={<GridSkeleton />}>
         <Await resolve={products}>
           {(response) => (
-            <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
               {response?.products.nodes.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -213,61 +259,6 @@ function ProductGrid({
         >
           Tümünü Gör
         </Link>
-      </div>
-    </section>
-  );
-}
-
-const GIFTING_IMAGES = [
-  'https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&w=640&q=70',
-  'https://images.unsplash.com/photo-1445282768818-728615cc910a?auto=format&fit=crop&w=640&q=70',
-  'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=640&q=70',
-];
-
-function GiftingSection() {
-  return (
-    <section className="mx-auto max-w-[1320px] px-6 py-20 md:px-12">
-      <div className="grid items-center gap-12 md:grid-cols-2">
-        <div>
-          <p className="mb-3 font-sans text-[13px] font-medium tracking-[0.3em] text-folia-terracotta">
-            TOPRAKTAN GELEN BEREKET
-          </p>
-          <h2 className="font-display text-[clamp(28px,3.6vw,44px)] font-semibold">
-            Toprağınıza İyilik Yapın
-          </h2>
-          <p className="mt-5 max-w-[460px] font-sans text-[15px] leading-relaxed text-folia-mist">
-            Kaliteli toprak, gübre ve tohumla bereketli bir üretim başlar.
-            Emeğinize değer katan ürünlerle toprağınızı besleyin, hasadın tadını
-            birlikte çıkaralım.
-          </p>
-          <Link
-            to="/collections/all"
-            prefetch="intent"
-            className="folia-soft mt-8 inline-block border-2 border-folia-ink bg-folia-ink/80 px-[36px] py-[14px] font-sans text-[13px] font-semibold uppercase tracking-[0.18em] text-white"
-          >
-            Keşfetmeye Başla
-          </Link>
-        </div>
-        <div className="relative h-[380px] md:h-[460px]">
-          <img
-            src={GIFTING_IMAGES[0]}
-            alt=""
-            aria-hidden
-            className="absolute left-0 top-8 h-[60%] w-[56%] rounded-md object-cover shadow-2xl animate-[folia-float_7s_ease-in-out_infinite]"
-          />
-          <img
-            src={GIFTING_IMAGES[1]}
-            alt=""
-            aria-hidden
-            className="absolute right-2 top-0 h-[50%] w-[40%] rounded-md object-cover shadow-2xl animate-[folia-float_8s_ease-in-out_infinite_0.6s]"
-          />
-          <img
-            src={GIFTING_IMAGES[2]}
-            alt=""
-            aria-hidden
-            className="absolute bottom-0 right-12 h-[46%] w-[50%] rounded-md object-cover shadow-2xl animate-[folia-float_6.5s_ease-in-out_infinite_0.3s]"
-          />
-        </div>
       </div>
     </section>
   );
@@ -363,212 +354,16 @@ function CategoryShowcase({
   );
 }
 
-type TestimonialItem = {rating: number; body: string; author: string};
-
-const TESTIMONIAL_FALLBACK: TestimonialItem[] = [
-  {
-    rating: 5,
-    body: 'Ürünler harika durumda, beklenenden bile iyi ve özenle, güvenli bir şekilde paketlenmiş olarak geldi.',
-    author: 'Ayşe Yılmaz',
-  },
-];
-
-function Testimonials({reviews}: {reviews: Promise<Review[]>}) {
-  return (
-    <section className="mx-auto max-w-[1320px] px-6 py-20 text-center md:px-12">
-      <h2 className="mb-12 font-display text-[clamp(26px,3.4vw,40px)] font-semibold">
-        Müşterilerimiz Ne Diyor?
-      </h2>
-      <Suspense fallback={<TestimonialCarousel items={TESTIMONIAL_FALLBACK} />}>
-        <Await resolve={reviews}>
-          {(list) => (
-            <TestimonialCarousel
-              items={list?.length ? list.slice(0, 10) : TESTIMONIAL_FALLBACK}
-            />
-          )}
-        </Await>
-      </Suspense>
-    </section>
-  );
-}
-
-const TESTIMONIAL_INTERVAL = 6000;
-
-function TestimonialCarousel({items}: {items: TestimonialItem[]}) {
-  const [index, setIndex] = useState(0);
-  // +1 forward (enter from right), -1 backward (enter from left).
-  const [dir, setDir] = useState(1);
-  const count = items.length;
-  // Latest index in a ref so the auto-advance interval reads the current value
-  // without being re-created on every tick.
-  const indexRef = useRef(index);
-  indexRef.current = index;
-
-  const go = (next: number, d: number) => {
-    setDir(d);
-    setIndex(((next % count) + count) % count);
-  };
-
-  // Auto-advance forward at a fixed interval; the timer resets whenever the
-  // user navigates (index change) so a manual click restarts the countdown.
-  useEffect(() => {
-    if (count < 2) return;
-    const id = setInterval(() => {
-      setDir(1);
-      setIndex((i) => (i + 1) % count);
-    }, TESTIMONIAL_INTERVAL);
-    return () => clearInterval(id);
-  }, [count, index]);
-
-  return (
-    <div className="mx-auto flex max-w-[820px] items-center gap-2 md:gap-5">
-      {count > 1 && (
-        <CarouselArrow
-          dir="prev"
-          onClick={() => go(index - 1, -1)}
-          label="Önceki yorum"
-        />
-      )}
-      <div className="relative flex-1 overflow-hidden px-2 py-2">
-        <div
-          key={index}
-          className={
-            dir === 1
-              ? 'animate-[folia-testi-in-right_0.45s_ease-out]'
-              : 'animate-[folia-testi-in-left_0.45s_ease-out]'
-          }
-        >
-          <TestimonialCard {...items[index]} />
-        </div>
-      </div>
-      {count > 1 && (
-        <CarouselArrow
-          dir="next"
-          onClick={() => go(index + 1, 1)}
-          label="Sonraki yorum"
-        />
-      )}
-    </div>
-  );
-}
-
-function CarouselArrow({
-  dir,
-  onClick,
-  label,
-}: {
-  dir: 'prev' | 'next';
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 text-neutral-500 transition-colors hover:border-folia-teal hover:text-folia-teal"
-    >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={dir === 'prev' ? '-ml-px' : 'ml-px'}
-      >
-        {dir === 'prev' ? (
-          <path d="M15 6l-6 6 6 6" />
-        ) : (
-          <path d="M9 6l6 6-6 6" />
-        )}
-      </svg>
-    </button>
-  );
-}
-
-function TestimonialCard({rating, body, author}: TestimonialItem) {
-  return (
-    <figure className="flex flex-col items-center text-center">
-      <div className="mb-4 text-[16px] tracking-[3px] text-folia-gold">
-        {'★'.repeat(Math.round(rating)) || '★★★★★'}
-      </div>
-      <blockquote className="mb-5 font-sans text-[clamp(15px,1.5vw,18px)] leading-relaxed text-neutral-800">
-        “{body}”
-      </blockquote>
-      <figcaption className="font-sans text-[15px] italic text-neutral-600">
-        — {author}
-      </figcaption>
-    </figure>
-  );
-}
-
-function GiveawayMarquee({section}: {section?: HomeSection}) {
-  const msg =
-    section?.heading ||
-    'Her ay düzenlenen bahçe ürünü çekilişleri için bizi takip et';
-  // The marquee animates translateX(0 → -50%), so the track must be two
-  // identical halves and each half must be wider than the viewport. Repeat the
-  // message enough times that one half stays wide even for a short message
-  // (otherwise the loop shows a gap and the text appears cut off).
-  const perHalf = 12;
-  return (
-    <div className="overflow-hidden border-y border-neutral-100 py-6">
-      <div className="flex w-max animate-[folia-marquee_32s_linear_infinite] whitespace-nowrap font-display text-[clamp(20px,2.4vw,30px)] font-semibold text-folia-ink">
-        {['a', 'b'].flatMap((side) =>
-          Array.from({length: perHalf}).map((_, i) => (
-            <span key={`${side}-${i}`} className="flex items-center">
-              <span className="px-10">{msg}</span>
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 34 34"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="shrink-0 text-folia-teal opacity-50"
-                aria-hidden
-              >
-                <path d="M6 28 C 6 12, 22 6, 30 6 C 30 22, 16 28, 6 28 Z" />
-                <path d="M11 24 L26 10" />
-              </svg>
-            </span>
-          )),
-        )}
-      </div>
-    </div>
-  );
-}
-
 function GridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-      {Array.from({length: 4}).map((_, i) => (
+    <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
+      {Array.from({length: 5}).map((_, i) => (
         <div
           key={i}
-          className="aspect-[3/4] w-full animate-pulse bg-neutral-100"
+          className="aspect-[4/5] w-full animate-pulse bg-neutral-100"
         />
       ))}
     </div>
-  );
-}
-
-function LeafIcon() {
-  return (
-    <svg
-      width="34"
-      height="34"
-      viewBox="0 0 34 34"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      className="mx-auto mb-2 text-folia-ink"
-    >
-      <path d="M6 28 C 6 12, 22 6, 30 6 C 30 22, 16 28, 6 28 Z" />
-      <path d="M11 24 L26 10" />
-    </svg>
   );
 }
 
@@ -624,7 +419,7 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
   }
   query RecommendedProducts ($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    products(first: 4, sortKey: UPDATED_AT, reverse: true) {
+    products(first: 5, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         ...RecommendedProduct
       }

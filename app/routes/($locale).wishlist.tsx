@@ -28,7 +28,7 @@ export default function Wishlist() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
           {items.map((item) => (
             <ProductCard
               key={item.id}

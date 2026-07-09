@@ -450,6 +450,11 @@ export type HomeSectionsQuery = {
         ctaUrl?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.MetaobjectField, 'value'>
         >;
+        image?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+          }>;
+        }>;
         position?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.MetaobjectField, 'value'>
         >;
@@ -1533,7 +1538,7 @@ interface GeneratedQueryTypes {
     return: FooterQuery;
     variables: FooterQueryVariables;
   };
-  '#graphql\n  query HomeSections($first: Int, $country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    metaobjects(type: "home_section", first: $first) {\n      nodes {\n        id\n        type: field(key: "type") {\n          value\n        }\n        eyebrow: field(key: "eyebrow") {\n          value\n        }\n        heading: field(key: "heading") {\n          value\n        }\n        body: field(key: "body") {\n          value\n        }\n        ctaLabel: field(key: "cta_label") {\n          value\n        }\n        ctaUrl: field(key: "cta_url") {\n          value\n        }\n        position: field(key: "position") {\n          value\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  query HomeSections($first: Int, $country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    metaobjects(type: "home_section", first: $first) {\n      nodes {\n        id\n        type: field(key: "type") {\n          value\n        }\n        eyebrow: field(key: "eyebrow") {\n          value\n        }\n        heading: field(key: "heading") {\n          value\n        }\n        body: field(key: "body") {\n          value\n        }\n        ctaLabel: field(key: "cta_label") {\n          value\n        }\n        ctaUrl: field(key: "cta_url") {\n          value\n        }\n        image: field(key: "image") {\n          reference {\n            ... on MediaImage {\n              image {\n                url\n              }\n            }\n          }\n        }\n        position: field(key: "position") {\n          value\n        }\n      }\n    }\n  }\n': {
     return: HomeSectionsQuery;
     variables: HomeSectionsQueryVariables;
   };
@@ -1549,7 +1554,7 @@ interface GeneratedQueryTypes {
     return: FeaturedCollectionQuery;
     variables: FeaturedCollectionQueryVariables;
   };
-  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      availableForSale\n    }\n  }\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    products(first: 4, sortKey: UPDATED_AT, reverse: true) {\n      nodes {\n        ...RecommendedProduct\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment RecommendedProduct on Product {\n    id\n    title\n    handle\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    selectedOrFirstAvailableVariant(\n      selectedOptions: []\n      ignoreUnknownOptions: true\n      caseInsensitiveMatch: true\n    ) {\n      id\n      availableForSale\n    }\n  }\n  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)\n    @inContext(country: $country, language: $language) {\n    products(first: 5, sortKey: UPDATED_AT, reverse: true) {\n      nodes {\n        ...RecommendedProduct\n      }\n    }\n  }\n': {
     return: RecommendedProductsQuery;
     variables: RecommendedProductsQueryVariables;
   };
@@ -1577,7 +1582,7 @@ interface GeneratedQueryTypes {
     return: CatalogQuery;
     variables: CatalogQueryVariables;
   };
-  '#graphql\n  fragment FirsatProduct on Product {\n    id\n    handle\n    title\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n      maxVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query Firsatlar(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      title\n      description\n      campaignEnds: metafield(namespace: "custom", key: "campaign_ends") {\n        value\n      }\n      products(first: 12) {\n        nodes {\n          ...FirsatProduct\n        }\n      }\n    }\n  }\n': {
+  '#graphql\n  fragment FirsatProduct on Product {\n    id\n    handle\n    title\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    selectedOrFirstAvailableVariant {\n      id\n      availableForSale\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n      maxVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n  query Firsatlar(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      title\n      description\n      campaignEnds: metafield(namespace: "custom", key: "campaign_ends") {\n        value\n      }\n      products(first: 15) {\n        nodes {\n          ...FirsatProduct\n        }\n      }\n    }\n  }\n': {
     return: FirsatlarQuery;
     variables: FirsatlarQueryVariables;
   };

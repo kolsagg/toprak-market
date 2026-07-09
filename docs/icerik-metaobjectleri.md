@@ -45,7 +45,7 @@ ayarlanır (sabit ~45 px/sn); kaç madde eklersen ekle hız değişmez.
 | position | message |
 |---|---|
 | 1 | Türkiye geneli 1–3 iş günü içinde hızlı teslimat |
-| 2 | ₺2.500 ve üzeri siparişlerde kargo ücretsiz |
+| 2 | Tüm siparişlerde kargo ücretsiz |
 | 3 | Toptan safran ve safran soğanı tedariği için bize ulaşın |
 | 4 | Uluslararası sertifikalı üretim kalitesi |
 | 5 | Profesyonel toprak, gübre ve tohum çözümleri |
@@ -58,28 +58,33 @@ ayarlanır (sabit ~45 px/sn); kaç madde eklersen ekle hız değişmez.
 
 | key | tür | kullanan bölüm |
 |---|---|---|
-| `type` | single line text | zorunlu — `hero` / `usp` / `giveaway` |
+| `type` | single line text | zorunlu — `hero` / `usp` |
 | `eyebrow` | single line text | hero |
-| `heading` | single line text | hero, usp, giveaway |
+| `heading` | single line text | hero, usp |
 | `body` | single line (veya multi) | usp |
 | `cta_label` | single line text | hero |
 | `cta_url` | single line text (URL) | hero |
-| `position` | integer | usp kart sırası |
+| `image` | **file** (görsel) | hero (slide arka planı) |
+| `position` | integer | hero slide + usp kart sırası |
 
 Tek tanım; entry'nin `type` alanına göre farklı bölümü besler.
 
-### 2a) hero (tek entry, `type = hero`)
+### 2a) hero — **kampanya slider'ı** (her slide bir entry, `type = hero`)
 
-| key | değer |
-|---|---|
-| type | `hero` |
-| eyebrow | `TARIM VE BAHÇEDE GÜVENİLİR ADRES` |
-| heading | `Sağlıklı toprak, bereketli hasat — üretimin için ihtiyacın olan her şey.` |
-| cta_label | `ÜRÜNLERİ KEŞFET` |
-| cta_url | `/collections/all` |
-| position | `0` |
+Hero artık otomatik dönen bir slider. **Birden fazla `hero` entry** eklersen
+her biri bir slide olur (position ile sıralanır); oklar + noktalar çıkar ve
+~6 saniyede bir otomatik geçer. Tek entry varsa sabit tek hero gösterilir.
 
-> Hero **görseli** koddaki sabit fallback'tir (metaobject'ten görsel çekmez).
+- **`image`** (file): her slide'ın arka plan görseli. **Boş bırakırsan** koddaki
+  varsayılan görsel kullanılır.
+- Görsel üstüne `eyebrow` + `heading` + `cta_label` → `cta_url` gelir.
+
+**Örnek (2 kampanya):**
+
+| position | eyebrow | heading | cta_label | cta_url | image |
+|---|---|---|---|---|---|
+| 0 | `TARIM VE BAHÇEDE GÜVENİLİR ADRES` | `Sağlıklı toprak, bereketli hasat — üretimin için ihtiyacın olan her şey.` | `ÜRÜNLERİ KEŞFET` | `/collections/all` | (bir görsel yükle / boş) |
+| 1 | `SINIRLI SÜRE` | `Yeni sezon safran soğanları stoklarda — toptan alımda özel fiyat.` | `FIRSATLARI GÖR` | `/firsatlar` | (kampanya görseli) |
 
 ### 2b) usp — "Neden Biz?" kartları (her kart ayrı entry, `type = usp`)
 
@@ -92,15 +97,8 @@ Tek tanım; entry'nin `type` alanına göre farklı bölümü besler.
 > Ana sayfada 3 kart gösterilir; istersen 4. kartı `Uluslararası Kalite` /
 > `Sertifikalı üretim ve global standartlara uygun tedarik.` (position 4) ekle.
 
-### 2c) giveaway — orta kayan şerit (tek entry, `type = giveaway`)
-
-Sadece `heading` kullanılır; mesaj marquee'de tekrar eder.
-
-| key | değer |
-|---|---|
-| type | `giveaway` |
-| heading | `Yeni sezon safran soğanları stoklarda — toptan alımda özel fiyat fırsatı` |
-| position | `0` |
+> Not: `giveaway` (orta kayan şerit) kaldırıldı; yerine ana sayfaya indirimli
+> ürünler bölümü gelecek.
 
 ---
 
@@ -120,7 +118,7 @@ Her soru **ayrı bir entry**.
 |---|---|---|
 | 1 | Ürünlerim nasıl paketlenip gönderiliyor? | Her ürün, taşıma sırasında zarar görmemesi için özenle paketlenir; siparişler 1–3 iş günü içinde kargoya verilir. |
 | 2 | Toptan safran / safran soğanı alımı yapıyor musunuz? | Evet. Üretici, restoran ve ihracat firmalarına yönelik toptan tedarik sağlıyoruz; fiyat ve stok için WhatsApp veya e-posta ile bize ulaşın. |
-| 3 | Hangi bölgelere teslimat yapıyorsunuz? | Türkiye genelinde teslimat yapıyoruz; ₺2.500 ve üzeri siparişlerde kargo ücretsizdir. |
+| 3 | Hangi bölgelere teslimat yapıyorsunuz? | Türkiye genelinde teslimat yapıyoruz ve tüm siparişlerde kargo ücretsizdir. |
 | 4 | Ürün kullanımı konusunda destek alabilir miyim? | Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin. |
 | 5 | Ürünüm hasarlı gelirse ne yapmalıyım? | Teslimattan sonraki 7 gün içinde fotoğrafla bize ulaş; ürünü ücretsiz değiştirelim veya bedelini iade edelim. |
 | 6 | İade ve cayma hakkım nedir? | Mesafeli satış mevzuatı gereği teslimden itibaren 14 gün içinde cayma hakkını kullanabilirsin; detaylar Kargo & İade sayfamızdadır. |

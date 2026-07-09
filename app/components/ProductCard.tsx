@@ -55,9 +55,9 @@ export function ProductCard({
           {product.featuredImage && (
             <Image
               data={product.featuredImage}
-              aspectRatio="3/4"
+              aspectRatio="4/5"
               loading={loading}
-              sizes="(min-width: 768px) 25vw, 50vw"
+              sizes="(min-width: 1024px) 20vw, (min-width: 640px) 25vw, 50vw"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           )}
@@ -114,13 +114,13 @@ export function ProductCard({
           </div>
         ) : null}
       </div>
-      <Link to={pdp} prefetch="intent" className="mt-3 inline-block">
-        <h3 className="relative inline-block font-display text-[16px] font-medium">
+      <Link to={pdp} prefetch="intent" className="mt-2.5 inline-block">
+        <h3 className="relative inline-block font-display text-[14px] font-medium leading-snug">
           {product.title}
           <span className="nav-underline" />
         </h3>
       </Link>
-      <div className="mt-1 font-sans text-[14px] text-folia-mist">
+      <div className="mt-1 font-sans text-[13px] text-folia-mist">
         <Money data={product.priceRange.minVariantPrice} />
       </div>
     </div>

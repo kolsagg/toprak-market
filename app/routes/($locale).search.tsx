@@ -42,44 +42,57 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-12 md:px-12">
-      <h1 className="mb-8 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
-        Ara
-      </h1>
-      <SearchForm>
+      <SearchForm className="w-full max-w-none">
         {({inputRef}) => (
-          <div className="flex max-w-[560px] items-center gap-4 border-b border-neutral-300 pb-2">
+          <div className="mx-auto flex max-w-[720px] items-center gap-3 rounded-full bg-neutral-100 px-6 py-3.5">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              className="shrink-0 text-folia-mist"
+              aria-hidden
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
             <input
               defaultValue={term}
               name="q"
-              placeholder="Ürün, kategori veya rehber ara…"
+              placeholder="Ara…"
               ref={inputRef}
               type="search"
-              className="flex-1 bg-transparent font-sans text-base outline-none"
+              autoComplete="off"
+              className="m-0 flex-1 border-0 bg-transparent p-0 font-sans text-[16px] outline-none placeholder:text-neutral-400"
             />
             <button
-              type="submit"
-              className="font-sans text-[13px] font-semibold tracking-[0.18em] text-folia-teal transition hover:text-folia-teal-dark"
+              type="button"
+              onClick={() => {
+                if (inputRef.current) {
+                  inputRef.current.value = '';
+                  inputRef.current.focus();
+                }
+              }}
+              className="shrink-0 cursor-pointer font-sans text-[13px] text-folia-mist transition hover:text-folia-ink"
             >
-              ARA
+              Temizle
             </button>
           </div>
         )}
       </SearchForm>
       {error && (
-        <p className="mt-4 font-sans text-sm text-folia-terracotta">{error}</p>
+        <p className="mt-4 text-center font-sans text-sm text-folia-terracotta">
+          {error}
+        </p>
       )}
       <div className="mt-12">
         {!term || !result?.total ? (
           <SearchResults.Empty />
         ) : (
           <SearchResults result={result} term={term}>
-            {({articles, pages, products, term}) => (
-              <div className="flex flex-col gap-14">
-                <SearchResults.Products products={products} term={term} />
-                <SearchResults.Pages pages={pages} term={term} />
-                <SearchResults.Articles articles={articles} term={term} />
-              </div>
-            )}
+            {(items) => <SearchResults.Grid {...items} />}
           </SearchResults>
         )}
       </div>
@@ -101,12 +114,26 @@ const SEARCH_PRODUCT_FRAGMENT = `#graphql
     title
     trackingParameters
     vendor
+    featuredImage {
+      id
+      url
+      altText
+      width
+      height
+    }
+    priceRange {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+    }
     selectedOrFirstAvailableVariant(
       selectedOptions: []
       ignoreUnknownOptions: true
       caseInsensitiveMatch: true
     ) {
       id
+      availableForSale
       image {
         url
         altText
@@ -149,7 +176,15 @@ const SEARCH_ARTICLE_FRAGMENT = `#graphql
     handle
     id
     title
+    publishedAt
     trackingParameters
+    image {
+      id
+      url
+      altText
+      width
+      height
+    }
     blog {
       handle
     }
@@ -206,7 +241,7 @@ export const SEARCH_QUERY = `#graphql
       query: $term,
       sortKey: RELEVANCE,
       types: [PRODUCT],
-      unavailableProducts: HIDE,
+      unavailableProducts: LAST,
     ) {
       nodes {
         ...on Product {

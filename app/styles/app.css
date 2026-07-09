@@ -246,6 +246,24 @@ aside main {
   margin: 0;
 }
 
+/* Search is a full-width TOP panel, so the outside-click target must cover the
+   whole viewport (the panel paints above it and captures its own clicks). The
+   default `.close-outside` (a left strip of width 100% - aside-width) leaves the
+   right side and the area below the panel unclickable → clicking outside there
+   wouldn't close. */
+.overlay.search .close-outside {
+  width: 100%;
+  height: 100%;
+}
+
+/* Hide the browser's native search clear control (the stray blue ✕); the panel
+   and /search page provide their own "Temizle" button. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 button.reset {
   border: 0;
   background: inherit;

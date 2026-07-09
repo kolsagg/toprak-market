@@ -278,7 +278,7 @@ function SearchToggle() {
   const {open} = useAside();
   return (
     <button
-      className="reset flex h-11 w-11 items-center justify-center"
+      className="reset flex h-11 w-11 cursor-pointer items-center justify-center transition-opacity hover:opacity-60"
       aria-label="Ara"
       onClick={() => open('search')}
     >

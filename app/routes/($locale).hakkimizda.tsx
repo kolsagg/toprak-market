@@ -5,27 +5,27 @@ export const meta = () => [{title: '3A Tarım | Hakkımızda'}];
 
 const VALUES: Array<[title: string, body: string]> = [
   [
-    'Özenli Yetiştiricilik',
-    'Her bitki, anlaşmalı yetiştiricilerimizin serasından sağlıklı ve köklü olarak çıkar.',
+    'Köklü Tecrübe',
+    'Babadan kalan, nesilden nesile aktarılan bir tarım bilgisiyle üretim yapıyoruz.',
   ],
   [
-    'Canlı Ürün Garantisi',
-    'Hasarlı ulaşan her bitkiyi 7 gün içinde ücretsiz değiştiriyoruz.',
+    'Modern Tarım Teknikleri',
+    '2006’dan bu yana verim ve kaliteyi merkeze alan bir üretim yapısı kurduk.',
   ],
   [
-    'Sürdürülebilir Paketleme',
-    'Geri dönüştürülebilir kutular ve plastiksiz dolgu malzemesi kullanıyoruz.',
+    'Uluslararası Kalite',
+    'Uluslararası sertifikalarla, global kalite standartlarına uygun üretim ve ticaret.',
   ],
   [
-    'Uzman Desteği',
-    'Bakım rehberleri ve WhatsApp üzerinden bitki uzmanlarımız yanında.',
+    'Güvenilir Tedarik',
+    'Üretimden ihracata; restoran, yatırımcı ve ihracat firmalarına sürdürülebilir çözümler.',
   ],
 ];
 
 const STATS: Array<[value: string, label: string]> = [
-  ['200+', 'bitki türü'],
-  ['10.000+', 'mutlu bitki ebeveyni'],
-  ['1–3 gün', 'kapına teslim'],
+  ['2006', 'mantar üretiminden bu yana tecrübe'],
+  ['Safran', 'üretim ve toptan ticaret uzmanlığı'],
+  ['Uluslararası', 'sertifikalı kalite standardı'],
 ];
 
 export default function Hakkimizda() {
@@ -33,8 +33,8 @@ export default function Hakkimizda() {
     <div>
       <section className="relative h-[46vh] min-h-[320px] w-full overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1920&q=80"
-          alt="3A Tarım serasında yeşillik"
+          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80"
+          alt="Gün batımında tarım tarlası"
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-folia-ink/40" />
@@ -43,15 +43,16 @@ export default function Hakkimizda() {
             Hakkımızda
           </h1>
           <p className="mt-3 max-w-[560px] font-sans text-[15px] leading-relaxed md:text-[17px]">
-            Evini yeşillendirenlerin yanındayız — seradan kapına, özenle.
+            Elma bahçelerinden safran tarlalarına — kuşaklardır süren bir tarım
+            hikâyesi.
           </p>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-[1320px] items-center gap-10 px-6 py-16 md:grid-cols-2 md:px-12">
         <img
-          src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=80"
-          alt="Saksıda yeşil bitkiler"
+          src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80"
+          alt="Safran ve baharat çeşitleri"
           className="aspect-[4/5] w-full object-cover"
         />
         <div>
@@ -59,15 +60,22 @@ export default function Hakkimizda() {
             Hikayemiz
           </h2>
           <p className="mt-5 font-sans text-[15px] leading-relaxed text-folia-ink">
-            {COMPANY.brand}, “herkesin evinde yaşayan bir yeşil köşe olsun”
-            fikriyle kuruldu. Şehir hayatının içinde doğayla bağ kurmanın en
-            kolay yolunun sağlıklı, iyi paketlenmiş ve doğru bakım rehberiyle
-            gelen bitkiler olduğuna inanıyoruz.
+            {COMPANY.brand}, elma ve kiraz üretimiyle başlayan tarımsal
+            yolculuğunu, değişen iklim koşulları ve küresel ısınmanın etkisiyle
+            alternatif ürünlere yönelerek sürdürdü. 2006 yılından itibaren mantar
+            üretimine geçerek üretim tecrübesini modern tarım teknikleriyle verim
+            ve kalite odaklı bir yapıya taşıdı.
           </p>
           <p className="mt-4 font-sans text-[15px] leading-relaxed text-folia-ink">
-            Anlaşmalı yetiştiricilerden seçtiğimiz bitkileri, tohum aşamasından
-            kapınıza kadar takip ediyoruz. Amacımız bitki satmak değil; yıllarca
-            büyüyecek bir yol arkadaşı teslim etmek.
+            Bu, babadan kalan ve nesilden nesile aktarılan köklü bir meslek. Son
+            yıllarda safran ve safran soğanı (çorun) üretimi ile toptan safran
+            ticaretinde uzmanlaştık; hem üretim hem tedarik süreçlerini
+            profesyonel şekilde yönetiyoruz.
+          </p>
+          <p className="mt-4 font-sans text-[15px] leading-relaxed text-folia-ink">
+            Uluslararası sertifikalarımızla, doğadan gelen bu değerli ürünü en
+            saf ve en kaliteli haliyle üreticilere, restoranlara, yatırımcılara
+            ve ihracat firmalarına ulaştırmayı hedefliyoruz.
           </p>
         </div>
       </section>
@@ -107,7 +115,7 @@ export default function Hakkimizda() {
 
       <section className="border-t border-neutral-200 py-16 text-center">
         <h2 className="font-display text-[clamp(22px,2.8vw,32px)] font-semibold">
-          Yeşil yolculuğuna bugün başla
+          Safranın en saf haliyle tanışın
         </h2>
         <div className="mt-7 flex flex-wrap justify-center gap-4">
           <Link

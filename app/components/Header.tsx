@@ -85,6 +85,26 @@ export function Header({
   const half = Array.from({length: perHalf}).flatMap((_, i) =>
     messages.map((msg, j) => ({msg, k: `${i}-${j}`})),
   );
+  // Duration must scale with track width, otherwise more (or longer) messages =
+  // a wider track scrolled in the same fixed time = faster. Measure the rendered
+  // half-width and derive the duration for a constant pixels-per-second speed
+  // regardless of how many messages the merchant adds or how long they are.
+  // Item-count is a rough SSR/first-paint estimate until the measurement lands.
+  const MARQUEE_SPEED = 45; // px per second (lower = slower)
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [marqueeDuration, setMarqueeDuration] = useState(
+    `${Math.round(half.length * 1.4)}s`,
+  );
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
+    if (halfWidth > 0) {
+      startTransition(() =>
+        setMarqueeDuration(`${Math.round(halfWidth / MARQUEE_SPEED)}s`),
+      );
+    }
+  }, [messages]);
 
   return (
     <header
@@ -112,7 +132,11 @@ export function Header({
             opacity: scrolled ? 0 : 1,
           }}
         >
-          <div className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]">
+          <div
+            ref={trackRef}
+            className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]"
+            style={{animationDuration: marqueeDuration}}
+          >
             {['a', 'b'].flatMap((side) =>
               half.map(({msg, k}) => (
                 <span key={`${side}-${k}`} className="flex items-center">

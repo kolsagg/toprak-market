@@ -209,14 +209,14 @@ export default function Product() {
               </ProductAccordion>
             ) : null}
             {product.careGuide?.value ? (
-              <ProductAccordion title="Bakım Rehberi">
+              <ProductAccordion title="Kullanım Rehberi">
                 <p className="whitespace-pre-line">{product.careGuide.value}</p>
               </ProductAccordion>
             ) : null}
             <ProductAccordion title="Kargo & İade">
               <p>
                 Siparişler 1–3 iş günü içinde kargoya verilir; ₺2.500 üzeri
-                siparişlerde kargo ücretsizdir. Canlı bitkiler özel korumalı
+                siparişlerde kargo ücretsizdir. Ürünler özel korumalı
                 ambalajla gönderilir.
               </p>
               <p className="mt-2">

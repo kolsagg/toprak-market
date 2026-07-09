@@ -44,8 +44,8 @@ export default function KullanimSartlari() {
       <LegalSection title="5. Sorumluluk Sınırı">
         <p>
           {COMPANY.brand}, sitenin kesintisiz veya hatasız çalışacağını taahhüt
-          etmez. Bakım rehberlerindeki bilgiler genel niteliktedir; bitkinin
-          bulunduğu ortama göre sonuçlar değişebilir.
+          etmez. Kullanım rehberlerindeki bilgiler genel niteliktedir; ürünün
+          kullanıldığı koşullara göre sonuçlar değişebilir.
         </p>
       </LegalSection>
       <LegalSection title="6. Değişiklikler ve İletişim">

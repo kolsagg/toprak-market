@@ -4,6 +4,10 @@ import {getPaginationVariables} from '@shopify/hydrogen';
 import type {ProductSortKeys} from '@shopify/hydrogen/storefront-api-types';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {ProductCard} from '~/components/ProductCard';
+import {
+  CollectionFilterBar,
+  CATEGORY_NAV_QUERY,
+} from '~/components/folia/CollectionFilterBar';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
@@ -35,7 +39,7 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
   const sortParam = url.searchParams.get('sort') ?? 'featured';
   const sort = SORT_OPTIONS[sortParam] ?? SORT_OPTIONS.featured;
 
-  const [{products}] = await Promise.all([
+  const [{products}, {collections}] = await Promise.all([
     storefront.query(CATALOG_QUERY, {
       variables: {
         sortKey: sort.sortKey,
@@ -43,8 +47,9 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
         ...paginationVariables,
       },
     }),
+    storefront.query(CATEGORY_NAV_QUERY),
   ]);
-  return {products, activeSort: sortParam};
+  return {products, activeSort: sortParam, collections: collections.nodes};
 }
 
 function loadDeferredData({context}: Route.LoaderArgs) {
@@ -52,11 +57,12 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Collection() {
-  const {products, activeSort} = useLoaderData<typeof loader>();
+  const {products, activeSort, collections} = useLoaderData<typeof loader>();
   const [searchParams, setSearchParams] = useSearchParams();
 
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-10 md:px-12">
+      <CollectionFilterBar collections={collections} activeHandle="all" />
       <div className="mb-8 flex flex-col gap-4 border-b border-neutral-100 pb-6 md:flex-row md:items-end md:justify-between">
         <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
           Tüm Ürünler

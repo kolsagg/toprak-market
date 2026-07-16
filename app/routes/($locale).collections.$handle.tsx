@@ -5,6 +5,10 @@ import type {ProductCollectionSortKeys} from '@shopify/hydrogen/storefront-api-t
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductCard} from '~/components/ProductCard';
+import {
+  CollectionFilterBar,
+  CATEGORY_NAV_QUERY,
+} from '~/components/folia/CollectionFilterBar';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -42,7 +46,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   const sortParam = url.searchParams.get('sort') ?? 'featured';
   const sort = SORT_OPTIONS[sortParam] ?? SORT_OPTIONS.featured;
 
-  const [{collection}] = await Promise.all([
+  const [{collection}, {collections}] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
       variables: {
         handle,
@@ -51,6 +55,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
         ...paginationVariables,
       },
     }),
+    storefront.query(CATEGORY_NAV_QUERY),
   ]);
 
   if (!collection) {
@@ -59,7 +64,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 
-  return {collection, activeSort: sortParam};
+  return {collection, activeSort: sortParam, collections: collections.nodes};
 }
 
 function loadDeferredData({context}: Route.LoaderArgs) {
@@ -67,10 +72,14 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Collection() {
-  const {collection, activeSort} = useLoaderData<typeof loader>();
+  const {collection, activeSort, collections} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-10 md:px-12">
+      <CollectionFilterBar
+        collections={collections}
+        activeHandle={collection.handle}
+      />
       <div className="mb-8 flex flex-col gap-4 border-b border-neutral-100 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">

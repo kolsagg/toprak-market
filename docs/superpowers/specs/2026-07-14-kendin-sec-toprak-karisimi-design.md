@@ -93,8 +93,12 @@ SOIL_MIX_ATTR = { mixId: '_mix_id', role: 'Karışım Rolü' }
 
 ### E. Listeleme hariç tutma
 
-- `collections.all.tsx`, `search.tsx`, `collections.$handle.tsx`: Storefront ürün sorgularına `query` filtresine `-tag:kendin-sec-icerik` (NOT tag) ekle.
-- `collections._index.tsx`: dönen collection listesinden `ana-torf`/`duzenleyici`/`gubre` handle'larını client-side filtrele.
+Her yüzey farklı mekanizma gerektirir — `-tag:` DSL'i sadece `products(query:)`'de çalışır:
+
+- `collections.all.tsx`: `products(query: "-tag:kendin-sec-icerik")` — DSL destekli, doğrudan sorguda.
+- `search.tsx`: `search(query:)` full-text, `-tag:` DSL'i **desteklemez**. Ürün fragment'ine `tags` eklenip loader'da `kendin-sec-icerik` taşıyan node'lar filtrelenir (hem regular hem predictive).
+- `collections.$handle.tsx`: içerikler sadece 3 içerik collection'ına atanacağı için normal collection'larda görünmezler. Doğrudan `/collections/ana-torf` ziyaretine karşı: bu 3 handle → `/products/{SOIL_MIX_HANDLE}` redirect.
+- `collections._index.tsx` + `CATEGORY_NAV_QUERY` (CollectionFilterBar): dönen listeden 3 handle client-side filtrelenir.
 
 ### F. Fallback-safe davranış
 

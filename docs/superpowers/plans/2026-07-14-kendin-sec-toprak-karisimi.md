@@ -770,6 +770,8 @@ function MixSummary({
       <CartForm route="/cart" action={CartForm.ACTIONS.LinesAdd} inputs={{lines}}>
         {(fetcher) => (
           <button
+            // The submit reads the form's current DOM values, so this mix is
+            // still posted under the old id; the new one starts the next draft.
             type="submit"
             disabled={!canSubmit || fetcher.state !== 'idle'}
             onClick={() => setMixId(newMixId())}
@@ -1645,42 +1647,46 @@ import {test, expect} from '@playwright/test';
 const SOIL_MIX_PATH =
   '/products/kendin-sec-bitki-topragi-karisimi-istedigin-litrede-hazirlanir-sinirsi';
 
-test.beforeEach(async ({context}) => {
-  // Suppress the cookie banner so it never covers the builder.
-  await context.addInitScript(() => {
-    window.localStorage.setItem('folia:consent', 'accepted');
+// Same key/shape the other specs use (see e2e/pdp.spec.ts) so the consent
+// banner never covers the builder.
+const SUPPRESS_CONSENT =
+  "try{localStorage.setItem('folia_cookie_consent_v1', JSON.stringify({analytics:true,marketing:true}))}catch(e){}";
+
+test.describe('Kendin Seç mix builder', () => {
+  test.beforeEach(async ({page}) => {
+    await page.addInitScript(SUPPRESS_CONSENT);
   });
-});
 
-test('mix builder page renders without errors', async ({page}) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  test('renders the builder without runtime errors', async ({page}) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
 
-  const response = await page.goto(SOIL_MIX_PATH);
-  expect(response?.status()).toBe(200);
+    const response = await page.goto(SOIL_MIX_PATH);
+    expect(response?.status()).toBe(200);
 
-  // Either the builder sections or the empty-state copy — never a crash.
-  await expect(
-    page
-      .getByRole('heading', {name: /Ana Torf Yapısını Seçin/})
-      .or(page.getByText(/Karışım seçenekleri yakında/)),
-  ).toBeVisible();
+    // Ingredients are merchant data that may not exist yet, so accept either the
+    // populated builder or its empty state — but never a crash or a blank page.
+    await expect(
+      page
+        .getByRole('heading', {name: /Ana Torf Yapısını Seçin/})
+        .or(page.getByText(/Karışım seçenekleri yakında/)),
+    ).toBeVisible();
 
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
 
-test('mix builder does not show the standard buy box', async ({page}) => {
-  await page.goto(SOIL_MIX_PATH);
-  await expect(page.getByRole('button', {name: /^SEPETE EKLE$/})).toHaveCount(
-    await page
-      .getByText(/Karışım seçenekleri yakında/)
-      .isVisible()
-      .then((empty) => (empty ? 0 : 1)),
-  );
+  test('replaces the standard buy box with the mix builder', async ({page}) => {
+    await page.goto(SOIL_MIX_PATH);
+    await page.waitForLoadState('domcontentloaded');
+
+    // ProductForm's quantity stepper ("Adedi artır") means the normal buy box
+    // rendered — the mix builder must have replaced it.
+    await expect(page.getByRole('button', {name: 'Adedi artır'})).toHaveCount(0);
+  });
 });
 ```
 
-**Not:** İkinci test admin'de veri olmadığında 0, olduğunda 1 buton bekler — her iki durumda da geçer. `folia:consent` anahtarı `e2e/` içindeki mevcut spec'lerle aynı olmalı; farklıysa oradan kopyala.
+**Not:** İkinci test, karışım PDP'sinde normal buy box'ın **görünmediğini** doğrular — admin verisi olsun olmasın geçerli ve gerçekten fail edebilir bir iddia. Etiket `ProductForm`'daki `aria-label="Adedi artır"` ile birebir aynıdır (`CartLineItem`'daki "Adet**i** artır"dan farklı — karıştırma).
 
 - [ ] **Step 3: e2e'yi çalıştır**
 

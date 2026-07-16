@@ -14,6 +14,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductGallery} from '~/components/folia/ProductGallery';
 import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
+import {SoilMixBuilder} from '~/components/folia/SoilMixBuilder';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
 import {RatingStars} from '~/components/folia/RatingStars';
@@ -215,9 +216,7 @@ export default function Product() {
 
           <div className="mt-6" ref={buyBoxRef}>
             {soilMix ? (
-              <p className="font-sans text-[15px] text-folia-mist">
-                Karışım oluşturucu yükleniyor…
-              </p>
+              <SoilMixBuilder groups={soilMix.groups} />
             ) : (
               <ProductForm
                 productOptions={productOptions}

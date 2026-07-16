@@ -62,11 +62,15 @@ adresini aç. Üç bölüm ve içerikler görünmeli. Görünmüyorsa:
 ## Sipariş tarafı
 
 Müşteri karışımı sepete eklediğinde her içerik ayrı satır olarak siparişe düşer:
-içerik adı, litre (varyant) ve fiyatı. Her satırda iki bilgi taşınır:
+içerik adı, litre (varyant) ve fiyatı. "Kendin Seç" ürününün kendisi sepete
+eklenmediği için, hangi satırın hangi karışıma/ürüne ait olduğunu belirtmek amacıyla
+her satırda üç bilgi taşınır:
 
+- `Karışım` — `Kendin Seç #a3f91b2c` gibi, satırın ait olduğu karışımı adıyla
+  belirtir (müşteri de görür, siparişte ve checkout'ta görünür)
 - `Karışım Rolü` — Ana Torf / Düzenleyici / Gübre (müşteri de görür)
 - `_mix_id` — aynı karışıma ait satırları gruplar (müşteriye gizli, admin'de görünür)
 
 Aynı `_mix_id`'ye sahip satırlar tek karışımdır ve karıştırılarak gönderilir.
 Müşteri ayrı paketleme isterse ikinci bir karışım oluşturur — o satırlar farklı
-bir `_mix_id` taşır.
+bir `_mix_id` (ve dolayısıyla farklı bir `Karışım` etiketi) taşır.

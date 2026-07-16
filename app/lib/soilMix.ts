@@ -13,6 +13,15 @@ export const SOIL_MIX_INGREDIENT_TAG = 'kendin-sec-icerik';
 export const MIX_ID_ATTR = '_mix_id';
 /** Visible to both customer and merchant. */
 export const MIX_ROLE_ATTR = 'Karışım Rolü';
+/** Visible to both customer and merchant; human-readable label naming the parent
+ * product, since the parent itself is never added as a cart line. Distinct from
+ * `MIX_ID_ATTR`: this is for display only, grouping/edit logic must key off `_mix_id`. */
+export const MIX_LABEL_ATTR = 'Karışım';
+
+/** Human-readable value for `MIX_LABEL_ATTR`. */
+export function mixLabel(mixId: string): string {
+  return `Kendin Seç #${mixId}`;
+}
 
 /** The variant option that carries the litre amount. */
 export const SOIL_MIX_OPTION_NAME = 'Litre';
@@ -134,6 +143,7 @@ export function buildMixLines(
     attributes: [
       {key: MIX_ID_ATTR, value: mixId},
       {key: MIX_ROLE_ATTR, value: role},
+      {key: MIX_LABEL_ATTR, value: mixLabel(mixId)},
     ],
     selectedVariant: {
       ...variant,

@@ -21,6 +21,11 @@ import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {
+  SOIL_MIX_HANDLE,
+  SOIL_MIX_GROUPS,
+  type SoilMixIngredient,
+} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
@@ -68,6 +73,14 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
+  // The "Kendin Seç" product renders a mix builder instead of a buy box. Its
+  // ingredients live in three merchant-managed collections. Collections may not
+  // exist yet — every branch below tolerates null.
+  const soilMix =
+    handle === SOIL_MIX_HANDLE
+      ? await loadSoilMixGroups(context)
+      : null;
+
   // Deferred: Shopify product recommendations (not awaited — renders below fold).
   const recommended = storefront
     .query(PRODUCT_RECOMMENDATIONS_QUERY, {
@@ -87,6 +100,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     product,
     recommended,
     reviews,
+    soilMix,
   };
 }
 
@@ -102,8 +116,41 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
   return {};
 }
 
+/**
+ * Loads the three ingredient collections for the mix builder. Returns null when
+ * the query fails outright; individual groups fall back to an empty ingredient
+ * list when their collection does not exist yet.
+ */
+async function loadSoilMixGroups(context: Route.LoaderArgs['context']) {
+  const handles = Object.fromEntries(
+    SOIL_MIX_GROUPS.map((group) => [group.key, group.handle]),
+  ) as {anaTorf: string; duzenleyici: string; gubre: string};
+
+  const data = await context.storefront
+    .query(SOIL_MIX_COLLECTIONS_QUERY, {variables: handles})
+    .catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+
+  if (!data) return null;
+
+  return {
+    groups: SOIL_MIX_GROUPS.map((group) => ({
+      key: group.key,
+      role: group.role,
+      heading: group.heading,
+      description: group.description,
+      multi: group.multi,
+      required: group.required,
+      ingredients: (data[group.key]?.products.nodes ??
+        []) as SoilMixIngredient[],
+    })),
+  };
+}
+
 export default function Product() {
-  const {product, recommended, reviews} = useLoaderData<typeof loader>();
+  const {product, recommended, reviews, soilMix} = useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -167,12 +214,18 @@ export default function Product() {
           </div>
 
           <div className="mt-6" ref={buyBoxRef}>
-            <ProductForm
-              productOptions={productOptions}
-              selectedVariant={selectedVariant}
-              quantity={quantity}
-              onQuantityChange={setQuantity}
-            />
+            {soilMix ? (
+              <p className="font-sans text-[15px] text-folia-mist">
+                Karışım oluşturucu yükleniyor…
+              </p>
+            ) : (
+              <ProductForm
+                productOptions={productOptions}
+                selectedVariant={selectedVariant}
+                quantity={quantity}
+                onQuantityChange={setQuantity}
+              />
+            )}
           </div>
 
           <div className="mt-4 flex items-center gap-3">
@@ -252,12 +305,14 @@ export default function Product() {
       <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
-      <StickyBuyBar
-        watchRef={buyBoxRef}
-        selectedVariant={selectedVariant}
-        title={title}
-        quantity={quantity}
-      />
+      {soilMix ? null : (
+        <StickyBuyBar
+          watchRef={buyBoxRef}
+          selectedVariant={selectedVariant}
+          title={title}
+          quantity={quantity}
+        />
+      )}
     </div>
   );
 }
@@ -558,4 +613,67 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       }
     }
   }
+` as const;
+
+const SOIL_MIX_INGREDIENT_FRAGMENT = `#graphql
+  fragment SoilMixIngredient on Product {
+    id
+    handle
+    title
+    featuredImage {
+      id
+      url
+      altText
+      width
+      height
+    }
+    variants(first: 20) {
+      nodes {
+        id
+        title
+        availableForSale
+        price {
+          amount
+          currencyCode
+        }
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
+  }
+` as const;
+
+const SOIL_MIX_COLLECTIONS_QUERY = `#graphql
+  query SoilMixCollections(
+    $country: CountryCode
+    $language: LanguageCode
+    $anaTorf: String!
+    $duzenleyici: String!
+    $gubre: String!
+  ) @inContext(country: $country, language: $language) {
+    anaTorf: collection(handle: $anaTorf) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+    duzenleyici: collection(handle: $duzenleyici) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+    gubre: collection(handle: $gubre) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+  }
+  ${SOIL_MIX_INGREDIENT_FRAGMENT}
 ` as const;

@@ -280,6 +280,11 @@ export default function Product() {
 
   const {title, descriptionHtml} = product;
 
+  // Gate on the handle, not on `soilMix` (the loaded ingredient collections):
+  // if SOIL_MIX_COLLECTIONS_QUERY fails outright, `soilMix` is null but this
+  // is still the "Kendin Seç" parent product, which is never itself sellable.
+  const isSoilMixProduct = product.handle === SOIL_MIX_HANDLE;
+
   useEffect(() => {
     recordProductView({
       id: product.id,
@@ -313,16 +318,25 @@ export default function Product() {
             {title}
           </h1>
           <ProductRatingRow reviews={reviews} />
-          <div className="mt-3 text-[20px] text-folia-ink">
-            <ProductPrice
-              price={selectedVariant?.price}
-              compareAtPrice={selectedVariant?.compareAtPrice}
-            />
-          </div>
+          {isSoilMixProduct ? null : (
+            <div className="mt-3 text-[20px] text-folia-ink">
+              <ProductPrice
+                price={selectedVariant?.price}
+                compareAtPrice={selectedVariant?.compareAtPrice}
+              />
+            </div>
+          )}
 
           <div className="mt-6" ref={buyBoxRef}>
-            {soilMix ? (
-              <SoilMixBuilder groups={soilMix.groups} editMix={editMix} />
+            {isSoilMixProduct ? (
+              soilMix ? (
+                <SoilMixBuilder groups={soilMix.groups} editMix={editMix} />
+              ) : (
+                <p className="font-sans text-[15px] leading-relaxed text-folia-terracotta">
+                  Karışım seçenekleri şu anda yüklenemedi. Lütfen sayfayı
+                  yenile ya da daha sonra tekrar dene.
+                </p>
+              )
             ) : (
               <ProductForm
                 productOptions={productOptions}
@@ -392,25 +406,29 @@ export default function Product() {
           </div>
         </div>
       </div>
-      <Analytics.ProductView
-        data={{
-          products: [
-            {
-              id: product.id,
-              title: product.title,
-              price: selectedVariant?.price.amount || '0',
-              vendor: product.vendor,
-              variantId: selectedVariant?.id || '',
-              variantTitle: selectedVariant?.title || '',
-              quantity: 1,
-            },
-          ],
-        }}
-      />
+      {isSoilMixProduct ? null : (
+        // The mix has no real price/variant of its own — the parent's dummy
+        // variant would misreport a fabricated price on every view.
+        <Analytics.ProductView
+          data={{
+            products: [
+              {
+                id: product.id,
+                title: product.title,
+                price: selectedVariant?.price.amount || '0',
+                vendor: product.vendor,
+                variantId: selectedVariant?.id || '',
+                variantTitle: selectedVariant?.title || '',
+                quantity: 1,
+              },
+            ],
+          }}
+        />
+      )}
       <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
-      {soilMix ? null : (
+      {isSoilMixProduct ? null : (
         <StickyBuyBar
           watchRef={buyBoxRef}
           selectedVariant={selectedVariant}

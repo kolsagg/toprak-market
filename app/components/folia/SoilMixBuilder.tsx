@@ -49,6 +49,13 @@ export function SoilMixBuilder({
     () => initialSelection(groups, editMix),
   );
 
+  // Static per mount: how many of the saved mix's entries could not be
+  // re-resolved against the currently loaded ingredients (removed/unpublished
+  // product, or a collection that has since outgrown `products(first: 50)`).
+  const [unresolvedMixCount] = useState(() =>
+    editMix ? countUnresolvedEntries(groups, editMix) : 0,
+  );
+
   const selections = useMemo<MixSelection[]>(() => {
     const out: MixSelection[] = [];
     for (const group of groups) {
@@ -162,6 +169,7 @@ export function SoilMixBuilder({
         canSubmit={canSubmit}
         missingRequiredLabel={missingRequired[0]?.role}
         editMix={editMix}
+        unresolvedMixCount={unresolvedMixCount}
       />
     </div>
   );
@@ -189,6 +197,32 @@ function initialSelection(
     if (Object.keys(picked).length) out[group.key] = picked;
   }
   return out;
+}
+
+/**
+ * Counts saved-mix entries that `initialSelection` silently dropped (product
+ * removed from its collection, unpublished, or past `products(first: 50)`).
+ * `editMix.lineIds` still targets ALL original lines on submit, so a dropped
+ * entry means a paid-for ingredient is removed without the customer choosing to.
+ */
+function countUnresolvedEntries(
+  groups: SoilMixBuilderGroup[],
+  editMix: SoilMixEdit,
+): number {
+  let resolved = 0;
+  for (const group of groups) {
+    for (const entry of editMix.entries) {
+      if (entry.role !== group.role) continue;
+      const product = group.ingredients.find((p) => p.id === entry.productId);
+      if (!product) continue;
+      const variant = product.variants.nodes.find(
+        (v) => v.id === entry.variantId,
+      );
+      if (!variant) continue;
+      resolved++;
+    }
+  }
+  return editMix.entries.length - resolved;
 }
 
 function IngredientRow({
@@ -283,6 +317,7 @@ function MixSummary({
   canSubmit,
   missingRequiredLabel,
   editMix,
+  unresolvedMixCount,
 }: {
   selections: MixSelection[];
   total: number;
@@ -290,6 +325,7 @@ function MixSummary({
   canSubmit: boolean;
   missingRequiredLabel?: string;
   editMix?: SoilMixEdit | null;
+  unresolvedMixCount: number;
 }) {
   // Editing reuses the saved mix's id so the cart card doesn't split in two.
   // New drafts get a fresh id per successful add so each mix lands in its own
@@ -328,6 +364,13 @@ function MixSummary({
       {missingRequiredLabel ? (
         <p className="mb-3 font-sans text-[13px] text-folia-terracotta">
           Devam etmek için {missingRequiredLabel} seçmelisin.
+        </p>
+      ) : null}
+
+      {unresolvedMixCount > 0 ? (
+        <p className="mb-3 font-sans text-[13px] text-folia-terracotta">
+          Kayıtlı karışımındaki {unresolvedMixCount} bileşen artık mevcut
+          değil ve KARIŞIMI GÜNCELLE ile kaydettiğinde kaldırılacak.
         </p>
       ) : null}
 

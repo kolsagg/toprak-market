@@ -1,5 +1,5 @@
 import {Suspense, useEffect, useRef, useState} from 'react';
-import {redirect, useLoaderData, Await, Link} from 'react-router';
+import {redirect, useLoaderData, Await, Link, data} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
@@ -25,7 +25,10 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   SOIL_MIX_HANDLE,
   SOIL_MIX_GROUPS,
+  getLineMixId,
+  getLineRole,
   type SoilMixIngredient,
+  type MixPrefillEntry,
 } from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -82,6 +85,9 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
       ? await loadSoilMixGroups(context)
       : null;
 
+  const editMix =
+    handle === SOIL_MIX_HANDLE ? await loadEditMix(context, request) : null;
+
   // Deferred: Shopify product recommendations (not awaited — renders below fold).
   const recommended = storefront
     .query(PRODUCT_RECOMMENDATIONS_QUERY, {
@@ -102,6 +108,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     recommended,
     reviews,
     soilMix,
+    editMix,
   };
 }
 
@@ -150,8 +157,74 @@ async function loadSoilMixGroups(context: Route.LoaderArgs['context']) {
   };
 }
 
+/**
+ * When the cart card links back with `?mix=<id>`, rebuild that mix's selection
+ * from its cart lines so the builder opens pre-filled.
+ */
+async function loadEditMix(
+  context: Route.LoaderArgs['context'],
+  request: Request,
+) {
+  const mixId = new URL(request.url).searchParams.get('mix');
+  if (!mixId) return null;
+
+  const cart = await context.cart.get().catch(() => null);
+  const lines = (cart?.lines?.nodes ?? []).filter(
+    (line) => getLineMixId(line) === mixId,
+  );
+  if (!lines.length) return null;
+
+  const entries: MixPrefillEntry[] = [];
+  const lineIds: string[] = [];
+  for (const line of lines) {
+    const role = getLineRole(line);
+    if (!role) continue;
+    entries.push({
+      role,
+      productId: line.merchandise.product.id,
+      variantId: line.merchandise.id,
+    });
+    lineIds.push(line.id);
+  }
+
+  if (!entries.length) return null;
+
+  return {mixId, lineIds, entries};
+}
+
+/**
+ * Updating a mix is remove-then-add: the old ingredient lines go, the new ones
+ * come back under the same `_mix_id`. Two cart mutations cannot ride one
+ * CartForm submit, so this route owns the action.
+ */
+export async function action({request, context}: Route.ActionArgs) {
+  const formData = await request.formData();
+  const raw = formData.get('soilMixUpdate');
+  if (typeof raw !== 'string') {
+    throw new Response('Geçersiz karışım güncellemesi', {status: 400});
+  }
+
+  const payload = JSON.parse(raw) as {
+    removeLineIds: string[];
+    lines: Array<{
+      merchandiseId: string;
+      quantity: number;
+      attributes: Array<{key: string; value: string}>;
+    }>;
+  };
+
+  if (payload.removeLineIds.length) {
+    await context.cart.removeLines(payload.removeLineIds);
+  }
+  const result = await context.cart.addLines(payload.lines);
+
+  const headers = context.cart.setCartId(result.cart.id);
+  return data({ok: true}, {headers});
+}
+
 export default function Product() {
-  const {product, recommended, reviews, soilMix} = useLoaderData<typeof loader>();
+  const {product, recommended, reviews, soilMix, editMix} =
+    useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -216,7 +289,7 @@ export default function Product() {
 
           <div className="mt-6" ref={buyBoxRef}>
             {soilMix ? (
-              <SoilMixBuilder groups={soilMix.groups} />
+              <SoilMixBuilder groups={soilMix.groups} editMix={editMix} />
             ) : (
               <ProductForm
                 productOptions={productOptions}

@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {useFetcher} from 'react-router';
 import {Money, Image, CartForm} from '@shopify/hydrogen';
 import type {CurrencyCode} from '@shopify/hydrogen/storefront-api-types';
 import {
@@ -6,6 +7,7 @@ import {
   newMixId,
   SOIL_MIX_OPTION_NAME,
   type MixSelection,
+  type MixPrefillEntry,
   type SoilMixIngredient,
   type SoilMixVariant,
 } from '~/lib/soilMix';
@@ -23,13 +25,29 @@ export type SoilMixBuilderGroup = {
 /** productId -> variantId. A product is selected exactly when it has an entry. */
 type GroupSelection = Record<string, string>;
 
+export type SoilMixEdit = {
+  mixId: string;
+  lineIds: string[];
+  entries: MixPrefillEntry[];
+};
+
 /**
  * Lets the customer assemble a soil mix: one main peat plus optional amendments
  * and fertilisers, each with its own litre variant. Adding to the cart creates
- * one cart line per ingredient, tied together by a shared `_mix_id`.
+ * one cart line per ingredient, tied together by a shared `_mix_id`. When
+ * `editMix` is passed (from a `?mix=<id>` cart link), the builder opens
+ * pre-filled with that mix's saved selection and submits an update instead.
  */
-export function SoilMixBuilder({groups}: {groups: SoilMixBuilderGroup[]}) {
-  const [selection, setSelection] = useState<Record<string, GroupSelection>>({});
+export function SoilMixBuilder({
+  groups,
+  editMix,
+}: {
+  groups: SoilMixBuilderGroup[];
+  editMix?: SoilMixEdit | null;
+}) {
+  const [selection, setSelection] = useState<Record<string, GroupSelection>>(
+    () => initialSelection(groups, editMix),
+  );
 
   const selections = useMemo<MixSelection[]>(() => {
     const out: MixSelection[] = [];
@@ -143,9 +161,34 @@ export function SoilMixBuilder({groups}: {groups: SoilMixBuilderGroup[]}) {
         currencyCode={currencyCode}
         canSubmit={canSubmit}
         missingRequiredLabel={missingRequired[0]?.role}
+        editMix={editMix}
       />
     </div>
   );
+}
+
+/** Maps a saved mix's cart lines back onto builder state. */
+function initialSelection(
+  groups: SoilMixBuilderGroup[],
+  editMix?: SoilMixEdit | null,
+): Record<string, GroupSelection> {
+  if (!editMix) return {};
+  const out: Record<string, GroupSelection> = {};
+  for (const group of groups) {
+    const picked: GroupSelection = {};
+    for (const entry of editMix.entries) {
+      if (entry.role !== group.role) continue;
+      const product = group.ingredients.find((p) => p.id === entry.productId);
+      if (!product) continue;
+      const variant = product.variants.nodes.find(
+        (v) => v.id === entry.variantId,
+      );
+      if (!variant) continue;
+      picked[product.id] = variant.id;
+    }
+    if (Object.keys(picked).length) out[group.key] = picked;
+  }
+  return out;
 }
 
 function IngredientRow({
@@ -239,20 +282,24 @@ function MixSummary({
   currencyCode,
   canSubmit,
   missingRequiredLabel,
+  editMix,
 }: {
   selections: MixSelection[];
   total: number;
   currencyCode?: CurrencyCode;
   canSubmit: boolean;
   missingRequiredLabel?: string;
+  editMix?: SoilMixEdit | null;
 }) {
-  // One id per mix draft. Regenerated on each successful add so the next mix
-  // lands in its own cart group.
-  const [mixId, setMixId] = useState(() => newMixId());
+  // Editing reuses the saved mix's id so the cart card doesn't split in two.
+  // New drafts get a fresh id per successful add so each mix lands in its own
+  // cart group.
+  const [mixId, setMixId] = useState(() => editMix?.mixId ?? newMixId());
   const lines = useMemo(
     () => buildMixLines(selections, mixId),
     [selections, mixId],
   );
+  const updateFetcher = useFetcher();
 
   return (
     <div className="border-t border-neutral-200 pt-6">
@@ -284,20 +331,47 @@ function MixSummary({
         </p>
       ) : null}
 
-      <CartForm route="/cart" action={CartForm.ACTIONS.LinesAdd} inputs={{lines}}>
-        {(fetcher) => (
+      {editMix ? (
+        <updateFetcher.Form method="post">
+          <input
+            type="hidden"
+            name="soilMixUpdate"
+            value={JSON.stringify({
+              mixId,
+              removeLineIds: editMix.lineIds,
+              // `selectedVariant` is client-only optimistic sugar; the server
+              // action takes plain cart line inputs.
+              lines: lines.map(({merchandiseId, quantity, attributes}) => ({
+                merchandiseId,
+                quantity,
+                attributes,
+              })),
+            })}
+          />
           <button
-            // Each submission groups all lines under a single _mix_id.
-            // New submissions get new ids for separate cart grouping.
             type="submit"
-            disabled={!canSubmit || fetcher.state !== 'idle'}
-            onClick={() => setMixId(newMixId())}
+            disabled={!canSubmit || updateFetcher.state !== 'idle'}
             className="folia-shine w-full bg-folia-teal px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
-            SEPETE EKLE
+            KARIŞIMI GÜNCELLE
           </button>
-        )}
-      </CartForm>
+        </updateFetcher.Form>
+      ) : (
+        <CartForm route="/cart" action={CartForm.ACTIONS.LinesAdd} inputs={{lines}}>
+          {(fetcher) => (
+            <button
+              // Each submission groups all lines under a single _mix_id.
+              // New submissions get new ids for separate cart grouping.
+              type="submit"
+              disabled={!canSubmit || fetcher.state !== 'idle'}
+              onClick={() => setMixId(newMixId())}
+              className="folia-shine w-full bg-folia-teal px-10 py-4 font-sans text-[13px] font-semibold tracking-[0.2em] text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              SEPETE EKLE
+            </button>
+          )}
+        </CartForm>
+      )}
     </div>
   );
 }

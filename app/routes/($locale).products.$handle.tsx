@@ -750,7 +750,9 @@ const SOIL_MIX_INGREDIENT_FRAGMENT = `#graphql
       width
       height
     }
-    variants(first: 20) {
+    # Ingredients carry one variant per litre option; the merchant already uses 20
+    # (1-10L, then 15-60L). Keep well clear of that so added litres never vanish.
+    variants(first: 100) {
       nodes {
         id
         title

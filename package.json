@@ -12,7 +12,8 @@
     "typecheck": "react-router typegen && tsc --noEmit",
     "codegen": "shopify hydrogen codegen && react-router typegen",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "tunnel": "ngrok http 3000"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {

@@ -1,10 +1,10 @@
-import {useOptimisticCart} from '@shopify/hydrogen';
-import {Link} from 'react-router';
+import {CartForm, useOptimisticCart} from '@shopify/hydrogen';
+import {Link, useFetchers} from 'react-router';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
-import {groupLinesByMix} from '~/lib/soilMix';
+import {getLineMixId, groupLinesByMix, MIX_ID_ATTR} from '~/lib/soilMix';
 import {SoilMixCartLine} from '~/components/folia/SoilMixCartLine';
 
 export type CartLayout = 'page' | 'aside';
@@ -44,6 +44,13 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
   // so the user immediately sees feedback when they modify the cart.
   const cart = useOptimisticCart(originalCart);
 
+  // useOptimisticCart's pending lines carry only {id, merchandise, isOptimistic,
+  // quantity} — attributes never travel, so getLineMixId can't see `_mix_id` on
+  // them while an add is in flight. Recover it from the in-flight LinesAdd
+  // submission itself: CartForm posts the full line (including attributes) as
+  // JSON in the CartForm.INPUT_NAME field, so read it back via useFetchers.
+  const pendingMixIdByMerchandiseId = usePendingMixIdByMerchandiseId();
+
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const cartHasItems = cart?.totalQuantity ? cart.totalQuantity > 0 : false;
   const childrenMap = getLineItemChildrenMap(cart?.lines?.nodes ?? []);
@@ -60,7 +67,9 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
 
   // Lines that share a `_mix_id` are one customer-facing product ("Kendin Seç"),
   // so they collapse into a single card instead of one row per ingredient.
-  const {mixGroups, plainLines} = groupLinesByMix(rootLines);
+  const {mixGroups, plainLines} = groupLinesByMix(rootLines, (line) =>
+    pendingMixIdByMerchandiseId.get(line.merchandise.id) ?? null,
+  );
 
   return (
     <section
@@ -101,6 +110,28 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
       {cartHasItems && <CartSummary cart={cart} layout={layout} />}
     </section>
   );
+}
+
+/**
+ * Maps merchandiseId -> mixId from in-flight `LinesAdd` submissions, so
+ * pending optimistic lines (which lack `attributes`) can still be grouped
+ * into their mix card. Must be called at component top level (rules of hooks).
+ */
+function usePendingMixIdByMerchandiseId(): Map<string, string> {
+  const fetchers = useFetchers();
+  const map = new Map<string, string>();
+  for (const fetcher of fetchers) {
+    if (!fetcher.formData) continue;
+    const {action, inputs} = CartForm.getFormInput(fetcher.formData);
+    if (action !== CartForm.ACTIONS.LinesAdd) continue;
+    for (const line of inputs.lines) {
+      const mixId = getLineMixId(line);
+      if (mixId && line.merchandiseId) {
+        map.set(line.merchandiseId, mixId);
+      }
+    }
+  }
+  return map;
 }
 
 /** Shipping is free on every order — a simple reassurance banner. */

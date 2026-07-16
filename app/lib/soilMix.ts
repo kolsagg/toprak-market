@@ -160,16 +160,22 @@ export function buildMixLines(
 /**
  * Splits cart lines into mix groups (lines sharing a `_mix_id`) and plain lines.
  * Group order follows first appearance so the cart does not reshuffle on updates.
+ *
+ * `resolveMixId` is an optional fallback for lines that lack `attributes`
+ * (e.g. useOptimisticCart's pending lines, which never carry attributes).
+ * Kept as an injected function rather than making this module fetcher-aware,
+ * so it stays a pure, server-usable function.
  */
 export function groupLinesByMix<T extends WithAttributes>(
   lines: T[],
+  resolveMixId?: (line: T) => string | null,
 ): {mixGroups: Array<{mixId: string; lines: T[]}>; plainLines: T[]} {
   const mixGroups: Array<{mixId: string; lines: T[]}> = [];
   const byId = new Map<string, {mixId: string; lines: T[]}>();
   const plainLines: T[] = [];
 
   for (const line of lines) {
-    const mixId = getLineMixId(line);
+    const mixId = getLineMixId(line) ?? resolveMixId?.(line) ?? null;
     if (!mixId) {
       plainLines.push(line);
       continue;

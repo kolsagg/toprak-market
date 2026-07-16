@@ -4,6 +4,8 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
+import {groupLinesByMix} from '~/lib/soilMix';
+import {SoilMixCartLine} from '~/components/folia/SoilMixCartLine';
 
 export type CartLayout = 'page' | 'aside';
 
@@ -56,6 +58,10 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
       !('parentRelationship' in line && line.parentRelationship?.parent),
   );
 
+  // Lines that share a `_mix_id` are one customer-facing product ("Kendin Seç"),
+  // so they collapse into a single card instead of one row per ingredient.
+  const {mixGroups, plainLines} = groupLinesByMix(rootLines);
+
   return (
     <section
       aria-label={layout === 'page' ? 'Sepet sayfası' : 'Sepet çekmecesi'}
@@ -74,7 +80,15 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
           aria-labelledby="cart-lines"
           className="flex flex-col divide-y divide-neutral-200 border-t border-neutral-200"
         >
-          {rootLines.map((line) => (
+          {mixGroups.map((group) => (
+            <SoilMixCartLine
+              key={group.mixId}
+              mixId={group.mixId}
+              lines={group.lines}
+              layout={layout}
+            />
+          ))}
+          {plainLines.map((line) => (
             <CartLineItem
               key={line.id}
               line={line}

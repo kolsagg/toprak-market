@@ -34,7 +34,7 @@ Collections → Create collection (manuel tip). Handle'ı **elle** ayarla
 |---|---|---|
 | Ana Torf | `ana-torf` | ana torf grubu ürünleri |
 | Toprak Düzenleyiciler | `duzenleyici` | düzenleyici grubu ürünleri |
-| Organik Gübre | `gubre` | gübre grubu ürünleri |
+| Organik Gübre | `kendin-sec-gubre` | gübre grubu ürünleri |
 
 Handle birebir bu şekilde olmalı — kod bu üç handle'ı arar.
 Koleksiyonları da Headless/Storefront kanalına publish et.
@@ -56,7 +56,7 @@ buna çevir ya da `app/lib/soilMix.ts` içindeki `SOIL_MIX_HANDLE` sabitini gün
 adresini aç. Üç bölüm ve içerikler görünmeli. Görünmüyorsa:
 
 - Ürünler/koleksiyonlar Storefront kanalına publish edildi mi?
-- Koleksiyon handle'ları birebir `ana-torf` / `duzenleyici` / `gubre` mi?
+- Koleksiyon handle'ları birebir `ana-torf` / `duzenleyici` / `kendin-sec-gubre` mi?
 - Ürünlerin `Litre` option'ı ve fiyatlı varyantları var mı?
 
 ## Sipariş tarafı

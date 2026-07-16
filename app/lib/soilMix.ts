@@ -51,7 +51,7 @@ export const SOIL_MIX_GROUPS: readonly SoilMixGroup[] = [
   },
   {
     key: 'gubre',
-    handle: 'gubre',
+    handle: 'kendin-sec-gubre',
     role: 'Gübre',
     heading: '3. Organik Gübre ve Bitki Besinleri',
     description:

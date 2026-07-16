@@ -287,8 +287,8 @@ function MixSummary({
       <CartForm route="/cart" action={CartForm.ACTIONS.LinesAdd} inputs={{lines}}>
         {(fetcher) => (
           <button
-            // The submit reads the form's current DOM values, so this mix is
-            // still posted under the old id; the new one starts the next draft.
+            // Each submission groups all lines under a single _mix_id.
+            // New submissions get new ids for separate cart grouping.
             type="submit"
             disabled={!canSubmit || fetcher.state !== 'idle'}
             onClick={() => setMixId(newMixId())}

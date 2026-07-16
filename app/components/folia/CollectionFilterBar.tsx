@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import type {CategoryNavFragment} from 'storefrontapi.generated';
+import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
 
 /**
  * Horizontal chip row for jumping between collections on the product-listing
@@ -13,7 +14,13 @@ export function CollectionFilterBar({
   collections: CategoryNavFragment[];
   activeHandle: string;
 }) {
-  if (!collections.length) return null;
+  // The three ingredient collections back the mix builder; they are not
+  // browsable categories.
+  const visible = collections.filter(
+    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+  );
+
+  if (!visible.length) return null;
 
   return (
     <nav
@@ -23,7 +30,7 @@ export function CollectionFilterBar({
       <Chip to="/collections/all" active={activeHandle === 'all'}>
         Tümü
       </Chip>
-      {collections.map((collection) => (
+      {visible.map((collection) => (
         <Chip
           key={collection.id}
           to={`/collections/${collection.handle}`}

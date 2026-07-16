@@ -9,6 +9,7 @@ import {
   CATEGORY_NAV_QUERY,
 } from '~/components/folia/CollectionFilterBar';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
+import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `3A Tarım | Tüm Ürünler`}];
@@ -44,6 +45,8 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
       variables: {
         sortKey: sort.sortKey,
         reverse: sort.reverse,
+        // Mix ingredients are building blocks, not standalone catalog products.
+        query: `-tag:${SOIL_MIX_INGREDIENT_TAG}`,
         ...paginationVariables,
       },
     }),
@@ -142,6 +145,7 @@ const CATALOG_QUERY = `#graphql
     $language: LanguageCode
     $sortKey: ProductSortKeys
     $reverse: Boolean
+    $query: String
     $first: Int
     $last: Int
     $startCursor: String
@@ -153,7 +157,8 @@ const CATALOG_QUERY = `#graphql
       before: $startCursor,
       after: $endCursor,
       sortKey: $sortKey,
-      reverse: $reverse
+      reverse: $reverse,
+      query: $query
     ) {
       nodes {
         ...CollectionItem

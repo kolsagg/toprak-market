@@ -10,6 +10,7 @@ import {
   CATEGORY_NAV_QUERY,
 } from '~/components/folia/CollectionFilterBar';
 import type {ProductItemFragment} from 'storefrontapi.generated';
+import {SOIL_MIX_COLLECTION_HANDLES, SOIL_MIX_HANDLE} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `3A Tarım | ${data?.collection.title ?? 'Koleksiyon'}`}];
@@ -40,6 +41,12 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   if (!handle) {
     throw redirect('/collections');
+  }
+
+  // Ingredient collections exist only to feed the mix builder — send visitors
+  // to the builder itself rather than a bare ingredient grid.
+  if (SOIL_MIX_COLLECTION_HANDLES.includes(handle)) {
+    throw redirect(`/products/${SOIL_MIX_HANDLE}`);
   }
 
   const url = new URL(request.url);

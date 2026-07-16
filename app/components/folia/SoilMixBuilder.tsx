@@ -348,6 +348,11 @@ function MixSummary({
               })),
             })}
           />
+          {updateFetcher.data && !updateFetcher.data.ok ? (
+            <p className="mb-3 font-sans text-[13px] text-folia-terracotta">
+              {updateFetcher.data.error}
+            </p>
+          ) : null}
           <button
             type="submit"
             disabled={!canSubmit || updateFetcher.state !== 'idle'}

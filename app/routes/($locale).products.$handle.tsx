@@ -204,7 +204,7 @@ export async function action({request, context}: Route.ActionArgs) {
     throw new Response('Geçersiz karışım güncellemesi', {status: 400});
   }
 
-  const payload = JSON.parse(raw) as {
+  let payload: {
     removeLineIds: string[];
     lines: Array<{
       merchandiseId: string;
@@ -212,11 +212,44 @@ export async function action({request, context}: Route.ActionArgs) {
       attributes: Array<{key: string; value: string}>;
     }>;
   };
+  try {
+    payload = JSON.parse(raw) as typeof payload;
+  } catch {
+    throw new Response('Geçersiz karışım güncellemesi', {status: 400});
+  }
 
+  // Remove must run before add: the new lines share `_mix_id` and
+  // `Karışım Rolü` attributes with the old ones, so adding first would
+  // merge into the existing lines (Shopify merges same merchandiseId +
+  // attributes) and the subsequent remove-by-line-id would then delete
+  // the merged line, destroying the new mix too.
   if (payload.removeLineIds.length) {
     await context.cart.removeLines(payload.removeLineIds);
   }
-  const result = await context.cart.addLines(payload.lines);
+
+  // No transaction across the two mutations: if add fails after remove
+  // succeeded, the old lines are already gone. Surface that instead of
+  // silently reporting success so the customer knows to check their cart.
+  let result;
+  try {
+    result = await context.cart.addLines(payload.lines);
+  } catch {
+    throw new Response(
+      'Karışımın güncellenmesi sırasında bir hata oluştu. Lütfen sepetini kontrol et.',
+      {status: 500},
+    );
+  }
+  if (result.errors?.length || result.userErrors?.length) {
+    const headers = context.cart.setCartId(result.cart.id);
+    return data(
+      {
+        ok: false,
+        error:
+          'Karışımın güncellenmesi sırasında bir hata oluştu. Lütfen sepetini kontrol et.',
+      },
+      {status: 500, headers},
+    );
+  }
 
   const headers = context.cart.setCartId(result.cart.id);
   return data({ok: true}, {headers});

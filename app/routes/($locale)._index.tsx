@@ -5,6 +5,7 @@ import {Image} from '@shopify/hydrogen';
 import type {
   FeaturedCollectionFragment,
   RecommendedProductsQuery,
+  DiscountedProductsQuery,
 } from 'storefrontapi.generated';
 import {ProductCard} from '~/components/ProductCard';
 import {Reveal} from '~/components/folia/Reveal';
@@ -15,6 +16,11 @@ import {
   pickSections,
   type HomeSection,
 } from '~/lib/homeSections';
+import {
+  SOIL_MIX_COLLECTION_HANDLES,
+  SOIL_MIX_INGREDIENT_TAG,
+} from '~/lib/soilMix';
+import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: '3A Tarım | Tarım & Bahçe Market'}];
@@ -34,7 +40,13 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     getHomeSections(context.storefront),
   ]);
 
-  const orderedCollections = sortCollectionsByPreferredOrder(collections.nodes);
+  // The soil-mix ingredient collections are building blocks, not browsable
+  // categories — keep them out of the homepage collection showcase.
+  const orderedCollections = sortCollectionsByPreferredOrder(
+    collections.nodes,
+  ).filter(
+    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+  );
 
   return {
     featuredCollection: orderedCollections[0],
@@ -45,14 +57,31 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
 
 function loadDeferredData({context}: Route.LoaderArgs) {
   const recommendedProducts = context.storefront
-    .query(RECOMMENDED_PRODUCTS_QUERY)
+    .query(RECOMMENDED_PRODUCTS_QUERY, {
+      // Mix ingredients are building blocks, not standalone catalog products.
+      variables: {query: `-tag:${SOIL_MIX_INGREDIENT_TAG}`},
+    })
     .catch((error: Error) => {
       console.error(error);
       return null;
     });
 
-  return {recommendedProducts};
+  // Discounted products come from a dedicated merchant collection; the section
+  // hides itself when the collection is missing or empty.
+  const discountedProducts = context.storefront
+    .query(DISCOUNTED_PRODUCTS_QUERY, {
+      variables: {handle: DISCOUNT_COLLECTION_HANDLE},
+    })
+    .catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+
+  return {recommendedProducts, discountedProducts};
 }
+
+/** Handle of the merchant's discounted-products collection (create in admin). */
+const DISCOUNT_COLLECTION_HANDLE = 'indirimli-urunler';
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
@@ -62,14 +91,17 @@ export default function Homepage() {
     <div>
       <HeroSlider heroes={heroes} collection={data.featuredCollection} />
       <Reveal>
+        <SoilMixPromo />
+      </Reveal>
+      <Reveal>
         <ProductGrid products={data.recommendedProducts} />
       </Reveal>
       <Reveal>
         <CategoryShowcase collections={data.collections} />
       </Reveal>
-      {/* TODO: "İndirimli Ürünler" bölümü buraya gelecek (indirimli = variant'ta
-          compareAtPrice > price). Kaynak kararı: 'indirim' koleksiyonu mu yoksa
-          compareAtPrice'a göre otomatik mi — sonra netleşecek. */}
+      <Reveal>
+        <DiscountedProducts products={data.discountedProducts} />
+      </Reveal>
     </div>
   );
 }
@@ -264,6 +296,49 @@ function ProductGrid({
   );
 }
 
+/**
+ * "İndirimli Ürünler" — products from the merchant's discount collection, shown
+ * with their struck-through original price (ProductCard reads compareAtPrice).
+ * Renders nothing when the collection is missing or empty.
+ */
+function DiscountedProducts({
+  products,
+}: {
+  products: Promise<DiscountedProductsQuery | null>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <Await resolve={products}>
+        {(response) => {
+          const nodes = response?.collection?.products.nodes ?? [];
+          if (!nodes.length) return null;
+          return (
+            <section className="mx-auto max-w-[1320px] px-6 pt-6 pb-8 md:px-12">
+              <div className="mb-8 flex items-end justify-between gap-4">
+                <h2 className="m-0 font-display text-[clamp(22px,3vw,32px)] font-semibold">
+                  İndirimli Ürünler
+                </h2>
+                <Link
+                  to={`/collections/${DISCOUNT_COLLECTION_HANDLE}`}
+                  prefetch="intent"
+                  className="shrink-0 font-sans text-[13px] font-medium tracking-[0.12em] text-folia-mist underline-offset-4 transition hover:text-folia-teal hover:underline"
+                >
+                  TÜMÜNÜ GÖR
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
+                {nodes.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          );
+        }}
+      </Await>
+    </Suspense>
+  );
+}
+
 // Distinct fallback image per collection, shown when the Shopify collection
 // has no image of its own. Matched by title/handle keyword so the picture fits
 // the category regardless of ordering; unmatched collections fall back by index.
@@ -417,11 +492,62 @@ const RECOMMENDED_PRODUCTS_QUERY = `#graphql
       availableForSale
     }
   }
-  query RecommendedProducts ($country: CountryCode, $language: LanguageCode)
-    @inContext(country: $country, language: $language) {
-    products(first: 5, sortKey: UPDATED_AT, reverse: true) {
+  query RecommendedProducts (
+    $country: CountryCode
+    $language: LanguageCode
+    $query: String
+  ) @inContext(country: $country, language: $language) {
+    products(first: 5, sortKey: UPDATED_AT, reverse: true, query: $query) {
       nodes {
         ...RecommendedProduct
+      }
+    }
+  }
+` as const;
+
+const DISCOUNTED_PRODUCTS_QUERY = `#graphql
+  fragment DiscountProduct on Product {
+    id
+    title
+    handle
+    priceRange {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+    }
+    compareAtPriceRange {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+    }
+    featuredImage {
+      id
+      url
+      altText
+      width
+      height
+    }
+    selectedOrFirstAvailableVariant(
+      selectedOptions: []
+      ignoreUnknownOptions: true
+      caseInsensitiveMatch: true
+    ) {
+      id
+      availableForSale
+    }
+  }
+  query DiscountedProducts(
+    $country: CountryCode
+    $language: LanguageCode
+    $handle: String!
+  ) @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      products(first: 10) {
+        nodes {
+          ...DiscountProduct
+        }
       }
     }
   }

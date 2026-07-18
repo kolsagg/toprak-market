@@ -3,6 +3,7 @@ import {Link} from 'react-router';
 import {useEffect, useState, startTransition} from 'react';
 import type {Route} from './+types/($locale).firsatlar';
 import {ProductCard} from '~/components/ProductCard';
+import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: '3A Tarım | Fırsatlar'}];
@@ -30,7 +31,11 @@ export async function loader({context}: Route.LoaderArgs) {
 
 export default function Firsatlar() {
   const {collection} = useLoaderData<typeof loader>();
-  const products = collection?.products?.nodes ?? [];
+  // Defensive: keep mix ingredients out even if one is added to the deals
+  // collection by hand.
+  const products = (collection?.products?.nodes ?? []).filter(
+    (product) => !product.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+  );
   const endsAt = collection?.campaignEnds?.value ?? null;
 
   return (
@@ -132,6 +137,7 @@ const FIRSATLAR_QUERY = `#graphql
     id
     handle
     title
+    tags
     featuredImage {
       id
       altText

@@ -28,6 +28,7 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   SOIL_MIX_HANDLE,
   SOIL_MIX_GROUPS,
+  SOIL_MIX_INGREDIENT_TAG,
   MIX_BASE_ROLE,
   getLineMixId,
   getLineRole,
@@ -322,6 +323,9 @@ export default function Product() {
   const isSoilMixProduct = product.handle === SOIL_MIX_HANDLE;
 
   useEffect(() => {
+    // Never record a mix ingredient in "Son Gezdiklerin" (only reachable by a
+    // hand-typed URL, but keep it out anyway).
+    if (product.tags?.includes(SOIL_MIX_INGREDIENT_TAG)) return;
     recordProductView({
       id: product.id,
       handle: product.handle,
@@ -332,7 +336,7 @@ export default function Product() {
       variantId: selectedVariant?.id,
       available: selectedVariant?.availableForSale,
     });
-  }, [product.id, product.handle, product.title, selectedVariant]);
+  }, [product.id, product.handle, product.title, product.tags, selectedVariant]);
 
   // New product, fresh quantity — the route component is reused across
   // PDP→PDP navigations.
@@ -627,7 +631,12 @@ function RecommendedProducts({
       >
         <Await resolve={recommended}>
           {(response) => {
-            const items = response?.productRecommendations?.slice(0, 4) ?? [];
+            const items =
+              response?.productRecommendations
+                ?.filter(
+                  (p) => !p.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+                )
+                .slice(0, 4) ?? [];
             if (!items.length) return null;
             return (
               <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
@@ -686,6 +695,7 @@ const PRODUCT_FRAGMENT = `#graphql
     title
     vendor
     handle
+    tags
     descriptionHtml
     description
     images(first: 10) {
@@ -757,6 +767,7 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       id
       title
       handle
+      tags
       selectedOrFirstAvailableVariant {
         id
         availableForSale

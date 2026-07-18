@@ -12,7 +12,10 @@ import type {
   RegularSearchQuery,
   PredictiveSearchQuery,
 } from 'storefrontapi.generated';
-import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
+import {
+  SOIL_MIX_INGREDIENT_TAG,
+  SOIL_MIX_COLLECTION_HANDLES,
+} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `3A Tarım | Arama`}];
@@ -487,6 +490,9 @@ async function predictiveSearch({
     ...items,
     products: items.products.filter(
       (node) => !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+    ),
+    collections: items.collections.filter(
+      (node) => !SOIL_MIX_COLLECTION_HANDLES.includes(node.handle),
     ),
   };
 

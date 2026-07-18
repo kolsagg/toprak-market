@@ -6,6 +6,7 @@ import {useAside} from '~/components/Aside';
 import {
   SOIL_MIX_HANDLE,
   SOIL_MIX_OPTION_NAME,
+  MIX_BASE_ROLE,
   getLineRole,
 } from '~/lib/soilMix';
 
@@ -26,6 +27,12 @@ export function SoilMixCartLine({
   const lineIds = lines.map((line) => line.id);
   const isOptimistic = lines.some((line) => line.isOptimistic);
 
+  // The base line's price is folded into the total but not itemised; remove +
+  // edit still act on all lines (including it).
+  const itemisedLines = lines.filter(
+    (line) => getLineRole(line) !== MIX_BASE_ROLE,
+  );
+
   const currencyCode = lines[0]?.cost?.totalAmount?.currencyCode;
   const total = lines.reduce(
     (sum, line) => sum + Number(line.cost?.totalAmount?.amount ?? 0),
@@ -39,7 +46,7 @@ export function SoilMixCartLine({
       </p>
 
       <ul className="mt-2 grid gap-1">
-        {lines.map((line) => (
+        {itemisedLines.map((line) => (
           <li
             key={line.id}
             className="flex justify-between gap-4 font-sans text-[13px] text-neutral-600"

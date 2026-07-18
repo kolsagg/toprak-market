@@ -117,7 +117,7 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
  * pending optimistic lines (which lack `attributes`) can still be grouped
  * into their mix card. Must be called at component top level (rules of hooks).
  */
-function usePendingMixIdByMerchandiseId(): Map<string, string> {
+export function usePendingMixIdByMerchandiseId(): Map<string, string> {
   const fetchers = useFetchers();
   const map = new Map<string, string>();
   for (const fetcher of fetchers) {

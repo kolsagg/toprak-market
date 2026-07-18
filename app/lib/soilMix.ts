@@ -26,6 +26,14 @@ export function mixLabel(mixId: string): string {
 /** The variant option that carries the litre amount. */
 export const SOIL_MIX_OPTION_NAME = 'Litre';
 
+/**
+ * Role of the parent product's own variant, added once per mix as a real cart
+ * line so its base price is charged at checkout. It is folded into the mix total
+ * but NOT itemised in our builder/cart UI — lines with this role are filtered
+ * out of the displayed breakdown (they still appear on the Shopify order).
+ */
+export const MIX_BASE_ROLE = 'Hazırlama Bedeli';
+
 export type SoilMixGroup = {
   key: 'anaTorf' | 'duzenleyici' | 'gubre';
   handle: string;
@@ -44,8 +52,8 @@ export const SOIL_MIX_GROUPS: readonly SoilMixGroup[] = [
     handle: 'ana-torf',
     role: 'Ana Torf',
     heading: '1. Ana Torf Yapısını Seçin',
-    description: 'Temel toprak yapısını belirleyerek başlayın.',
-    multi: false,
+    description: 'Temel toprak yapısını belirleyerek başlayın. Birden fazla seçebilirsiniz.',
+    multi: true,
     required: true,
   },
   {

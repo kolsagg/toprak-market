@@ -9,7 +9,10 @@ import {
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
-import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
+import type {
+  ProductRecommendationsQuery,
+  ProductFragment,
+} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductGallery} from '~/components/folia/ProductGallery';
 import {ProductCard} from '~/components/ProductCard';
@@ -25,10 +28,12 @@ import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   SOIL_MIX_HANDLE,
   SOIL_MIX_GROUPS,
+  MIX_BASE_ROLE,
   getLineMixId,
   getLineRole,
   type SoilMixIngredient,
   type MixPrefillEntry,
+  type MixSelection,
 } from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -80,10 +85,13 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The "Kendin Seç" product renders a mix builder instead of a buy box. Its
   // ingredients live in three merchant-managed collections. Collections may not
   // exist yet — every branch below tolerates null.
-  const soilMix =
-    handle === SOIL_MIX_HANDLE
-      ? await loadSoilMixGroups(context)
-      : null;
+  const soilMixGroups =
+    handle === SOIL_MIX_HANDLE ? await loadSoilMixGroups(context) : null;
+  // Fold the parent product's own base price into the mix by carrying it as a
+  // base selection; the builder adds it as a real (unitemised) cart line.
+  const soilMix = soilMixGroups
+    ? {...soilMixGroups, base: buildSoilMixBase(product)}
+    : null;
 
   const editMix =
     handle === SOIL_MIX_HANDLE ? await loadEditMix(context, request) : null;
@@ -154,6 +162,34 @@ async function loadSoilMixGroups(context: Route.LoaderArgs['context']) {
       ingredients: (data[group.key]?.products.nodes ??
         []) as SoilMixIngredient[],
     })),
+  };
+}
+
+/**
+ * The parent product's own variant, shaped as a base MixSelection so the builder
+ * can add it as one cart line per mix (its price is charged at checkout, folded
+ * into the total, but not itemised in the UI). Returns null when the parent has
+ * no priced variant — the mix then costs only its ingredients.
+ */
+function buildSoilMixBase(product: ProductFragment): MixSelection | null {
+  const variant = product.selectedOrFirstAvailableVariant;
+  if (!variant?.price) return null;
+  return {
+    role: MIX_BASE_ROLE,
+    product: {
+      id: product.id,
+      handle: product.handle,
+      title: product.title,
+      featuredImage: null,
+      variants: {nodes: []},
+    },
+    variant: {
+      id: variant.id,
+      title: variant.title,
+      availableForSale: variant.availableForSale,
+      price: variant.price,
+      selectedOptions: variant.selectedOptions,
+    },
   };
 }
 
@@ -330,7 +366,11 @@ export default function Product() {
           <div className="mt-6" ref={buyBoxRef}>
             {isSoilMixProduct ? (
               soilMix ? (
-                <SoilMixBuilder groups={soilMix.groups} editMix={editMix} />
+                <SoilMixBuilder
+                  groups={soilMix.groups}
+                  base={soilMix.base}
+                  editMix={editMix}
+                />
               ) : (
                 <p className="font-sans text-[15px] leading-relaxed text-folia-terracotta">
                   Karışım seçenekleri şu anda yüklenemedi. Lütfen sayfayı

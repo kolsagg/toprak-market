@@ -14,6 +14,7 @@ import type {Route} from './+types/root';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import {getAnnouncements} from '~/lib/announcements';
 import {sortCollectionsByPreferredOrder} from '~/lib/collectionOrder';
+import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -130,8 +131,12 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
+  // The soil-mix ingredient collections feed the mix builder; keep them out of
+  // the header "Kategoriler" and search panels.
   const headerCollections = sortCollectionsByPreferredOrder(
     headerCollectionsData?.collections?.nodes ?? [],
+  ).filter(
+    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
   );
 
   return {header, announcements, headerCollections};

@@ -23,6 +23,11 @@ export interface ProductCardData {
     height?: number | null;
   } | null;
   priceRange: {minVariantPrice: {amount: string; currencyCode: CurrencyCode}};
+  /** Optional. When its min amount is above the current price the card shows the
+   * old price struck through; fragments that omit it render the plain price. */
+  compareAtPriceRange?: {
+    minVariantPrice: {amount: string; currencyCode: CurrencyCode};
+  } | null;
   selectedOrFirstAvailableVariant?: {
     id: string;
     availableForSale: boolean;
@@ -48,6 +53,9 @@ export function ProductCard({
   const {open} = useAside();
   const variant = product.selectedOrFirstAvailableVariant;
   const pdp = `/products/${product.handle}`;
+  const price = product.priceRange.minVariantPrice;
+  const compareAt = product.compareAtPriceRange?.minVariantPrice;
+  const onSale = compareAt && Number(compareAt.amount) > Number(price.amount);
   return (
     <div className="group relative">
       <div className="relative overflow-hidden">
@@ -120,8 +128,21 @@ export function ProductCard({
           <span className="nav-underline" />
         </h3>
       </Link>
-      <div className="mt-1 font-sans text-[13px] text-folia-mist">
-        <Money data={product.priceRange.minVariantPrice} />
+      <div className="mt-1 flex items-center gap-2 font-sans text-[13px]">
+        {onSale ? (
+          <>
+            <span className="font-semibold text-folia-terracotta">
+              <Money data={price} />
+            </span>
+            <span className="text-folia-mist line-through">
+              <Money data={compareAt} />
+            </span>
+          </>
+        ) : (
+          <span className="text-folia-mist">
+            <Money data={price} />
+          </span>
+        )}
       </div>
     </div>
   );

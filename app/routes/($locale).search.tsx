@@ -12,6 +12,7 @@ import type {
   RegularSearchQuery,
   PredictiveSearchQuery,
 } from 'storefrontapi.generated';
+import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `3A Tarım | Arama`}];
@@ -112,6 +113,7 @@ const SEARCH_PRODUCT_FRAGMENT = `#graphql
     id
     publishedAt
     title
+    tags
     trackingParameters
     vendor
     featuredImage {
@@ -287,7 +289,19 @@ async function regularSearch({
     throw new Error('No search data returned from Shopify API');
   }
 
-  const total = Object.values(items).reduce(
+  // Mix ingredients are building blocks of the "Kendin Seç" product, not
+  // standalone search results.
+  const filteredItems = {
+    ...items,
+    products: {
+      ...items.products,
+      nodes: items.products.nodes.filter(
+        (node) => !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+      ),
+    },
+  };
+
+  const total = Object.values(filteredItems).reduce(
     (acc: number, {nodes}: {nodes: Array<unknown>}) => acc + nodes.length,
     0,
   );
@@ -296,7 +310,7 @@ async function regularSearch({
     ? errors.map(({message}: {message: string}) => message).join(', ')
     : undefined;
 
-  return {type: 'regular', term, error, result: {total, items}};
+  return {type: 'regular', term, error, result: {total, items: filteredItems}};
 }
 
 /**
@@ -354,6 +368,7 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
     id
     title
     handle
+    tags
     trackingParameters
     selectedOrFirstAvailableVariant(
       selectedOptions: []
@@ -466,10 +481,19 @@ async function predictiveSearch({
     throw new Error('No predictive search data returned from Shopify API');
   }
 
-  const total = Object.values(items).reduce(
+  // Mix ingredients are building blocks of the "Kendin Seç" product, not
+  // standalone search results.
+  const filteredItems = {
+    ...items,
+    products: items.products.filter(
+      (node) => !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+    ),
+  };
+
+  const total = Object.values(filteredItems).reduce(
     (acc: number, item: Array<unknown>) => acc + item.length,
     0,
   );
 
-  return {type, term, result: {items, total}};
+  return {type, term, result: {items: filteredItems, total}};
 }

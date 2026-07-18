@@ -1,5 +1,5 @@
 import {Suspense, useEffect, useRef, useState} from 'react';
-import {redirect, useLoaderData, Await, Link} from 'react-router';
+import {redirect, useLoaderData, Await, Link, data} from 'react-router';
 import type {Route} from './+types/($locale).products.$handle';
 import {
   getSelectedProductOptions,
@@ -9,11 +9,15 @@ import {
   getAdjacentAndFirstAvailableVariants,
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
-import type {ProductRecommendationsQuery} from 'storefrontapi.generated';
+import type {
+  ProductRecommendationsQuery,
+  ProductFragment,
+} from 'storefrontapi.generated';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductGallery} from '~/components/folia/ProductGallery';
 import {ProductCard} from '~/components/ProductCard';
 import {ProductForm} from '~/components/ProductForm';
+import {SoilMixBuilder} from '~/components/folia/SoilMixBuilder';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
 import {RatingStars} from '~/components/folia/RatingStars';
@@ -21,6 +25,16 @@ import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {
+  SOIL_MIX_HANDLE,
+  SOIL_MIX_GROUPS,
+  MIX_BASE_ROLE,
+  getLineMixId,
+  getLineRole,
+  type SoilMixIngredient,
+  type MixPrefillEntry,
+  type MixSelection,
+} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
@@ -68,6 +82,20 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
+  // The "Kendin Seç" product renders a mix builder instead of a buy box. Its
+  // ingredients live in three merchant-managed collections. Collections may not
+  // exist yet — every branch below tolerates null.
+  const soilMixGroups =
+    handle === SOIL_MIX_HANDLE ? await loadSoilMixGroups(context) : null;
+  // Fold the parent product's own base price into the mix by carrying it as a
+  // base selection; the builder adds it as a real (unitemised) cart line.
+  const soilMix = soilMixGroups
+    ? {...soilMixGroups, base: buildSoilMixBase(product)}
+    : null;
+
+  const editMix =
+    handle === SOIL_MIX_HANDLE ? await loadEditMix(context, request) : null;
+
   // Deferred: Shopify product recommendations (not awaited — renders below fold).
   const recommended = storefront
     .query(PRODUCT_RECOMMENDATIONS_QUERY, {
@@ -87,6 +115,8 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     product,
     recommended,
     reviews,
+    soilMix,
+    editMix,
   };
 }
 
@@ -102,8 +132,168 @@ function loadDeferredData({context, params}: Route.LoaderArgs) {
   return {};
 }
 
+/**
+ * Loads the three ingredient collections for the mix builder. Returns null when
+ * the query fails outright; individual groups fall back to an empty ingredient
+ * list when their collection does not exist yet.
+ */
+async function loadSoilMixGroups(context: Route.LoaderArgs['context']) {
+  const handles = Object.fromEntries(
+    SOIL_MIX_GROUPS.map((group) => [group.key, group.handle]),
+  ) as {anaTorf: string; duzenleyici: string; gubre: string};
+
+  const data = await context.storefront
+    .query(SOIL_MIX_COLLECTIONS_QUERY, {variables: handles})
+    .catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+
+  if (!data) return null;
+
+  return {
+    groups: SOIL_MIX_GROUPS.map((group) => ({
+      key: group.key,
+      role: group.role,
+      heading: group.heading,
+      description: group.description,
+      multi: group.multi,
+      required: group.required,
+      ingredients: (data[group.key]?.products.nodes ??
+        []) as SoilMixIngredient[],
+    })),
+  };
+}
+
+/**
+ * The parent product's own variant, shaped as a base MixSelection so the builder
+ * can add it as one cart line per mix (its price is charged at checkout, folded
+ * into the total, but not itemised in the UI). Returns null when the parent has
+ * no priced variant — the mix then costs only its ingredients.
+ */
+function buildSoilMixBase(product: ProductFragment): MixSelection | null {
+  const variant = product.selectedOrFirstAvailableVariant;
+  if (!variant?.price) return null;
+  return {
+    role: MIX_BASE_ROLE,
+    product: {
+      id: product.id,
+      handle: product.handle,
+      title: product.title,
+      featuredImage: null,
+      variants: {nodes: []},
+    },
+    variant: {
+      id: variant.id,
+      title: variant.title,
+      availableForSale: variant.availableForSale,
+      price: variant.price,
+      selectedOptions: variant.selectedOptions,
+    },
+  };
+}
+
+/**
+ * When the cart card links back with `?mix=<id>`, rebuild that mix's selection
+ * from its cart lines so the builder opens pre-filled.
+ */
+async function loadEditMix(
+  context: Route.LoaderArgs['context'],
+  request: Request,
+) {
+  const mixId = new URL(request.url).searchParams.get('mix');
+  if (!mixId) return null;
+
+  const cart = await context.cart.get().catch(() => null);
+  const lines = (cart?.lines?.nodes ?? []).filter(
+    (line) => getLineMixId(line) === mixId,
+  );
+  if (!lines.length) return null;
+
+  const entries: MixPrefillEntry[] = [];
+  const lineIds: string[] = [];
+  for (const line of lines) {
+    const role = getLineRole(line);
+    if (!role) continue;
+    entries.push({
+      role,
+      productId: line.merchandise.product.id,
+      variantId: line.merchandise.id,
+    });
+    lineIds.push(line.id);
+  }
+
+  if (!entries.length) return null;
+
+  return {mixId, lineIds, entries};
+}
+
+/**
+ * Updating a mix is remove-then-add: the old ingredient lines go, the new ones
+ * come back under the same `_mix_id`. Two cart mutations cannot ride one
+ * CartForm submit, so this route owns the action.
+ */
+export async function action({request, context}: Route.ActionArgs) {
+  const formData = await request.formData();
+  const raw = formData.get('soilMixUpdate');
+  if (typeof raw !== 'string') {
+    throw new Response('Geçersiz karışım güncellemesi', {status: 400});
+  }
+
+  let payload: {
+    removeLineIds: string[];
+    lines: Array<{
+      merchandiseId: string;
+      quantity: number;
+      attributes: Array<{key: string; value: string}>;
+    }>;
+  };
+  try {
+    payload = JSON.parse(raw) as typeof payload;
+  } catch {
+    throw new Response('Geçersiz karışım güncellemesi', {status: 400});
+  }
+
+  // Remove must run before add: the new lines share `_mix_id` and
+  // `Karışım Rolü` attributes with the old ones, so adding first would
+  // merge into the existing lines (Shopify merges same merchandiseId +
+  // attributes) and the subsequent remove-by-line-id would then delete
+  // the merged line, destroying the new mix too.
+  if (payload.removeLineIds.length) {
+    await context.cart.removeLines(payload.removeLineIds);
+  }
+
+  // No transaction across the two mutations: if add fails after remove
+  // succeeded, the old lines are already gone. Surface that instead of
+  // silently reporting success so the customer knows to check their cart.
+  let result;
+  try {
+    result = await context.cart.addLines(payload.lines);
+  } catch {
+    throw new Response(
+      'Karışımın güncellenmesi sırasında bir hata oluştu. Lütfen sepetini kontrol et.',
+      {status: 500},
+    );
+  }
+  if (result.errors?.length || result.userErrors?.length) {
+    const headers = context.cart.setCartId(result.cart.id);
+    return data(
+      {
+        ok: false,
+        error:
+          'Karışımın güncellenmesi sırasında bir hata oluştu. Lütfen sepetini kontrol et.',
+      },
+      {status: 500, headers},
+    );
+  }
+
+  const headers = context.cart.setCartId(result.cart.id);
+  return data({ok: true}, {headers});
+}
+
 export default function Product() {
-  const {product, recommended, reviews} = useLoaderData<typeof loader>();
+  const {product, recommended, reviews, soilMix, editMix} =
+    useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -125,6 +315,11 @@ export default function Product() {
   });
 
   const {title, descriptionHtml} = product;
+
+  // Gate on the handle, not on `soilMix` (the loaded ingredient collections):
+  // if SOIL_MIX_COLLECTIONS_QUERY fails outright, `soilMix` is null but this
+  // is still the "Kendin Seç" parent product, which is never itself sellable.
+  const isSoilMixProduct = product.handle === SOIL_MIX_HANDLE;
 
   useEffect(() => {
     recordProductView({
@@ -159,20 +354,37 @@ export default function Product() {
             {title}
           </h1>
           <ProductRatingRow reviews={reviews} />
-          <div className="mt-3 text-[20px] text-folia-ink">
-            <ProductPrice
-              price={selectedVariant?.price}
-              compareAtPrice={selectedVariant?.compareAtPrice}
-            />
-          </div>
+          {isSoilMixProduct ? null : (
+            <div className="mt-3 text-[20px] text-folia-ink">
+              <ProductPrice
+                price={selectedVariant?.price}
+                compareAtPrice={selectedVariant?.compareAtPrice}
+              />
+            </div>
+          )}
 
           <div className="mt-6" ref={buyBoxRef}>
-            <ProductForm
-              productOptions={productOptions}
-              selectedVariant={selectedVariant}
-              quantity={quantity}
-              onQuantityChange={setQuantity}
-            />
+            {isSoilMixProduct ? (
+              soilMix ? (
+                <SoilMixBuilder
+                  groups={soilMix.groups}
+                  base={soilMix.base}
+                  editMix={editMix}
+                />
+              ) : (
+                <p className="font-sans text-[15px] leading-relaxed text-folia-terracotta">
+                  Karışım seçenekleri şu anda yüklenemedi. Lütfen sayfayı
+                  yenile ya da daha sonra tekrar dene.
+                </p>
+              )
+            ) : (
+              <ProductForm
+                productOptions={productOptions}
+                selectedVariant={selectedVariant}
+                quantity={quantity}
+                onQuantityChange={setQuantity}
+              />
+            )}
           </div>
 
           <div className="mt-4 flex items-center gap-3">
@@ -234,30 +446,36 @@ export default function Product() {
           </div>
         </div>
       </div>
-      <Analytics.ProductView
-        data={{
-          products: [
-            {
-              id: product.id,
-              title: product.title,
-              price: selectedVariant?.price.amount || '0',
-              vendor: product.vendor,
-              variantId: selectedVariant?.id || '',
-              variantTitle: selectedVariant?.title || '',
-              quantity: 1,
-            },
-          ],
-        }}
-      />
+      {isSoilMixProduct ? null : (
+        // The mix has no real price/variant of its own — the parent's dummy
+        // variant would misreport a fabricated price on every view.
+        <Analytics.ProductView
+          data={{
+            products: [
+              {
+                id: product.id,
+                title: product.title,
+                price: selectedVariant?.price.amount || '0',
+                vendor: product.vendor,
+                variantId: selectedVariant?.id || '',
+                variantTitle: selectedVariant?.title || '',
+                quantity: 1,
+              },
+            ],
+          }}
+        />
+      )}
       <ProductReviews reviews={reviews} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
-      <StickyBuyBar
-        watchRef={buyBoxRef}
-        selectedVariant={selectedVariant}
-        title={title}
-        quantity={quantity}
-      />
+      {isSoilMixProduct ? null : (
+        <StickyBuyBar
+          watchRef={buyBoxRef}
+          selectedVariant={selectedVariant}
+          title={title}
+          quantity={quantity}
+        />
+      )}
     </div>
   );
 }
@@ -558,4 +776,69 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       }
     }
   }
+` as const;
+
+const SOIL_MIX_INGREDIENT_FRAGMENT = `#graphql
+  fragment SoilMixIngredient on Product {
+    id
+    handle
+    title
+    featuredImage {
+      id
+      url
+      altText
+      width
+      height
+    }
+    # Ingredients carry one variant per litre option; the merchant already uses 20
+    # (1-10L, then 15-60L). Keep well clear of that so added litres never vanish.
+    variants(first: 100) {
+      nodes {
+        id
+        title
+        availableForSale
+        price {
+          amount
+          currencyCode
+        }
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
+  }
+` as const;
+
+const SOIL_MIX_COLLECTIONS_QUERY = `#graphql
+  query SoilMixCollections(
+    $country: CountryCode
+    $language: LanguageCode
+    $anaTorf: String!
+    $duzenleyici: String!
+    $gubre: String!
+  ) @inContext(country: $country, language: $language) {
+    anaTorf: collection(handle: $anaTorf) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+    duzenleyici: collection(handle: $duzenleyici) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+    gubre: collection(handle: $gubre) {
+      products(first: 50) {
+        nodes {
+          ...SoilMixIngredient
+        }
+      }
+    }
+  }
+  ${SOIL_MIX_INGREDIENT_FRAGMENT}
 ` as const;

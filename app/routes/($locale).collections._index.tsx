@@ -3,6 +3,7 @@ import type {Route} from './+types/($locale).collections._index';
 import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
+import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: '3A Tarım | Koleksiyonlar'}];
@@ -34,7 +35,15 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
     // Add other queries here, so that they are loaded in parallel
   ]);
 
-  return {collections};
+  return {
+    collections: {
+      ...collections,
+      nodes: collections.nodes.filter(
+        (collection) =>
+          !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+      ),
+    },
+  };
 }
 
 /**

@@ -7,6 +7,8 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
+import {usePendingMixIdByMerchandiseId} from '~/components/CartMain';
+import {groupLinesByMix} from '~/lib/soilMix';
 
 interface HeaderProps {
   header: HeaderQuery;
@@ -351,7 +353,22 @@ function CartToggle({cart}: Pick<HeaderProps, 'cart'>) {
 function CartBanner() {
   const originalCart = useAsyncValue() as CartApiQueryFragment | null;
   const cart = useOptimisticCart(originalCart);
-  return <CartBadge count={cart?.totalQuantity ?? 0} />;
+  // Same pending-line resolver the cart drawer uses, so an in-flight mix add
+  // counts as one item optimistically too (pending lines carry no attributes).
+  const pendingMixIdByMerchandiseId = usePendingMixIdByMerchandiseId();
+
+  const lines = cart?.lines?.nodes ?? [];
+  const {mixGroups, plainLines} = groupLinesByMix(
+    lines,
+    (line) => pendingMixIdByMerchandiseId.get(line.merchandise.id) ?? null,
+  );
+  // Each "Kendin Seç" mix counts as one item, not one per ingredient line
+  // (base + N ingredients). Plain products still count by quantity.
+  const count =
+    mixGroups.length +
+    plainLines.reduce((sum, line) => sum + (line.quantity ?? 0), 0);
+
+  return <CartBadge count={count} />;
 }
 
 function GlobeIcon() {

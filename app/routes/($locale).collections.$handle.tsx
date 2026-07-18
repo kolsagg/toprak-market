@@ -5,7 +5,12 @@ import type {ProductCollectionSortKeys} from '@shopify/hydrogen/storefront-api-t
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductCard} from '~/components/ProductCard';
+import {
+  CollectionFilterBar,
+  CATEGORY_NAV_QUERY,
+} from '~/components/folia/CollectionFilterBar';
 import type {ProductItemFragment} from 'storefrontapi.generated';
+import {SOIL_MIX_COLLECTION_HANDLES, SOIL_MIX_HANDLE} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `3A Tarım | ${data?.collection.title ?? 'Koleksiyon'}`}];
@@ -38,11 +43,17 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     throw redirect('/collections');
   }
 
+  // Ingredient collections exist only to feed the mix builder — send visitors
+  // to the builder itself rather than a bare ingredient grid.
+  if (SOIL_MIX_COLLECTION_HANDLES.includes(handle)) {
+    throw redirect(`/products/${SOIL_MIX_HANDLE}`);
+  }
+
   const url = new URL(request.url);
   const sortParam = url.searchParams.get('sort') ?? 'featured';
   const sort = SORT_OPTIONS[sortParam] ?? SORT_OPTIONS.featured;
 
-  const [{collection}] = await Promise.all([
+  const [{collection}, {collections}] = await Promise.all([
     storefront.query(COLLECTION_QUERY, {
       variables: {
         handle,
@@ -51,6 +62,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
         ...paginationVariables,
       },
     }),
+    storefront.query(CATEGORY_NAV_QUERY),
   ]);
 
   if (!collection) {
@@ -59,7 +71,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 
-  return {collection, activeSort: sortParam};
+  return {collection, activeSort: sortParam, collections: collections.nodes};
 }
 
 function loadDeferredData({context}: Route.LoaderArgs) {
@@ -67,10 +79,14 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Collection() {
-  const {collection, activeSort} = useLoaderData<typeof loader>();
+  const {collection, activeSort, collections} = useLoaderData<typeof loader>();
 
   return (
     <div className="mx-auto max-w-[1320px] px-6 py-10 md:px-12">
+      <CollectionFilterBar
+        collections={collections}
+        activeHandle={collection.handle}
+      />
       <div className="mb-8 flex flex-col gap-4 border-b border-neutral-100 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-display text-[clamp(28px,3.6vw,42px)] font-semibold">

@@ -80,14 +80,14 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
           : 'flex h-full flex-col'
       }
     >
-      <div className={layout === 'aside' ? 'flex-1 overflow-auto px-1' : ''}>
+      <div className={layout === 'aside' ? 'flex-1 overflow-auto px-4' : ''}>
         <FreeShippingBar />
         <p id="cart-lines" className="sr-only">
           Sepet ürünleri
         </p>
         <ul
           aria-labelledby="cart-lines"
-          className="flex flex-col divide-y divide-neutral-200 border-t border-neutral-200"
+          className="flex flex-col divide-y divide-neutral-100 border-t border-neutral-100"
         >
           {mixGroups.map((group) => (
             <SoilMixCartLine

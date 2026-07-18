@@ -9,6 +9,7 @@ import {
   MIX_BASE_ROLE,
   getLineRole,
 } from '~/lib/soilMix';
+import jarImage from '~/assets/kavanoz.png';
 
 /**
  * Renders one soil mix (a set of cart lines sharing a `_mix_id`) as a single
@@ -40,60 +41,72 @@ export function SoilMixCartLine({
   );
 
   return (
-    <li className="py-5">
-      <p className="font-display text-[15px] font-medium leading-snug">
-        Kendin Seç Bitki Toprağı Karışımı
-      </p>
-
-      <ul className="mt-2 grid gap-1">
-        {itemisedLines.map((line) => (
-          <li
-            key={line.id}
-            className="flex justify-between gap-4 font-sans text-[13px] text-neutral-600"
-          >
-            <span className="min-w-0 truncate">
-              {line.merchandise.product.title}
-              {litreOf(line) ? ` · ${litreOf(line)}` : ''}
-              {getLineRole(line) ? (
-                <span className="text-neutral-400"> ({getLineRole(line)})</span>
-              ) : null}
-            </span>
-            {line.cost?.totalAmount ? (
-              <Money data={line.cost.totalAmount} />
-            ) : null}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-3 flex items-center justify-between font-sans text-[14px] text-folia-ink">
-        <span>Toplam</span>
-        {currencyCode ? (
-          <Money data={{amount: String(total), currencyCode}} />
-        ) : null}
-      </div>
-
-      <div className="mt-3 flex items-center gap-4">
+    <li className="py-6">
+      <div className="flex gap-4">
         <Link
           to={`/products/${SOIL_MIX_HANDLE}?mix=${mixId}`}
           prefetch="intent"
           onClick={() => layout === 'aside' && close()}
-          className="font-sans text-[12px] tracking-[0.1em] text-folia-mist underline-offset-4 transition hover:text-folia-teal hover:underline"
+          className="shrink-0"
         >
-          DÜZENLE
+          <img
+            src={jarImage}
+            alt="Kendin Seç toprak karışımı"
+            width={96}
+            height={96}
+            loading="lazy"
+            className="h-24 w-24 object-cover"
+          />
         </Link>
-        <CartForm
-          route="/cart"
-          action={CartForm.ACTIONS.LinesRemove}
-          inputs={{lineIds}}
-        >
-          <button
-            type="submit"
-            disabled={isOptimistic}
-            className="font-sans text-[12px] tracking-[0.1em] text-folia-mist underline-offset-4 transition hover:text-folia-terracotta hover:underline disabled:opacity-30"
-          >
-            KALDIR
-          </button>
-        </CartForm>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 font-display text-[15px] font-medium leading-snug">
+              Kendin Seç Bitki Toprağı Karışımı
+            </p>
+            <div className="shrink-0 font-sans text-[14px] font-medium text-folia-ink">
+              {currencyCode ? (
+                <Money data={{amount: String(total), currencyCode}} />
+              ) : null}
+            </div>
+          </div>
+
+          <ul className="mt-1.5 grid gap-0.5 font-sans text-[12px] text-folia-mist">
+            {itemisedLines.map((line) => (
+              <li key={line.id} className="min-w-0 truncate">
+                {line.merchandise.product.title}
+                {litreOf(line) ? ` · ${litreOf(line)}` : ''}
+                {getLineRole(line) ? (
+                  <span className="text-neutral-400"> ({getLineRole(line)})</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <Link
+              to={`/products/${SOIL_MIX_HANDLE}?mix=${mixId}`}
+              prefetch="intent"
+              onClick={() => layout === 'aside' && close()}
+              className="font-sans text-[12px] tracking-[0.1em] text-folia-mist underline-offset-4 transition hover:text-folia-teal hover:underline"
+            >
+              DÜZENLE
+            </Link>
+            <CartForm
+              route="/cart"
+              action={CartForm.ACTIONS.LinesRemove}
+              inputs={{lineIds}}
+            >
+              <button
+                type="submit"
+                disabled={isOptimistic}
+                className="font-sans text-[12px] tracking-[0.1em] text-folia-mist underline-offset-4 transition hover:text-folia-terracotta hover:underline disabled:opacity-30"
+              >
+                KALDIR
+              </button>
+            </CartForm>
+          </div>
+        </div>
       </div>
     </li>
   );

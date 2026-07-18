@@ -31,11 +31,16 @@ export function CartLineItem({
   const {product, title, image, selectedOptions} = merchandise;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {close} = useAside();
+  // Shopify names the sole variant of an optionless product "Default Title" —
+  // noise in the cart, so drop it.
+  const visibleOptions = selectedOptions.filter(
+    (option) => option.name !== 'Title' && option.value !== 'Default Title',
+  );
   const lineItemChildren = childrenMap[id];
   const childrenLabelId = `cart-line-children-${id}`;
 
   return (
-    <li key={id} className="py-5">
+    <li key={id} className="py-6">
       <div className="flex gap-4">
         {image && (
           <Link
@@ -57,25 +62,28 @@ export function CartLineItem({
         )}
 
         <div className="min-w-0 flex-1">
-          <Link
-            prefetch="intent"
-            to={lineItemUrl}
-            onClick={() => {
-              if (layout === 'aside') {
-                close();
-              }
-            }}
-          >
-            <p className="font-display text-[15px] font-medium leading-snug">
-              {product.title}
-            </p>
-          </Link>
-          <div className="mt-1 font-sans text-[14px] text-folia-mist">
-            <ProductPrice price={line?.cost?.totalAmount} />
+          <div className="flex items-start justify-between gap-3">
+            <Link
+              prefetch="intent"
+              to={lineItemUrl}
+              onClick={() => {
+                if (layout === 'aside') {
+                  close();
+                }
+              }}
+              className="min-w-0"
+            >
+              <p className="font-display text-[15px] font-medium leading-snug">
+                {product.title}
+              </p>
+            </Link>
+            <div className="shrink-0 font-sans text-[14px] font-medium text-folia-ink">
+              <ProductPrice price={line?.cost?.totalAmount} />
+            </div>
           </div>
-          {selectedOptions.length > 0 && (
-            <ul className="mt-1 flex flex-wrap gap-x-3 font-sans text-[12px] text-neutral-400">
-              {selectedOptions.map((option) => (
+          {visibleOptions.length > 0 && (
+            <ul className="mt-1.5 flex flex-wrap gap-x-3 font-sans text-[12px] text-folia-mist">
+              {visibleOptions.map((option) => (
                 <li key={option.name}>
                   {option.name}: {option.value}
                 </li>
@@ -122,7 +130,7 @@ function CartLineQuantity({line}: {line: CartLine}) {
   const nextQuantity = Number((quantity + 1).toFixed(0));
 
   return (
-    <div className="mt-3 flex items-center gap-4">
+    <div className="mt-4 flex items-center justify-between gap-4">
       <div className="flex items-center border border-neutral-300">
         <CartLineUpdateButton lines={[{id: lineId, quantity: prevQuantity}]}>
           <button

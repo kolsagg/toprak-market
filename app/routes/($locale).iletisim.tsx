@@ -4,11 +4,10 @@ export const meta = () => [{title: '3A Tarım | İletişim'}];
 
 const EMAIL = COMPANY.email;
 const PHONE = COMPANY.phone;
-// wa.me / tel: need a bare digit string.
-const WHATSAPP = COMPANY.phone.replace(/\D/g, '');
+// tel: needs a bare digit string.
+const PHONE_DIGITS = COMPANY.phone.replace(/\D/g, '');
 
 export default function Iletisim() {
-  const wa = `https://wa.me/${WHATSAPP}`;
   return (
     <div className="mx-auto max-w-[820px] px-6 py-12 md:px-12">
       <h1 className="mb-4 font-display text-[clamp(28px,3.6vw,42px)] font-semibold">
@@ -22,8 +21,7 @@ export default function Iletisim() {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Channel label="E-posta" value={EMAIL} href={`mailto:${EMAIL}`} />
-        <Channel label="WhatsApp" value={PHONE} href={wa} external />
-        <Channel label="Telefon" value={PHONE} href={`tel:${WHATSAPP}`} />
+        <Channel label="Telefon" value={PHONE} href={`tel:${PHONE_DIGITS}`} />
         <div className="border border-neutral-200 p-6">
           <p className="mb-1 font-sans text-[12px] font-semibold tracking-[0.18em] text-neutral-400 uppercase">
             Adres
@@ -46,17 +44,14 @@ function Channel({
   label,
   value,
   href,
-  external,
 }: {
   label: string;
   value: string;
   href: string;
-  external?: boolean;
 }) {
   return (
     <a
       href={href}
-      {...(external ? {target: '_blank', rel: 'noopener noreferrer'} : {})}
       className="block border border-neutral-200 p-6 transition hover:border-folia-teal"
     >
       <p className="mb-1 font-sans text-[12px] font-semibold tracking-[0.18em] text-neutral-400 uppercase">

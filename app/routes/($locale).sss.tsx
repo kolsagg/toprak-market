@@ -23,7 +23,7 @@ const FAQS_FALLBACK: Faq[] = [
   },
   {
     q: 'Ürün kullanımı konusunda destek alabilir miyim?',
-    a: 'Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin.',
+    a: 'Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza telefon ya da e-posta ile ulaşabilirsin.',
   },
   {
     q: 'Hangi bölgelere teslimat yapıyorsunuz?',

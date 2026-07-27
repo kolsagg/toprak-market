@@ -92,7 +92,7 @@ her biri bir slide olur (position ile sıralanır); oklar + noktalar çıkar ve
 |---|---|---|
 | 1 | Doğrudan Üreticiden | Toprak, gübre ve tohumu aracısız; en taze haliyle, en uygun fiyatla tedarik ediyoruz. |
 | 2 | Hızlı ve Güvenli Teslimat | Siparişlerin özenle paketlenip Türkiye genelinde 1–3 iş günü içinde kapına ulaşır. |
-| 3 | Uzman Desteği | Ürün seçimi ve kullanımında WhatsApp üzerinden uzman ekibimiz her zaman yanında. |
+| 3 | Uzman Desteği | Ürün seçimi ve kullanımında telefon ya da e-posta ile uzman ekibimiz her zaman yanında. |
 
 > Ana sayfada 3 kart gösterilir; istersen 4. kartı `Uluslararası Kalite` /
 > `Sertifikalı üretim ve global standartlara uygun tedarik.` (position 4) ekle.
@@ -117,9 +117,9 @@ Her soru **ayrı bir entry**.
 | position | question | answer |
 |---|---|---|
 | 1 | Ürünlerim nasıl paketlenip gönderiliyor? | Her ürün, taşıma sırasında zarar görmemesi için özenle paketlenir; siparişler 1–3 iş günü içinde kargoya verilir. |
-| 2 | Toptan safran / safran soğanı alımı yapıyor musunuz? | Evet. Üretici, restoran ve ihracat firmalarına yönelik toptan tedarik sağlıyoruz; fiyat ve stok için WhatsApp veya e-posta ile bize ulaşın. |
+| 2 | Toptan safran / safran soğanı alımı yapıyor musunuz? | Evet. Üretici, restoran ve ihracat firmalarına yönelik toptan tedarik sağlıyoruz; fiyat ve stok için telefon veya e-posta ile bize ulaşın. |
 | 3 | Hangi bölgelere teslimat yapıyorsunuz? | Türkiye genelinde teslimat yapıyoruz ve tüm siparişlerde kargo ücretsizdir. |
-| 4 | Ürün kullanımı konusunda destek alabilir miyim? | Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza WhatsApp üzerinden ulaşabilirsin. |
+| 4 | Ürün kullanımı konusunda destek alabilir miyim? | Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza telefon ya da e-posta ile ulaşabilirsin. |
 | 5 | Ürünüm hasarlı gelirse ne yapmalıyım? | Teslimattan sonraki 7 gün içinde fotoğrafla bize ulaş; ürünü ücretsiz değiştirelim veya bedelini iade edelim. |
 | 6 | İade ve cayma hakkım nedir? | Mesafeli satış mevzuatı gereği teslimden itibaren 14 gün içinde cayma hakkını kullanabilirsin; detaylar Kargo & İade sayfamızdadır. |
 

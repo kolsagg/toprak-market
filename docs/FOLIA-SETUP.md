@@ -9,7 +9,7 @@ açacak somut eylemle birlikte verilmiştir.
 - Folia UI: Header (curtain + marquee + nav), Footer (4 sütun + newsletter + TR yasal linkler), home section'ları, PDP (2-kolon), koleksiyon (sıralama).
 - TR-TR locale + TRY, `lang="tr"`, sitemap TR-TR.
 - KVKK çerez onay banner (kategori bazlı, Shopify Customer Privacy API).
-- Wishlist (localStorage) + `/wishlist`, son görülenler, ürün önerileri (`productRecommendations`), WhatsApp butonu.
+- Wishlist (localStorage) + `/wishlist`, son görülenler, ürün önerileri (`productRecommendations`). (WhatsApp butonu şimdilik pasif — bileşen duruyor, `PageLayout`'ta render edilmiyor.)
 - `/sss`, `/iletisim` sayfaları.
 - Koleksiyon sıralama (Shopify-native `sortKey`/`reverse`).
 - Playwright E2E (20 test, desktop + mobil).

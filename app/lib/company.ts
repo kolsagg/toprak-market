@@ -8,7 +8,7 @@ export const COMPANY = {
   legalName: '[3A Tarım Bitki ve Bahçe Ürünleri Ticaret A.Ş.]',
   address: '[Mahalle, Cadde No, İlçe / İl]',
   email: 'attilasimsek35@gmail.com',
-  phone: '+90 532 699 35 20',
+  phone: '0850 303 55 81',
   mersis: '[MERSİS No]',
   taxOffice: '[Vergi Dairesi]',
   taxNo: '[Vergi No]',

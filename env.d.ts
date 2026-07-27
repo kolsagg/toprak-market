@@ -10,5 +10,6 @@ declare global {
   interface Env {
     PRIVATE_ADMIN_CLIENT_ID?: string;
     PRIVATE_ADMIN_CLIENT_SECRET?: string;
+    STOREFRONT_PASSWORD?: string;
   }
 }

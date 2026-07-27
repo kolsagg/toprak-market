@@ -1,6 +1,6 @@
 import {COMPANY} from '~/lib/company';
 
-export const meta = () => [{title: '3A Tarım | İletişim'}];
+export const meta = () => [{title: 'Toprak Market | İletişim'}];
 
 const EMAIL = COMPANY.email;
 const PHONE = COMPANY.phone;

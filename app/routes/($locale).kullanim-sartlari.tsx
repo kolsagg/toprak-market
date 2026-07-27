@@ -2,7 +2,7 @@ import {Link} from 'react-router';
 import {COMPANY} from '~/lib/company';
 import {LegalPage, LegalSection} from '~/components/folia/LegalPage';
 
-export const meta = () => [{title: '3A Tarım | Kullanım Şartları'}];
+export const meta = () => [{title: 'Toprak Market | Kullanım Şartları'}];
 
 export default function KullanimSartlari() {
   return (

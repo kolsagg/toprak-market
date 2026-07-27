@@ -12,7 +12,7 @@ import type {CollectionItemFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `3A Tarım | Tüm Ürünler`}];
+  return [{title: `Toprak Market | Tüm Ürünler`}];
 };
 
 const SORT_OPTIONS: Record<

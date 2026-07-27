@@ -13,7 +13,7 @@ import type {ProductItemFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_COLLECTION_HANDLES, SOIL_MIX_HANDLE} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `3A Tarım | ${data?.collection.title ?? 'Koleksiyon'}`}];
+  return [{title: `Toprak Market | ${data?.collection.title ?? 'Koleksiyon'}`}];
 };
 
 /** URL ?sort= value → Storefront sort key + direction. */

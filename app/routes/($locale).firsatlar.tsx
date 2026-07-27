@@ -6,7 +6,7 @@ import {ProductCard} from '~/components/ProductCard';
 import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: '3A Tarım | Fırsatlar'}];
+  return [{title: 'Toprak Market | Fırsatlar'}];
 };
 
 /**

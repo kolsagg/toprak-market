@@ -23,7 +23,7 @@ import {
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: '3A Tarım | Tarım & Bahçe Market'}];
+  return [{title: 'Toprak Market | Tarım & Bahçe Market'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

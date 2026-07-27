@@ -1,4 +1,4 @@
-# İçerik Metaobjectleri — Doldurma Rehberi (3A Tarım)
+# İçerik Metaobjectleri — Doldurma Rehberi (Toprak Market)
 
 Ana sayfa ve SSS içeriği Shopify **metaobject**'lerinden okunur. Tanım açık ve
 `public_read` erişimli değilse kod **statik fallback** metinleri gösterir (site

@@ -39,7 +39,7 @@ import {
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [
-    {title: `3A Tarım | ${data?.product.title ?? ''}`},
+    {title: `Toprak Market | ${data?.product.title ?? ''}`},
     {
       rel: 'canonical',
       href: `/products/${data?.product.handle}`,

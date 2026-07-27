@@ -5,7 +5,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import type {BlogIndexArticleFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `3A Tarım | Keşfet`}];
+  return [{title: `Toprak Market | Keşfet`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -31,7 +31,7 @@ export default function Blogs() {
         Keşfet
       </h1>
       <p className="mb-10 max-w-[640px] font-sans text-[15px] leading-relaxed text-folia-mist">
-        Bahçe bakımı, ilham ve rehberler — 3A Tarım dünyasından yazılar.
+        Bahçe bakımı, ilham ve rehberler — Toprak Market dünyasından yazılar.
       </p>
       {articles.nodes.length === 0 ? (
         <p className="py-16 text-center font-sans text-[15px] text-folia-mist">

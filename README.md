@@ -1,4 +1,4 @@
-# 3A Tarım — Folia Storefront
+# Toprak Market — Folia Storefront
 
 Shopify **Hydrogen** üzerine kurulu, **React Router 7** (framework mode) ile yazılmış headless mağaza. Shopify **Oxygen**'e (Cloudflare Workers) deploy edilir. Tema: Folia (tarım & bahçe marketi, tr-TR).
 

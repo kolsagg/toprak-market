@@ -32,7 +32,7 @@ test.describe('Folia storefront', () => {
     });
 
     await page.goto('/');
-    await expect(page).toHaveTitle(/3A Tarım/);
+    await expect(page).toHaveTitle(/Toprak Market/);
 
     // Hero heading text is metaobject-driven (merchant-editable), so assert on
     // its structure (the page's single h1) rather than a hardcoded string.

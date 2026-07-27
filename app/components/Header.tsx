@@ -148,13 +148,13 @@ export function Header({
             prefetch="intent"
             to="/"
             end
-            aria-label="3A Tarım"
+            aria-label="Toprak Market"
             className="flex items-center justify-self-start"
           >
             <img
               src="/logo.webp"
-              alt="3A Tarım"
-              width="56"
+              alt="Toprak Market"
+              width="188"
               height="56"
               className="h-14 w-auto"
               draggable={false}

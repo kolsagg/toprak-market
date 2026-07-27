@@ -16,7 +16,7 @@ export type ActionResponse = {
 };
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: '3A Tarım | Profil'}];
+  return [{title: 'Toprak Market | Profil'}];
 };
 
 export async function loader({context}: Route.LoaderArgs) {

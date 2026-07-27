@@ -18,7 +18,7 @@ import {
 } from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `3A Tarım | Arama`}];
+  return [{title: `Toprak Market | Arama`}];
 };
 
 export async function loader({request, context}: Route.LoaderArgs) {

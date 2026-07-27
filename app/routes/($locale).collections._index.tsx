@@ -6,7 +6,7 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: '3A Tarım | Koleksiyonlar'}];
+  return [{title: 'Toprak Market | Koleksiyonlar'}];
 };
 
 export async function loader(args: Route.LoaderArgs) {

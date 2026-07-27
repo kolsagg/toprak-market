@@ -11,7 +11,7 @@ import {ReviewForm} from '~/components/folia/ReviewForm';
 import {createPendingReview} from '~/lib/admin';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `3A Tarım | Sipariş ${data?.order?.name}`}];
+  return [{title: `Toprak Market | Sipariş ${data?.order?.name}`}];
 };
 
 export async function loader({params, context}: Route.LoaderArgs) {

@@ -2,7 +2,7 @@ import {useLoaderData} from 'react-router';
 import type {Route} from './+types/($locale).sss';
 import {getFaqs, type Faq} from '~/lib/faq';
 
-export const meta = () => [{title: '3A Tarım | Sıkça Sorulan Sorular'}];
+export const meta = () => [{title: 'Toprak Market | Sıkça Sorulan Sorular'}];
 
 export async function loader({context}: Route.LoaderArgs) {
   // Falls back to the static questions below when the `faq_item` metaobject

@@ -1,7 +1,7 @@
 import {Link} from 'react-router';
 import {COMPANY} from '~/lib/company';
 
-export const meta = () => [{title: '3A Tarım | Hakkımızda'}];
+export const meta = () => [{title: 'Toprak Market | Hakkımızda'}];
 
 const VALUES: Array<[title: string, body: string]> = [
   [

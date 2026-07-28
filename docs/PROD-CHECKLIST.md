@@ -116,5 +116,5 @@ Test: sipariş → fulfil → `/account/orders/<id>` → yorum → admin'de `pen
 Google Search Console'a domaini ekle.
 
 ### 19. Repo dokümanları
-`CLAUDE.md`'deki "This store uses the Headless channel" notu artık geçersiz
-(Hydrogen kanalına geçildi). `.env.example`'daki `SHOP_ID` açıklaması da öyle.
+`CLAUDE.md` ve `.env.example` Hydrogen kanalına göre güncellendi — bu madde
+kapandı. Yeni bir kanal/ortam değişikliğinde ikisini birlikte gözden geçir.

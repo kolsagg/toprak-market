@@ -1,4 +1,5 @@
-import {Await, useLoaderData, Link} from 'react-router';
+import {Await, useLoaderData, useRouteLoaderData, Link} from 'react-router';
+import type {RootLoader} from '~/root';
 import type {Route} from './+types/($locale)._index';
 import {Suspense, useState, useEffect} from 'react';
 import {Image} from '@shopify/hydrogen';
@@ -21,6 +22,8 @@ import {
   SOIL_MIX_INGREDIENT_TAG,
 } from '~/lib/soilMix';
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
+import {CategoryIconGrid} from '~/components/folia/CategoryIconGrid';
+import {AnnouncementMarquee} from '~/components/folia/AnnouncementMarquee';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Toprak Market | Tarım & Bahçe Market'}];
@@ -85,11 +88,16 @@ const DISCOUNT_COLLECTION_HANDLE = 'indirimli-urunler';
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
+  const rootData = useRouteLoaderData<RootLoader>('root');
   const sections = data.homeSections;
   const heroes = pickSections(sections, 'hero');
   return (
     <div>
       <HeroSlider heroes={heroes} collection={data.featuredCollection} />
+      <AnnouncementMarquee announcements={rootData?.announcements} />
+      <Reveal>
+        <CategoryIconGrid />
+      </Reveal>
       <Reveal>
         <SoilMixPromo />
       </Reveal>

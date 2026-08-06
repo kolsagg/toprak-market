@@ -32,7 +32,6 @@ interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   footer: Promise<FooterQuery | null>;
   header: HeaderQuery;
-  announcements: string[];
   headerCollections: HeaderCollection[];
   isLoggedIn: Promise<boolean>;
   publicStoreDomain: string;
@@ -44,7 +43,6 @@ export function PageLayout({
   children = null,
   footer,
   header,
-  announcements,
   headerCollections,
   isLoggedIn,
   publicStoreDomain,
@@ -65,7 +63,6 @@ export function PageLayout({
       {header && (
         <Header
           header={header}
-          announcements={announcements}
           cart={cart}
           isLoggedIn={isLoggedIn}
           publicStoreDomain={publicStoreDomain}

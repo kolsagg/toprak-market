@@ -12,7 +12,6 @@ import hindistanCeviziTorfu from '~/assets/kategori-ikonlari/hindistan-cevizi-to
 import ilaclamaPompalari from '~/assets/kategori-ikonlari/ilaclama-pompalari-ve-puskurtuculer.webp';
 import leonarditVeHumikFulvikAsit from '~/assets/kategori-ikonlari/leonardit-ve-humik-fulvik-asit.webp';
 import npkVeYavasSalinimliGubreler from '~/assets/kategori-ikonlari/npk-ve-yavas-salinimli-gubreler.webp';
-import pmToprakDuzenleyiciler from '~/assets/kategori-ikonlari/pm-toprak-duzenleyiciler.webp';
 import profesyonelYetistiriciKarisimlari from '~/assets/kategori-ikonlari/profesyonel-yetistirici-karisimlari.webp';
 import salonVeBalkonBitkiBakimi from '~/assets/kategori-ikonlari/salon-ve-balkon-bitki-bakimi.webp';
 import sebzeYatagiTopragi from '~/assets/kategori-ikonlari/sebze-yatagi-topragi.webp';
@@ -20,6 +19,7 @@ import solucanGubresi from '~/assets/kategori-ikonlari/solucan-gubresi.webp';
 import suTutucuToprakDuzenleyiciler from '~/assets/kategori-ikonlari/su-tutucu-toprak-duzenleyiciler.webp';
 import suVeHavaDengeleyiciler from '~/assets/kategori-ikonlari/su-ve-hava-dengeleyiciler.webp';
 import tarimPerliti from '~/assets/kategori-ikonlari/tarim-perliti.webp';
+import tmToprakDuzenleyiciler from '~/assets/kategori-ikonlari/tm-toprak-duzenleyiciler.webp';
 import topraksizTarim from '~/assets/kategori-ikonlari/topraksiz-tarim.webp';
 
 /**
@@ -30,9 +30,9 @@ import topraksizTarim from '~/assets/kategori-ikonlari/topraksiz-tarim.webp';
  */
 const CATEGORY_ICONS: {handle: string; title: string; image: string}[] = [
   {
-    handle: 'pm-toprak-duzenleyiciler',
-    title: 'PM Toprak Düzenleyiciler',
-    image: pmToprakDuzenleyiciler,
+    handle: 'tm-toprak-duzenleyiciler',
+    title: 'TM Toprak Düzenleyiciler',
+    image: tmToprakDuzenleyiciler,
   },
   {
     handle: 'dekoratif-saksilar',

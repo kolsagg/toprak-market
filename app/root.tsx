@@ -13,7 +13,10 @@ import {
 import type {Route} from './+types/root';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
 import {getAnnouncements} from '~/lib/announcements';
-import {sortCollectionsByPreferredOrder} from '~/lib/collectionOrder';
+import {
+  DISCOUNT_COLLECTION_HANDLE,
+  sortCollectionsByPreferredOrder,
+} from '~/lib/collectionOrder';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
@@ -133,11 +136,24 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
 
   // The soil-mix ingredient collections feed the mix builder; keep them out of
   // the header "Kategoriler" and search panels.
-  const headerCollections = sortCollectionsByPreferredOrder(
+  const orderedCollections = sortCollectionsByPreferredOrder(
     headerCollectionsData?.collections?.nodes ?? [],
   ).filter(
     (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
   );
+
+  // Pin the discount collection to the top of the "Kategoriler" panel.
+  const discountIndex = orderedCollections.findIndex(
+    (collection) => collection.handle === DISCOUNT_COLLECTION_HANDLE,
+  );
+  const headerCollections =
+    discountIndex > 0
+      ? [
+          orderedCollections[discountIndex],
+          ...orderedCollections.slice(0, discountIndex),
+          ...orderedCollections.slice(discountIndex + 1),
+        ]
+      : orderedCollections;
 
   return {header, announcements, headerCollections};
 }
@@ -173,7 +189,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 const HEADER_COLLECTIONS_QUERY = `#graphql
   query HeaderCollections($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    collections(first: 12, sortKey: TITLE) {
+    collections(first: 100, sortKey: TITLE) {
       nodes {
         id
         title

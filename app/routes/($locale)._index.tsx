@@ -11,7 +11,11 @@ import type {
 import {ProductCard} from '~/components/ProductCard';
 import {Reveal} from '~/components/folia/Reveal';
 import {HeroCtaLink} from '~/components/folia/HeroCtaLink';
-import {sortCollectionsByPreferredOrder} from '~/lib/collectionOrder';
+import {
+  PREFERRED_COLLECTION_HANDLES,
+  DISCOUNT_COLLECTION_HANDLE,
+  sortCollectionsByPreferredOrder,
+} from '~/lib/collectionOrder';
 import {
   getHomeSections,
   pickSections,
@@ -82,9 +86,6 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
   return {recommendedProducts, discountedProducts};
 }
-
-/** Handle of the merchant's discounted-products collection (create in admin). */
-const DISCOUNT_COLLECTION_HANDLE = 'indirimli-urunler';
 
 export default function Homepage() {
   const data = useLoaderData<typeof loader>();
@@ -375,12 +376,20 @@ function CategoryShowcase({
 }: {
   collections: FeaturedCollectionFragment[];
 }) {
-  const items = collections.slice(0, 5);
+  // Show only the merchant-preferred 5 categories, in that fixed order — the
+  // incoming list is already sorted by sortCollectionsByPreferredOrder, so a
+  // filter against the same handle list is enough.
+  const items = collections.filter((c) =>
+    PREFERRED_COLLECTION_HANDLES.includes(c.handle),
+  );
   const [active, setActive] = useState(0);
   if (!items.length) return null;
   const current = items[active] ?? items[0];
   return (
-    <section className="grid grid-cols-1 md:grid-cols-2">
+    <section
+      aria-label="Kategoriler"
+      className="grid grid-cols-1 md:grid-cols-2"
+    >
       <div className="relative min-h-[340px] overflow-hidden bg-folia-teal/10 md:min-h-[460px]">
         {items.map((c, i) =>
           c.image ? (
@@ -411,6 +420,7 @@ function CategoryShowcase({
             <button
               key={c.id}
               type="button"
+              data-handle={c.handle}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               className={`block text-left transition-opacity ${
@@ -465,7 +475,7 @@ const FEATURED_COLLECTION_QUERY = `#graphql
   }
   query FeaturedCollection($country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
-    collections(first: 8, sortKey: UPDATED_AT, reverse: true) {
+    collections(first: 100, sortKey: UPDATED_AT, reverse: true) {
       nodes {
         ...FeaturedCollection
       }

@@ -104,3 +104,29 @@ test.describe('Header Kategoriler panel', () => {
     await expect(lastLink).toBeInViewport();
   });
 });
+
+test.describe('Search panel empty state', () => {
+  test.beforeEach(async ({page}) => {
+    await page.addInitScript(SUPPRESS_CONSENT);
+  });
+
+  test('caps the category shortcuts and links out to all collections', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+
+    await page.locator('header.fixed button[aria-label="Ara"]').click();
+    const panel = page.getByRole('dialog', {name: 'Arama'});
+    await expect(panel).toBeVisible();
+
+    // The panel shares the header's collection list (24 items) — it is a
+    // shortcut column, not the full index, so it stays short.
+    const shortcuts = panel.locator('a[href^="/collections/"]');
+    const count = await shortcuts.count();
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThanOrEqual(8);
+
+    await expect(panel.locator('a[href="/collections"]')).toBeVisible();
+  });
+});

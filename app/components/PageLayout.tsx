@@ -252,6 +252,9 @@ function SearchAside({collections}: {collections: HeaderCollection[]}) {
   );
 }
 
+/** How many category shortcuts the search panel shows before "Tüm Koleksiyonlar". */
+const SEARCH_CATEGORY_LIMIT = 7;
+
 function SearchEmptyState({
   collections,
   closeSearch,
@@ -267,7 +270,14 @@ function SearchEmptyState({
         </h5>
         <ul className="flex flex-col gap-3">
           {(collections.length
-            ? collections.map((c) => [c.title, `/collections/${c.handle}`])
+            ? [
+                // A shortcut column, not the full index — the header panel
+                // carries all of them, so cap this list and link out.
+                ...collections
+                  .slice(0, SEARCH_CATEGORY_LIMIT)
+                  .map((c) => [c.title, `/collections/${c.handle}`]),
+                ['Tüm Koleksiyonlar', '/collections'],
+              ]
             : [['Tüm Koleksiyonlar', '/collections']]
           ).map(([label, to]) => (
             <li key={to}>

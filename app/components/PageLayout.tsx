@@ -6,6 +6,7 @@ import type {
   HeaderQuery,
 } from 'storefrontapi.generated';
 import {Aside, useAside} from '~/components/Aside';
+import {DISCOUNT_COLLECTION_HANDLE} from '~/lib/collectionOrder';
 import {Footer} from '~/components/Footer';
 // WhatsApp desteği şimdilik pasif — buton kaldırıldı (bkz. components/folia/WhatsAppButton.tsx).
 import {CookieConsent} from '~/components/folia/CookieConsent';
@@ -251,6 +252,9 @@ function SearchAside({collections}: {collections: HeaderCollection[]}) {
   );
 }
 
+/** How many category shortcuts the search panel shows before "Tüm Koleksiyonlar". */
+const SEARCH_CATEGORY_LIMIT = 7;
+
 function SearchEmptyState({
   collections,
   closeSearch,
@@ -266,7 +270,14 @@ function SearchEmptyState({
         </h5>
         <ul className="flex flex-col gap-3">
           {(collections.length
-            ? collections.map((c) => [c.title, `/collections/${c.handle}`])
+            ? [
+                // A shortcut column, not the full index — the header panel
+                // carries all of them, so cap this list and link out.
+                ...collections
+                  .slice(0, SEARCH_CATEGORY_LIMIT)
+                  .map((c) => [c.title, `/collections/${c.handle}`]),
+                ['Tüm Koleksiyonlar', '/collections'],
+              ]
             : [['Tüm Koleksiyonlar', '/collections']]
           ).map(([label, to]) => (
             <li key={to}>
@@ -319,13 +330,14 @@ function CategoriesAside({collections}: {collections: HeaderCollection[]}) {
     <Aside type="categories" heading="KATEGORİLER">
       <nav className="flex flex-col items-start gap-1 pl-[12%]" role="navigation">
         {collections.length ? (
-          collections.map((collection) => (
+          collections.map((collection, i) => (
             <Link
               key={collection.id}
               to={`/collections/${collection.handle}`}
               prefetch="intent"
               onClick={close}
-              className="group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug text-folia-ink transition-opacity hover:opacity-60"
+              style={{'--i': i} as React.CSSProperties}
+              className={`group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug transition-opacity hover:opacity-60 ${collection.handle === DISCOUNT_COLLECTION_HANDLE ? 'text-folia-terracotta-deep' : 'text-folia-ink'}`}
             >
               {collection.title}
               <span className="nav-underline" aria-hidden />
@@ -352,12 +364,13 @@ function AboutAside() {
   return (
     <Aside type="about" heading="HAKKIMIZDA">
       <nav className="flex flex-col items-start gap-1 pl-[12%]" role="navigation">
-        {ABOUT_LINKS.map(([label, to]) => (
+        {ABOUT_LINKS.map(([label, to], i) => (
           <Link
             key={to}
             to={to}
             prefetch="intent"
             onClick={close}
+            style={{'--i': i} as React.CSSProperties}
             className="group relative inline-block w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug text-folia-ink transition-opacity hover:opacity-60"
           >
             {label}

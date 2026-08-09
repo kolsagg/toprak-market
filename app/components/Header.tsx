@@ -7,6 +7,8 @@ import {
 } from '@shopify/hydrogen';
 import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
+import {DISCOUNT_COLLECTION_HANDLE} from '~/lib/collectionOrder';
+import {ABOUT_LINKS, type HeaderCollection} from '~/lib/nav';
 import {usePendingMixIdByMerchandiseId} from '~/components/CartMain';
 import {groupLinesByMix} from '~/lib/soilMix';
 
@@ -84,20 +86,24 @@ export function Header({
 
       <div className="relative">
         {/* nav row */}
-        <div className="mx-auto grid max-w-[1560px] grid-cols-[1fr_auto_1fr] items-center px-6 py-4 md:px-12">
+        {/* Mobile is a two-item flex row (logo left, icons right); the desktop
+            grid centers the nav between them. The logo must not shrink — as a
+            grid/flex item it was being squeezed to a quarter of its width while
+            keeping its height, distorting the artwork. */}
+        <div className="mx-auto flex max-w-[1560px] items-center justify-between px-3 py-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-12">
           <NavLink
             prefetch="intent"
             to="/"
             end
             aria-label="Toprak Market"
-            className="flex items-center justify-self-start"
+            className="flex shrink-0 items-center justify-self-start"
           >
             <img
               src="/logo.webp"
               alt="Toprak Market"
               width="188"
               height="56"
-              className="h-14 w-auto"
+              className="h-8 w-auto max-w-none md:h-14"
               draggable={false}
             />
           </NavLink>
@@ -114,34 +120,140 @@ export function Header({
 const NAV_ITEM =
   'group relative pb-2 uppercase transition-opacity duration-300 hover:opacity-60';
 
+/** Shared with the desktop Kategoriler/Hakkımızda drawers (see PageLayout).
+    Display is left to the caller: the toggles need `inline-flex` to keep their
+    chevron on the same line. */
+const DRAWER_ITEM =
+  'group relative w-fit py-1.5 font-display text-[clamp(16px,2vw,21px)] font-semibold leading-snug transition-opacity hover:opacity-60';
+
+/**
+ * Burger menu. Mirrors the desktop navigation (Ana Sayfa / Kategoriler /
+ * Hakkımızda) in the same drawer typography; the two groups expand their list
+ * in place instead of navigating away, since mobile has no hover asides.
+ */
+function MobileMenu({
+  collections,
+  close,
+}: {
+  collections: HeaderCollection[];
+  close: () => void;
+}) {
+  const [openGroup, setOpenGroup] = useState<'categories' | 'about' | null>(
+    null,
+  );
+  const toggle = (group: 'categories' | 'about') =>
+    setOpenGroup((current) => (current === group ? null : group));
+
+  return (
+    <nav
+      className="flex flex-col items-start gap-1 pl-[12%]"
+      role="navigation"
+    >
+      <NavLink
+        to="/"
+        end
+        prefetch="intent"
+        onClick={close}
+        style={{'--i': 0} as React.CSSProperties}
+        className={`${DRAWER_ITEM} inline-block text-folia-ink`}
+      >
+        Ana Sayfa
+        <span className="nav-underline" aria-hidden />
+      </NavLink>
+
+      <button
+        type="button"
+        onClick={() => toggle('categories')}
+        aria-expanded={openGroup === 'categories'}
+        style={{'--i': 1} as React.CSSProperties}
+        className={`${DRAWER_ITEM} inline-flex items-center gap-2 text-folia-ink`}
+      >
+        Kategoriler
+        <Chevron open={openGroup === 'categories'} />
+      </button>
+      {openGroup === 'categories' && (
+        <ul className="mobile-submenu mb-2 flex flex-col gap-2 pl-4">
+          {collections.map((collection) => (
+            <li key={collection.id}>
+              <NavLink
+                to={`/collections/${collection.handle}`}
+                prefetch="intent"
+                onClick={close}
+                className={`font-sans text-[15px] transition-colors hover:text-folia-teal ${
+                  collection.handle === DISCOUNT_COLLECTION_HANDLE
+                    ? 'text-folia-terracotta-deep'
+                    : 'text-folia-ink'
+                }`}
+              >
+                {collection.title}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <button
+        type="button"
+        onClick={() => toggle('about')}
+        aria-expanded={openGroup === 'about'}
+        style={{'--i': 2} as React.CSSProperties}
+        className={`${DRAWER_ITEM} inline-flex items-center gap-2 text-folia-ink`}
+      >
+        Hakkımızda
+        <Chevron open={openGroup === 'about'} />
+      </button>
+      {openGroup === 'about' && (
+        <ul className="mobile-submenu flex flex-col gap-2 pl-4">
+          {ABOUT_LINKS.map(([label, to]) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                prefetch="intent"
+                onClick={close}
+                className="font-sans text-[15px] text-folia-ink transition-colors hover:text-folia-teal"
+              >
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+  );
+}
+
+function Chevron({open}: {open: boolean}) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+      className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 function NavUnderline() {
   return <span className="nav-underline" />;
 }
 
-export function HeaderMenu({viewport}: {viewport: Viewport}) {
+export function HeaderMenu({
+  viewport,
+  collections = [],
+}: {
+  viewport: Viewport;
+  collections?: HeaderCollection[];
+}) {
   const {close, open} = useAside();
 
   if (viewport === 'mobile') {
-    const mobileLinks: Array<[string, string]> = [
-      ['Ana Sayfa', '/'],
-      ['Kategoriler', '/collections'],
-      ['Hikayemiz', '/hakkimizda'],
-      ['İletişim', '/iletisim'],
-      ['SSS', '/sss'],
-      ['Blog', '/blogs'],
-    ];
-    return (
-      <nav
-        className="flex flex-col gap-5 p-6 font-sans text-base uppercase tracking-[0.08em]"
-        role="navigation"
-      >
-        {mobileLinks.map(([label, to]) => (
-          <NavLink key={to} end onClick={close} prefetch="intent" to={to}>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-    );
+    return <MobileMenu collections={collections} close={close} />;
   }
 
   return (
@@ -179,7 +291,7 @@ function HeaderCtas({
 }: Pick<HeaderProps, 'isLoggedIn' | 'cart'>) {
   return (
     <nav
-      className="flex items-center justify-self-end gap-1 md:gap-2"
+      className="flex items-center justify-self-end gap-0 md:gap-2"
       role="navigation"
     >
       <span className="mr-2 hidden items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.1em] lg:flex">

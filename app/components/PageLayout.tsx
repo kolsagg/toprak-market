@@ -7,6 +7,7 @@ import type {
 } from 'storefrontapi.generated';
 import {Aside, useAside} from '~/components/Aside';
 import {DISCOUNT_COLLECTION_HANDLE} from '~/lib/collectionOrder';
+import {ABOUT_LINKS, type HeaderCollection} from '~/lib/nav';
 import {Footer} from '~/components/Footer';
 // WhatsApp desteği şimdilik pasif — buton kaldırıldı (bkz. components/folia/WhatsAppButton.tsx).
 import {CookieConsent} from '~/components/folia/CookieConsent';
@@ -19,15 +20,7 @@ import {
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 
-export type HeaderCollection = {id: string; title: string; handle: string};
-
-// Shared curated nav used by the About aside and the empty search state.
-const ABOUT_LINKS: Array<[string, string]> = [
-  ['Hikayemiz', '/hakkimizda'],
-  ['İletişime Geç', '/iletisim'],
-  ['SSS', '/sss'],
-  ['Blog', '/blogs'],
-];
+export type {HeaderCollection} from '~/lib/nav';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -58,7 +51,7 @@ export function PageLayout({
       <RouteProgress />
       <CartAside cart={cart} />
       <SearchAside collections={headerCollections} />
-      <MobileMenuAside />
+      <MobileMenuAside collections={headerCollections} />
       <CategoriesAside collections={headerCollections} />
       <AboutAside />
       {header && (
@@ -316,10 +309,10 @@ function SearchEmptyState({
   );
 }
 
-function MobileMenuAside() {
+function MobileMenuAside({collections}: {collections: HeaderCollection[]}) {
   return (
     <Aside type="mobile" heading="MENÜ">
-      <HeaderMenu viewport="mobile" />
+      <HeaderMenu viewport="mobile" collections={collections} />
     </Aside>
   );
 }

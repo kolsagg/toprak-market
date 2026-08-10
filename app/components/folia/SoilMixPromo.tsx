@@ -1,6 +1,6 @@
 import {Link} from 'react-router';
 import {SOIL_MIX_HANDLE} from '~/lib/soilMix';
-import jarImage from '~/assets/kavanoz.png';
+import promoImage from '~/assets/toprak-karisimi.webp';
 
 const STEPS = [
   {title: 'Ana Torf', text: 'Temel yapıyı seç'},
@@ -9,7 +9,7 @@ const STEPS = [
 ];
 
 /**
- * Homepage feature band for the "Kendin Seç" mix builder. A layered-soil jar
+ * Homepage feature band for the "Kendin Seç" mix builder. A square promo
  * image (a rounded, shadowed card) sits beside a short pitch and a CTA to the
  * builder PDP. Static content — no loader data. Sits on the default page
  * background like the other product sections.
@@ -20,9 +20,9 @@ export function SoilMixPromo() {
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 px-6 py-16 md:grid-cols-[minmax(0,42%)_1fr] md:px-12 md:py-20">
         <div className="flex justify-center md:justify-start">
           <img
-            src={jarImage}
-            alt="Cam kavanozda katman katman toprak: ana torf, düzenleyici ve organik gübre"
-            className="aspect-[4/5] w-full max-w-[380px] rounded-2xl object-cover shadow-[0_24px_50px_-24px_rgba(34,32,24,0.45)]"
+            src={promoImage}
+            alt="Bez torbada hazır toprak karışımı: sen seç, biz karıştırıp gönderelim"
+            className="aspect-square w-full max-w-[380px] rounded-2xl object-cover shadow-[0_24px_50px_-24px_rgba(34,32,24,0.45)]"
             loading="lazy"
           />
         </div>

@@ -364,6 +364,9 @@ export default function Product() {
                 price={selectedVariant?.price}
                 compareAtPrice={selectedVariant?.compareAtPrice}
               />
+              <p className="mt-1 font-sans text-[12px] text-folia-mist">
+                KDV dahil
+              </p>
             </div>
           )}
 

@@ -144,6 +144,7 @@ export function ProductCard({
           </span>
         )}
       </div>
+      <p className="mt-0.5 font-sans text-[11px] text-folia-mist">KDV dahil</p>
     </div>
   );
 }

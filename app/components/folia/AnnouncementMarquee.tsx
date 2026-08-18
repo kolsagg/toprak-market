@@ -39,7 +39,7 @@ export function AnnouncementMarquee({
   return (
     <div className="overflow-hidden bg-[#181818] text-white/90">
       <div
-        className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-3 font-sans text-[12px] tracking-[0.16em]"
+        className="flex w-max animate-[folia-marquee_34s_linear_infinite] whitespace-nowrap py-2.5 font-sans text-[10px] tracking-[0.16em] md:py-3 md:text-[12px]"
         style={{animationDuration: marqueeDuration}}
       >
         {['a', 'b'].flatMap((side) =>

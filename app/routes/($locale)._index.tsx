@@ -18,7 +18,6 @@ import {
 } from '~/lib/collectionOrder';
 import {
   getHomeSections,
-  pickSections,
   type HomeSection,
 } from '~/lib/homeSections';
 import {
@@ -91,7 +90,7 @@ export default function Homepage() {
   const data = useLoaderData<typeof loader>();
   const rootData = useRouteLoaderData<RootLoader>('root');
   const sections = data.homeSections;
-  const heroes = pickSections(sections, 'hero');
+  const heroes = pickHeroes(sections);
   return (
     <div>
       <HeroSlider heroes={heroes} collection={data.featuredCollection} />
@@ -113,6 +112,15 @@ export default function Homepage() {
       </Reveal>
     </div>
   );
+}
+
+/**
+ * Hero slides are `home_section` entries whose type is `hero` — merchants also
+ * number extra slides (`hero2`, `hero3`, …) in admin, so accept the suffix
+ * instead of silently dropping every slide but the first.
+ */
+function pickHeroes(sections: HomeSection[]): HomeSection[] {
+  return sections.filter((s) => /^hero\d*$/.test(s.type));
 }
 
 // Shown behind the hero when the featured collection has no image of its own.
@@ -146,8 +154,9 @@ function HeroSlider({
 
   const go = (n: number) => setIndex(((n % count) + count) % count);
 
+  // svh on mobile so browser chrome doesn't overshoot the viewport.
   return (
-    <section className="relative min-h-[75vh] overflow-hidden bg-folia-teal">
+    <section className="relative min-h-[60svh] overflow-hidden bg-folia-teal md:min-h-[75vh]">
       {slides.map((s, i) => (
         <HeroSlide
           key={i}
@@ -158,23 +167,21 @@ function HeroSlider({
       ))}
 
       {count > 1 && (
-        <>
+        <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5">
           <HeroArrow dir="prev" onClick={() => go(index - 1)} />
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`${i + 1}. kampanya`}
+              onClick={() => go(i)}
+              className={`h-2 rounded-full transition-all ${
+                i === index ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+              }`}
+            />
+          ))}
           <HeroArrow dir="next" onClick={() => go(index + 1)} />
-          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2.5">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`${i + 1}. kampanya`}
-                onClick={() => go(i)}
-                className={`h-2 rounded-full transition-all ${
-                  i === index ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        </div>
       )}
     </section>
   );
@@ -206,10 +213,20 @@ function HeroSlide({
         active ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
+      {/* Mobile letterbox fill: a blurred cover copy of the same artwork fills
+          the space above/below the uncropped (object-contain) banner. Desktop
+          keeps the plain cover crop. */}
       <img
         src={image}
         alt=""
-        className="absolute inset-0 h-full w-full object-cover"
+        aria-hidden
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-[.6] md:hidden"
+        loading="eager"
+      />
+      <img
+        src={image}
+        alt=""
+        className="absolute inset-0 h-full w-full object-contain md:object-cover md:object-center"
         loading="eager"
       />
       <div
@@ -221,15 +238,15 @@ function HeroSlide({
         }}
       />
       <div className="relative z-10 mx-auto w-full max-w-[1560px] px-6 md:px-12">
-        <p className="mb-4 font-sans text-[14px] font-medium tracking-[0.32em] text-white">
+        <p className="mb-3 font-sans text-[12px] font-medium tracking-[0.32em] text-white md:mb-4 md:text-[14px]">
           {eyebrow}
         </p>
-        <h1 className="m-0 max-w-[760px] font-display text-[clamp(34px,4.4vw,60px)] font-semibold leading-[1.1] text-white text-pretty">
+        <h1 className="m-0 max-w-[760px] font-display text-[clamp(22px,4.4vw,60px)] font-semibold leading-[1.15] text-white text-pretty md:leading-[1.1]">
           {heading}
         </h1>
         <HeroCtaLink
           to={shopHref}
-          className="mt-9 inline-block pb-2 font-sans text-[14px] font-medium tracking-[0.18em] text-white"
+          className="mt-6 inline-block pb-2 font-sans text-[13px] font-medium tracking-[0.18em] text-white md:mt-9 md:text-[14px]"
         >
           {ctaLabel}
           <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -254,13 +271,11 @@ function HeroArrow({
       type="button"
       onClick={onClick}
       aria-label={dir === 'prev' ? 'Önceki kampanya' : 'Sonraki kampanya'}
-      className={`absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur transition hover:bg-white/35 ${
-        dir === 'prev' ? 'left-4 md:left-8' : 'right-4 md:right-8'
-      }`}
+      className="flex h-7 w-7 items-center justify-center text-white/60 transition hover:text-white"
     >
       <svg
-        width="18"
-        height="18"
+        width="14"
+        height="14"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

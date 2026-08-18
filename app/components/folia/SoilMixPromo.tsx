@@ -27,7 +27,7 @@ export function SoilMixPromo() {
           />
         </div>
 
-        <div className="order-first md:order-none">
+        <div>
           <p className="mb-4 font-sans text-[13px] font-medium tracking-[0.3em] text-folia-terracotta">
             SANA ÖZEL KARIŞIM
           </p>

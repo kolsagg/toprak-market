@@ -22,6 +22,12 @@ import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
+import {
+  GoogleTagManagerHead,
+  GoogleTagManagerLoader,
+  GoogleTagManagerNoscript,
+  GoogleTagEvents,
+} from '~/components/folia/GoogleTag';
 
 export type RootLoader = typeof loader;
 
@@ -206,6 +212,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
     <html lang="tr">
       <head>
         <meta charSet="utf-8" />
+        <GoogleTagManagerHead nonce={nonce} />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <link rel="stylesheet" href={tailwindCss}></link>
         <link rel="stylesheet" href={resetStyles}></link>
@@ -214,6 +221,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <Links />
       </head>
       <body className="font-sans text-folia-ink">
+        <GoogleTagManagerNoscript />
         {children}
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
@@ -235,6 +243,8 @@ export default function App() {
       shop={data.shop}
       consent={data.consent}
     >
+      <GoogleTagManagerLoader />
+      <GoogleTagEvents />
       <PageLayout {...data}>
         <Outlet />
       </PageLayout>

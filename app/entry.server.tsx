@@ -28,12 +28,30 @@ export default async function handleRequest(
     ],
     fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
     // Allow the default hero photo (Unsplash) used when no collection image set.
+    // Google tag (gtag.js) sends measurement pixels via img requests.
     imgSrc: [
       "'self'",
       'https://cdn.shopify.com',
       'https://images.unsplash.com',
+      'https://*.google-analytics.com',
+      'https://*.googletagmanager.com',
       'data:',
     ],
+    // Google tag scripts load after hydration (no nonce), so the domain must
+    // be allowed explicitly.
+    scriptSrc: [
+      "'self'",
+      'https://cdn.shopify.com',
+      'https://*.googletagmanager.com',
+    ],
+    connectSrc: [
+      "'self'",
+      'https://*.google-analytics.com',
+      'https://*.analytics.google.com',
+      'https://*.googletagmanager.com',
+    ],
+    // The GTM <noscript> fallback renders an iframe.
+    frameSrc: ["'self'", 'https://www.googletagmanager.com'],
   });
 
   const body = await renderToReadableStream(

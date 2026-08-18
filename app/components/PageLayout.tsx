@@ -9,7 +9,7 @@ import {Aside, useAside} from '~/components/Aside';
 import {DISCOUNT_COLLECTION_HANDLE} from '~/lib/collectionOrder';
 import {ABOUT_LINKS, type HeaderCollection} from '~/lib/nav';
 import {Footer} from '~/components/Footer';
-// WhatsApp desteği şimdilik pasif — buton kaldırıldı (bkz. components/folia/WhatsAppButton.tsx).
+import {WhatsAppButton} from '~/components/folia/WhatsAppButton';
 import {CookieConsent} from '~/components/folia/CookieConsent';
 import {RouteProgress} from '~/components/folia/RouteProgress';
 import {Header, HeaderMenu} from '~/components/Header';
@@ -68,6 +68,7 @@ export function PageLayout({
         header={header}
         publicStoreDomain={publicStoreDomain}
       />
+      <WhatsAppButton />
       <CookieConsent />
     </Aside.Provider>
   );

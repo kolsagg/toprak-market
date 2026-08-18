@@ -18,7 +18,7 @@ export default function MesafeliSatisSozlesmesi() {
         <ul>
           <li>Satıcı unvanı: {COMPANY.legalName}</li>
           <li>Adres: {COMPANY.address}</li>
-          <li>MERSİS: {COMPANY.mersis}</li>
+          <li>TCKN: {COMPANY.tckn}</li>
           <li>E-posta: {COMPANY.email}</li>
           <li>Telefon: {COMPANY.phone}</li>
         </ul>

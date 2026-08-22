@@ -1,0 +1,93 @@
+﻿# Varyantlı Ürünler
+
+Toplam: 89 ürün
+
+- Humus Pro Plus
+- Deniz Yosunu
+- Koyun Gübresi (Yanmış)
+- Solucan Gübresi
+- Tarım Kömürü
+- Meşe Odunu Külü
+- Bentonit
+- Sepiyolit
+- Vermikülit
+- Zeolit
+- Leonardit
+- Kalın Perlit (2.0–8.0 mm)
+- İnce Perlit (0.5–2.0 mm)
+- Beyaz Pomza (4–8 mm)
+- Kırmızı Pomza (4–8 mm)
+- Kırmızı "Lav" Pomza Kumu (0–4 mm)
+- Coco Husk Chips
+- Cocopeat Torfu
+- Turba Biomix Torf NPK 14-16-18 (0-10 mm)
+- Fibra Asidik Torf (pH 2.5-3.5)
+- Sphagnum Torf (0-15 mm)
+- Sphagnum Torf (0-30 mm)
+- Bahçe Yatağı Çiçeklik 140x35x30cm (140 Litre)
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 545 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 462 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 421 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 357 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 363 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 281 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 198 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 217 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 153 Litre
+- Modüler Yükseltilmiş Bahçe Yatağı (Sebze ve Çiçek) 108 Litre
+- Beyaz Pomza (Lav Taşı) 4-8mm
+- Sphagnum Ham Torf (0–5 mm)
+- Zeolit Granül (2-4mm)
+- Kosole – Organomineral Toprak Düzenleyici
+- Siyah Pomza (Lav Taşı) 8-16mm
+- Kırmızı Pomza (Lav Taşı) 8-16mm
+- Kırmızı Pomza (Lav Taşı) 4-8mm
+- Zeolit Toz (0-2mm)
+- Sepiyolit – Toprak Nem Dengeleyici ve Havalandırma Desteği
+- Bentonit (Sodyum) Yüksek Su Tutma Kapasiteli Doğal Toprak Düzenleyici
+- Leonardit (0–2 mm) Toprak Besleyici ve Yapı Güçlendirici
+- Toprak Reşarj - Toprağınızı Şarj Edin
+- Coco Fiber
+- Cocopeat (Hindistan Cevizi Torfu) Kullanıma Hazır
+- Tarım Perliti (1–6 mm) Kalın
+- Tarım Perliti (0.5–2 mm) İnce
+- Vermikülit (2–4 mm)
+- Vermikülit (0–2 mm)
+- Genel Saksı Toprağı – İç ve Dış Mekan Bitkileri için Doğal Karışım
+- Lotus ve Nilüfer Su Altı Toprağı
+- Sihirli Toprak – Genel Kullanıma Uygun Besleyici Karışım
+- Premium Bonsai Toprağı
+- Vampir Saksı Toprağı – Diatomitli Haşere Önleyici Toprak
+- Çiçek Açtıran Bitki Toprağı (2-3 Ay Tam Besin)
+- UFO Saksı Serisi | Seçilebilir Renk, Litre ve Bitki Türüne Özel Ücretsiz Toprak (2L/5L/10L)
+- Kozalak Tabaklı Bitki Saksısı 0.75L / 1.6L / 3L / 5.6L
+- Tripot Masa Üstü Dekoratif Saksı | Ücretsiz Kaktüs ve Sukulent Toprağı Dahil (0.70L/1.30L/2.25L)
+- Cornet İç ve Dış Mekan Büyük Saksı Modelleri - 4 Renk 4 Boy (12L / 25L / 50L / 85L)
+- Çeşme Serisi Dış Mekan Dekoratif Saksı | Renk ve Büyük Boy Litre Seçenekleri (28L / 70L / 130L)
+- Kale Tabaklı Bitki Saksısı 1.3L / 2.5L / 4.8L
+- Line Tabaklı Bitki Saksısı 1.1L / 2.2L / 5L / 10L
+- PLANTMIX® Yosun Giderici | Konsantre Alg Önleyici
+- Bio Azot Perliti | Organik Canlı Azot Kaynağı
+- Osmocote® Bloom 12-7-18+TE | 2-3 Ay Kontrollü Salınımlı - Çiçek Coşturan Gübre
+- Osmoform® Pre-Mix 18-9-13 + 2MgO + TE | 8-10 Hafta Yavaş Salınımlı - Toprak Üstü Serpme Gübre
+- Semillas Fitó Dayanıklı ve Düşük Bakımlı İthal Çim Tohumu (5 Tür)
+- Coco Fiber – Yüksek Lifli Coco Coir Mix
+- Peygamber Kılıcı Saksı Toprağı
+- Kalın Tarım Perliti 2.0–8.0 mm Tane Boyutu
+- İnce Tarım Perliti 0.5-2.0 mm Tane Boyutu
+- Yuka (Yucca) Bitkisi İçin Özel Toprak Karışımı
+- Lotus Çiçeği (Nilüfer) Su Altı Torf Karışımı
+- Çim Kürü - Eski Çimler için Serpme Kür Uygulaması 20 Kg
+- Vermikulit Toprak Düzenleyici (50 Litre)
+- Cocopeat, Kokopit, Hindistan Cevizi Torfu İthalat Ön Sipariş (60 Gün Termin)
+- MaxPeat İthal Yaban Mersini - Blueberry Torfu 15-30mm Kalibre pH 3,5-4,5
+- MaxPeat Sphagnum İthal Torf  7-30mm Kalibre pH 5,5-6,5 (Fabrika Teslim)
+- MaxPeat Sphagnum İthal Torf  0-30mm Kalibre pH 5,5-6,5 (Fabrika Teslim)
+- MaxPeat Sphagnum İthal Torf  0-15mm Kalibre pH 5,5-6,5 (Fabrika Teslim)
+- İnşaat Perliti Teknik Detaylar ve 130 Litre Ücretsiz Numune
+- Cocopeat Torfu (Kullanıma Hazır)
+- Humus Pro+ Organik Gübre
+- Cocoper Torf® Toprak Düzenleyici Gübreli Torf
+- Kalın Tarım Perliti 2.0-8.0mm (Köklendirici ve Toprak Düzenleyici)
+- İnce Tarım Perliti 0.5-2.0mm (Köklendirici ve Toprak Düzenleyici)
+- Perliverm® Solucan Gübreli Toprak Düzenleyici Perlit

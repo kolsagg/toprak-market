@@ -346,7 +346,7 @@ export default function Product() {
 
   return (
     <div>
-      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2 md:px-12">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-[minmax(0,42%)_1fr] md:gap-14 md:px-12">
         <div className="md:sticky md:top-[120px] md:self-start">
           <ProductGallery
             images={product.images.nodes}

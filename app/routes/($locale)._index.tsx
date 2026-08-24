@@ -199,11 +199,10 @@ function HeroSlide({
   const shopHref =
     section?.ctaUrl ||
     (collection ? `/collections/${collection.handle}` : '/collections/all');
-  const eyebrow = section?.eyebrow || 'TARIM VE BAHÇE ARTIK KOLAY';
-  const heading =
-    section?.heading ||
-    'Herkes için tarım ve bahçe, gezegen dostu bir şekilde.';
-  const ctaLabel = section?.ctaLabel || 'HEMEN ALIŞVERİŞ';
+  // Copy comes only from the metaobject — no static fallback, empty stays empty.
+  const eyebrow = section?.eyebrow ?? '';
+  const heading = section?.heading ?? '';
+  const ctaLabel = section?.ctaLabel ?? '';
   const image = section?.imageUrl || DEFAULT_HERO_IMAGE;
 
   return (
@@ -213,20 +212,19 @@ function HeroSlide({
         active ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
-      {/* Mobile letterbox fill: a blurred cover copy of the same artwork fills
-          the space above/below the uncropped (object-contain) banner. Desktop
-          keeps the plain cover crop. */}
+      {/* Letterbox fill: a blurred cover copy of the same artwork fills any
+          space left around the uncropped (object-contain) banner. */}
       <img
         src={image}
         alt=""
         aria-hidden
-        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-[.6] md:hidden"
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl brightness-[.6]"
         loading="eager"
       />
       <img
         src={image}
         alt=""
-        className="absolute inset-0 h-full w-full object-contain md:object-cover md:object-center"
+        className="absolute inset-0 h-full w-full object-contain"
         loading="eager"
       />
       <div
@@ -238,22 +236,28 @@ function HeroSlide({
         }}
       />
       <div className="relative z-10 mx-auto w-full max-w-[1560px] px-6 md:px-12">
-        <p className="mb-3 font-sans text-[12px] font-medium tracking-[0.32em] text-white md:mb-4 md:text-[14px]">
-          {eyebrow}
-        </p>
-        <h1 className="m-0 max-w-[760px] font-display text-[clamp(22px,4.4vw,60px)] font-semibold leading-[1.15] text-white text-pretty md:leading-[1.1]">
-          {heading}
-        </h1>
-        <HeroCtaLink
-          to={shopHref}
-          className="mt-6 inline-block pb-2 font-sans text-[13px] font-medium tracking-[0.18em] text-white md:mt-9 md:text-[14px]"
-        >
-          {ctaLabel}
-          <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">
-            <line x1="0" y1="7" x2="22" y2="7" />
-            <path d="M16 2 L22 7 L16 12" />
-          </svg>
-        </HeroCtaLink>
+        {eyebrow && (
+          <p className="mb-3 font-sans text-[12px] font-medium tracking-[0.32em] text-white md:mb-4 md:text-[14px]">
+            {eyebrow}
+          </p>
+        )}
+        {heading && (
+          <h1 className="m-0 max-w-[760px] font-display text-[clamp(22px,4.4vw,60px)] font-semibold leading-[1.15] text-white text-pretty md:leading-[1.1]">
+            {heading}
+          </h1>
+        )}
+        {ctaLabel && (
+          <HeroCtaLink
+            to={shopHref}
+            className="mt-6 inline-block pb-2 font-sans text-[13px] font-medium tracking-[0.18em] text-white md:mt-9 md:text-[14px]"
+          >
+            {ctaLabel}
+            <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <line x1="0" y1="7" x2="22" y2="7" />
+              <path d="M16 2 L22 7 L16 12" />
+            </svg>
+          </HeroCtaLink>
+        )}
       </div>
     </div>
   );

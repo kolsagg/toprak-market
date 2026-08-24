@@ -294,10 +294,6 @@ function HeaderCtas({
       className="flex items-center justify-self-end gap-0 md:gap-2"
       role="navigation"
     >
-      <span className="mr-2 hidden items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.1em] lg:flex">
-        <GlobeIcon />
-        TÜRKİYE (TRY ₺)
-      </span>
       <SearchToggle />
       <NavLink
         prefetch="intent"
@@ -322,6 +318,21 @@ function HeaderCtas({
         </Suspense>
       </NavLink>
       <CartToggle cart={cart} />
+      <Suspense fallback={null}>
+        <Await resolve={isLoggedIn} errorElement={null}>
+          {(loggedIn) =>
+            loggedIn ? null : (
+              <NavLink
+                prefetch="intent"
+                to="/account/login"
+                className="folia-shine ml-2 hidden h-9 items-center rounded-full border border-current px-4 font-sans text-[11px] font-semibold tracking-[0.1em] whitespace-nowrap transition-colors duration-300 hover:border-folia-teal hover:bg-folia-teal hover:text-white md:flex"
+              >
+                ÜYE OL
+              </NavLink>
+            )
+          }
+        </Await>
+      </Suspense>
       <HeaderMenuMobileToggle />
     </nav>
   );
@@ -422,16 +433,6 @@ function CartBanner() {
     plainLines.reduce((sum, line) => sum + (line.quantity ?? 0), 0);
 
   return <CartBadge count={count} />;
-}
-
-function GlobeIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="12" cy="12" r="9" />
-      <line x1="3" y1="12" x2="21" y2="12" />
-      <path d="M12 3 C 8 7, 8 17, 12 21 C 16 17, 16 7, 12 3 Z" />
-    </svg>
-  );
 }
 
 function UserIcon() {

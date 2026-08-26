@@ -34,17 +34,10 @@ sağlayıcı aktif.
 ## 🟠 PROD'DA DEĞİŞTİRİLECEK
 
 ### 5. Şirket bilgileri — `app/lib/company.ts`
-Köşeli parantezli **placeholder'lar yasal olarak zorunlu** (Mesafeli Satış
-Sözleşmesi, Ön Bilgilendirme). Doldurulmadan yayına çıkma:
-
-- `legalName` — `[Toprak Market Bitki ve Bahçe Ürünleri Ticaret A.Ş.]`
-- `address` — `[Mahalle, Cadde No, İlçe / İl]`
-- `mersis` — `[MERSİS No]`
-- `taxOffice` — `[Vergi Dairesi]`
-- `taxNo` — `[Vergi No]`
-- `returnAddress` — `[İade adresi]`
-
-Bu dosya tek kaynak; yasal sayfalar ve `/iletisim` buradan okuyor.
+✅ Tüm alanlar dolu (2026-08-26): şahıs şirketi — `legalName`, `address`,
+`tckn` (MERSİS yerine), `taxOffice`, `taxNo`, `email`, `phone`,
+`returnAddress`, `deliveryWindow`. Bu dosya tek kaynak; yasal sayfalar ve
+`/iletisim` buradan okuyor.
 
 ### 6. Logo görseli
 Marka adı kod genelinde `Toprak Market` olarak değiştirildi (meta başlıkları,

@@ -44,7 +44,7 @@ ayarlanır (sabit ~45 px/sn); kaç madde eklersen ekle hız değişmez.
 
 | position | message |
 |---|---|
-| 1 | Türkiye geneli 1–3 iş günü içinde hızlı teslimat |
+| 1 | Türkiye geneli 3–5 iş günü içinde hızlı teslimat |
 | 2 | Tüm siparişlerde kargo ücretsiz |
 | 3 | Toptan safran ve safran soğanı tedariği için bize ulaşın |
 | 4 | Uluslararası sertifikalı üretim kalitesi |
@@ -91,7 +91,7 @@ her biri bir slide olur (position ile sıralanır); oklar + noktalar çıkar ve
 | position | heading | body |
 |---|---|---|
 | 1 | Doğrudan Üreticiden | Toprak, gübre ve tohumu aracısız; en taze haliyle, en uygun fiyatla tedarik ediyoruz. |
-| 2 | Hızlı ve Güvenli Teslimat | Siparişlerin özenle paketlenip Türkiye genelinde 1–3 iş günü içinde kapına ulaşır. |
+| 2 | Hızlı ve Güvenli Teslimat | Siparişlerin özenle paketlenip Türkiye genelinde 3–5 iş günü içinde kapına ulaşır. |
 | 3 | Uzman Desteği | Ürün seçimi ve kullanımında telefon ya da e-posta ile uzman ekibimiz her zaman yanında. |
 
 > Ana sayfada 3 kart gösterilir; istersen 4. kartı `Uluslararası Kalite` /
@@ -116,7 +116,7 @@ Her soru **ayrı bir entry**.
 
 | position | question | answer |
 |---|---|---|
-| 1 | Ürünlerim nasıl paketlenip gönderiliyor? | Her ürün, taşıma sırasında zarar görmemesi için özenle paketlenir; siparişler 1–3 iş günü içinde kargoya verilir. |
+| 1 | Ürünlerim nasıl paketlenip gönderiliyor? | Her ürün, taşıma sırasında zarar görmemesi için özenle paketlenir; siparişler 3–5 iş günü içinde kargoya verilir. |
 | 2 | Toptan safran / safran soğanı alımı yapıyor musunuz? | Evet. Üretici, restoran ve ihracat firmalarına yönelik toptan tedarik sağlıyoruz; fiyat ve stok için telefon veya e-posta ile bize ulaşın. |
 | 3 | Hangi bölgelere teslimat yapıyorsunuz? | Türkiye genelinde teslimat yapıyoruz ve tüm siparişlerde kargo ücretsizdir. |
 | 4 | Ürün kullanımı konusunda destek alabilir miyim? | Evet. Her siparişe ücretsiz kullanım rehberi ekliyoruz ve uzmanlarımıza telefon ya da e-posta ile ulaşabilirsin. |

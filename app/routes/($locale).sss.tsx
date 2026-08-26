@@ -15,7 +15,7 @@ export async function loader({context}: Route.LoaderArgs) {
 const FAQS_FALLBACK: Faq[] = [
   {
     q: 'Ürünlerim nasıl paketlenip gönderiliyor?',
-    a: 'Her ürün, taşıma sırasında zarar görmemesi için özel olarak tasarlanmış kutularda, sağlam şekilde paketlenerek gönderilir. Siparişler 1–3 iş günü içinde kargoya verilir.',
+    a: 'Her ürün, taşıma sırasında zarar görmemesi için özel olarak tasarlanmış kutularda, sağlam şekilde paketlenerek gönderilir. Siparişler 3–5 iş günü içinde kargoya verilir.',
   },
   {
     q: 'Ürünüm hasarlı gelirse ne yapmalıyım?',

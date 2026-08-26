@@ -414,7 +414,7 @@ export default function Product() {
 
           <ul className="mt-8 grid gap-2 border-t border-neutral-100 py-5 font-sans text-[14px] text-folia-mist">
             <li>🌱 En iyi yetiştiricilerden, özenle paketlenir</li>
-            <li>🚚 1–3 gün içinde teslimat · tüm siparişlerde ücretsiz kargo</li>
+            <li>🚚 3–5 iş günü içinde teslimat · tüm siparişlerde ücretsiz kargo</li>
             <li>↩️ 14 gün içinde koşulsuz cayma hakkı</li>
           </ul>
 
@@ -434,7 +434,7 @@ export default function Product() {
             ) : null}
             <ProductAccordion title="Kargo & İade">
               <p>
-                Siparişler 1–3 iş günü içinde kargoya verilir; tüm
+                Siparişler 3–5 iş günü içinde kargoya verilir; tüm
                 siparişlerde kargo ücretsizdir. Ürünler özel korumalı
                 ambalajla gönderilir.
               </p>

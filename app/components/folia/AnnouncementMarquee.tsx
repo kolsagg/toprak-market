@@ -2,7 +2,7 @@
 const ANNOUNCEMENTS_FALLBACK = [
   'TÜM SİPARİŞLERDE ÜCRETSİZ KARGO',
   '4.97 / 5 PUAN',
-  '1–3 GÜN İÇİNDE TESLİMAT',
+  '3–5 İŞ GÜNÜ İÇİNDE TESLİMAT',
 ];
 
 export function AnnouncementMarquee({

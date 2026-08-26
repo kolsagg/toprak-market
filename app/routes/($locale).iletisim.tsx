@@ -27,7 +27,7 @@ export default function Iletisim() {
             Adres
           </p>
           <p className="font-sans text-[15px] text-neutral-700">
-            {COMPANY.brand} · Türkiye
+            {COMPANY.address}
           </p>
         </div>
       </div>

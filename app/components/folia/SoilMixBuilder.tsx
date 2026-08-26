@@ -465,7 +465,7 @@ function LitreSelect({
       <button
         ref={triggerRef}
         type="button"
-        aria-label={`${productTitle} litre seçimi`}
+        aria-label={`${productTitle} miktar seçimi`}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -565,7 +565,7 @@ function LitreSelect({
   );
 }
 
-/** Prefers the `Litre` option value, falls back to the variant title. */
+/** Prefers the `Miktar` option value, falls back to the variant title. */
 function litreLabel(variant: SoilMixVariant): string {
   const litre = variant.selectedOptions.find(
     (option) => option.name === SOIL_MIX_OPTION_NAME,

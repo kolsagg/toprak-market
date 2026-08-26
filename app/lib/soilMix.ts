@@ -23,8 +23,8 @@ export function mixLabel(mixId: string): string {
   return `Kendin Seç #${mixId}`;
 }
 
-/** The variant option that carries the litre amount. */
-export const SOIL_MIX_OPTION_NAME = 'Litre';
+/** The variant option that carries the amount (litre, g or kg). */
+export const SOIL_MIX_OPTION_NAME = 'Miktar';
 
 /**
  * Role of the parent product's own variant, added once per mix as a real cart

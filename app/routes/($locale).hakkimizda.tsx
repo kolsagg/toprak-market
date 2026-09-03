@@ -5,27 +5,27 @@ export const meta = () => [{title: 'Toprak Market | Hakkımızda'}];
 
 const VALUES: Array<[title: string, body: string]> = [
   [
-    'Köklü Tecrübe',
-    'Babadan kalan, nesilden nesile aktarılan bir tarım bilgisiyle üretim yapıyoruz.',
+    'Uzmanlık',
+    'Biz sadece satıcı değiliz, üreticiyiz. Hangi bitkinin hangi toprağı sevdiğini biliyoruz.',
   ],
   [
-    'Modern Tarım Teknikleri',
-    '2006’dan bu yana verim ve kaliteyi merkeze alan bir üretim yapısı kurduk.',
+    'Çeşit',
+    '10 litre hobi boyundan 200 m²’lik bahçe paketlerine kadar 100’den fazla ürün.',
   ],
   [
-    'Uluslararası Kalite',
-    'Uluslararası sertifikalarla, global kalite standartlarına uygun üretim ve ticaret.',
+    'Güven',
+    'Tüm ürünler faturalı, garantili. WhatsApp destek hattımızdan ekim dikim tavsiyesi alabilirsiniz.',
   ],
   [
-    'Güvenilir Tedarik',
-    'Üretimden ihracata; restoran, yatırımcı ve ihracat firmalarına sürdürülebilir çözümler.',
+    'Hız ve Kargo',
+    'Saat 14:00’e kadar verilen siparişler aynı gün kargoda. Üstelik kargo bedava.',
   ],
 ];
 
 const STATS: Array<[value: string, label: string]> = [
-  ['2006', 'mantar üretiminden bu yana tecrübe'],
-  ['Safran', 'üretim ve toptan ticaret uzmanlığı'],
-  ['Uluslararası', 'sertifikalı kalite standardı'],
+  ['81 il', 'Türkiye’nin her yerine teslimat'],
+  ['100+', 'denenmiş, analiz edilmiş ürün'],
+  ['14:00', 'öncesi siparişler aynı gün kargoda'],
 ];
 
 export default function Hakkimizda() {
@@ -43,16 +43,16 @@ export default function Hakkimizda() {
             Hakkımızda
           </h1>
           <p className="mt-3 max-w-[560px] font-sans text-[15px] leading-relaxed md:text-[17px]">
-            Elma bahçelerinden safran tarlalarına — kuşaklardır süren bir tarım
-            hikâyesi.
+            Toprağa gönül vermiş bir ekibin projesi — Denizli’den Türkiye’nin
+            81 iline.
           </p>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-[1320px] items-center gap-10 px-6 py-16 md:grid-cols-2 md:px-12">
         <img
-          src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80"
-          alt="Safran ve baharat çeşitleri"
+          src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1200&q=80"
+          alt="Toprağa fide diken eller"
           className="aspect-[4/5] w-full object-cover"
         />
         <div>
@@ -60,22 +60,19 @@ export default function Hakkimizda() {
             Hikayemiz
           </h2>
           <p className="mt-5 font-sans text-[15px] leading-relaxed text-folia-ink">
-            {COMPANY.brand}, elma ve kiraz üretimiyle başlayan tarımsal
-            yolculuğunu, değişen iklim koşulları ve küresel ısınmanın etkisiyle
-            alternatif ürünlere yönelerek sürdürdü. 2006 yılından itibaren mantar
-            üretimine geçerek üretim tecrübesini modern tarım teknikleriyle verim
-            ve kalite odaklı bir yapıya taşıdı.
+            {COMPANY.brand}, 3A Tarım çatısı altında, toprağa gönül vermiş bir
+            ekibin projesidir. Merkezimiz Denizli’de olsa da, Türkiye’nin 81
+            iline — tohumun umutla buluştuğu her yere — hizmet veriyoruz.
           </p>
           <p className="mt-4 font-sans text-[15px] leading-relaxed text-folia-ink">
-            Bu, babadan kalan ve nesilden nesile aktarılan köklü bir meslek. Son
-            yıllarda safran ve safran soğanı (çorun) üretimi ile toptan safran
-            ticaretinde uzmanlaştık; hem üretim hem tedarik süreçlerini
-            profesyonel şekilde yönetiyoruz.
+            Yola çıkış amacımız basitti: Türkiye’de herkes, balkonunda domates
+            yetiştirebilsin, salonunda orkide açtırabilsin.
           </p>
           <p className="mt-4 font-sans text-[15px] leading-relaxed text-folia-ink">
-            Uluslararası sertifikalarımızla, doğadan gelen bu değerli ürünü en
-            saf ve en kaliteli haliyle üreticilere, restoranlara, yatırımcılara
-            ve ihracat firmalarına ulaştırmayı hedefliyoruz.
+            Piyasadaki standart, kalitesiz toprakların bitki ölümlerine neden
+            olduğunu gördük ve Türkiye’nin en iyi toprak üreticileriyle
+            anlaştık. Bugün sitemizde bulacağınız her ürün denenmiş, analiz
+            edilmiş ve bitki dostu olduğu kanıtlanmış ürünlerdir.
           </p>
         </div>
       </section>
@@ -83,7 +80,7 @@ export default function Hakkimizda() {
       <section className="bg-folia-teal/5 py-16">
         <div className="mx-auto max-w-[1320px] px-6 md:px-12">
           <h2 className="mb-10 text-center font-display text-[clamp(24px,3vw,36px)] font-semibold">
-            Değerlerimiz
+            Neden {COMPANY.brand}?
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map(([title, body]) => (
@@ -115,8 +112,12 @@ export default function Hakkimizda() {
 
       <section className="border-t border-neutral-200 py-16 text-center">
         <h2 className="font-display text-[clamp(22px,2.8vw,32px)] font-semibold">
-          Safranın en saf haliyle tanışın
+          Doğru toprak {COMPANY.brand}’te
         </h2>
+        <p className="mx-auto mt-4 max-w-[560px] px-6 font-sans text-[15px] leading-relaxed text-folia-ink">
+          İster ilk defa kaktüs alan bir hobi sever olun, ister profesyonel bir
+          sera sahibi.
+        </p>
         <div className="mt-7 flex flex-wrap justify-center gap-4">
           <Link
             to="/collections/all"

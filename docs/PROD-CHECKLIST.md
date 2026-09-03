@@ -41,9 +41,8 @@ sağlayıcı aktif.
 
 ### 6. Logo görseli
 Marka adı kod genelinde `Toprak Market` olarak değiştirildi (meta başlıkları,
-footer telifi, header `alt`/`aria-label`, `company.ts`). **`public/logo.webp`
-hâlâ eski logo** — yeni marka logosuyla değiştir (aynı dosya adı, aynı ~56px
-yükseklik oranı). Favicon `public/favicon.png` de aynı şekilde.
+footer telifi, header `alt`/`aria-label`, `company.ts`). ✅ `public/logo.webp` ve
+`public/favicon.png` yeni markayla değiştirildi (2026-09-03).
 
 ### 7. Shopify mağaza adı
 Settings > General > Store name → `Toprak Market`. Sipariş e-postaları,
@@ -90,8 +89,8 @@ Sayısal olmalı ya da hiç olmamalı. UUID ise PerfKit her sayfada
 Türkiye market + kargo bölgesi aktif. Eksikse tüm ürünler "Stokta Yok".
 
 ### 14. Newsletter formu
-Footer formunun backend'i **bağlı değil** (`docs/FOLIA-SETUP.md` #3). Ya bir
-sağlayıcıya bağla ya da yayından önce gizle — çalışmayan form kötü izlenim.
+✅ Footer'daki backend'siz form kaldırıldı (2026-09-03). Bülten istenirse
+`Footer.tsx`'e bir sağlayıcıya bağlı olarak geri eklenir.
 
 ### 15. WhatsApp butonu
 `folia/WhatsAppButton.tsx` duruyor ama `PageLayout` render etmiyor. Açılacak mı,

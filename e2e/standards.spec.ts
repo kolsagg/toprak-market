@@ -88,13 +88,6 @@ test.describe('Form fields (iOS 16px no-zoom)', () => {
     await page.addInitScript(SUPPRESS_CONSENT);
   });
 
-  test('newsletter email input is >=16px', async ({page}) => {
-    await page.goto('/');
-    const email = page.locator('footer input[type="email"]');
-    await email.scrollIntoViewIfNeeded();
-    await expectInputFont(email, 'newsletter email');
-  });
-
   test('collection sort select is >=16px', async ({page}) => {
     await page.goto('/collections/all');
     await expectInputFont(page.getByRole('combobox'), 'sort select');

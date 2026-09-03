@@ -47,11 +47,10 @@ export function Footer({
         {(footer) => (
           <footer className="border-t border-neutral-100 bg-white">
             <div className="mx-auto max-w-[1320px] px-6 py-16 md:px-12">
-              <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 md:gap-x-12">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-3 md:gap-x-12">
                 <FooterColumn title="Mağaza" links={SHOP_LINKS} />
                 <FooterColumn title="Keşfet" links={EXPLORE_LINKS} />
                 <FooterColumn title="Daha Fazla" links={MORE_LINKS} />
-                <NewsletterColumn />
               </div>
 
               <div className="mt-14 flex flex-col gap-8 border-t border-neutral-100 pt-8 md:flex-row md:items-end md:justify-between">
@@ -116,39 +115,6 @@ function FooterColumn({title, links}: {title: string; links: FooterLink[]}) {
           ),
         )}
       </div>
-    </div>
-  );
-}
-
-function NewsletterColumn() {
-  return (
-    <div>
-      <p className="font-sans text-[12px] font-semibold tracking-[0.2em] text-neutral-400 uppercase">
-        Özel Avantajlar
-      </p>
-      {/* TODO(P1): wire to Shopify customer marketing consent with KVKK notice. */}
-      <form
-        className="mt-8 flex max-w-[330px] items-center border-b border-neutral-300 pb-2"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <input
-          type="email"
-          required
-          placeholder="E-posta adresin"
-          aria-label="E-posta adresi"
-          className="flex-1 bg-transparent font-sans text-base text-neutral-800 outline-none"
-        />
-        <button type="submit" aria-label="Abone ol" className="text-neutral-700">
-          <svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <line x1="0" y1="7" x2="22" y2="7" />
-            <path d="M16 2 L22 7 L16 12" />
-          </svg>
-        </button>
-      </form>
-      <p className="mt-4 max-w-[330px] font-sans text-[13px] leading-relaxed text-neutral-400">
-        Ücretsiz üyeliğimize katıl; özel fırsatlar, yeni ürünler ve
-        etkinliklerden ilk sen haberdar ol.
-      </p>
     </div>
   );
 }

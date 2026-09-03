@@ -2,9 +2,9 @@ import {COMPANY} from '~/lib/company';
 
 /**
  * Floating WhatsApp support button (TR market convention).
- * Number comes from COMPANY.phone (digits only for wa.me).
+ * Number comes from COMPANY.whatsapp (wa.me format).
  */
-const WHATSAPP_NUMBER = COMPANY.phone.replace(/\D/g, '');
+const WHATSAPP_NUMBER = COMPANY.whatsapp;
 const PREFILL = 'Merhaba, ürün seçiminde yardım alabilir miyim?';
 
 export function WhatsAppButton() {

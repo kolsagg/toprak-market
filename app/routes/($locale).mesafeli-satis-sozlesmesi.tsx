@@ -35,8 +35,10 @@ export default function MesafeliSatisSozlesmesi() {
         <p>
           Ürünlerin cinsi, adedi ve vergiler dâhil satış fiyatı sipariş
           özetinde ve Alıcı’ya iletilen sipariş onayı e-postasında yer alır.
-          Siparişler ödemenin onaylanmasını takiben {COMPANY.deliveryWindow}{' '}
-          içinde kargoya verilir; teslimat süresi her hâlükârda 30 günü aşamaz.
+          Saat {COMPANY.sameDayCutoff}’e kadar verilen siparişler aynı gün,
+          sonrasındakiler bir sonraki iş günü kargoya verilir; teslimat
+          genellikle {COMPANY.deliveryWindow} sürer ve her hâlükârda 30 günü
+          aşamaz.
           {' '}Tüm siparişlerde kargo ücretsizdir.
         </p>
         <p>

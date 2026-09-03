@@ -34,14 +34,11 @@ test.describe('Folia storefront', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Toprak Market/);
 
-    // Hero heading text is metaobject-driven (merchant-editable), so assert on
-    // its structure (the page's single h1) rather than a hardcoded string.
+    // The hero is image-only (merchant left the heading empty) and the USP /
+    // testimonial sections are metaobject-driven, so assert on the one home
+    // heading that lives in code: the soil-mix promo.
     await expect(
-      page.getByRole('heading', {level: 1}).first(),
-    ).toBeVisible();
-    await expect(page.getByRole('heading', {name: 'Neden Biz?'})).toBeVisible();
-    await expect(
-      page.getByRole('heading', {name: 'Müşterilerimiz Ne Diyor?'}),
+      page.getByRole('heading', {name: 'Toprağını Kendin Seç'}),
     ).toBeVisible();
 
     expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
@@ -50,8 +47,7 @@ test.describe('Folia storefront', () => {
   test('Folia fonts (Quicksand + Jost) are applied', async ({page}) => {
     await page.goto('/');
     const heroFont = await page
-      .getByRole('heading', {level: 1})
-      .first()
+      .getByRole('heading', {name: 'Toprağını Kendin Seç'})
       .evaluate((el) => getComputedStyle(el).fontFamily);
     expect(heroFont).toContain('Quicksand');
 

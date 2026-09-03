@@ -16,5 +16,6 @@ export const COMPANY = {
   returnAddress: 'Selimpaşa Mah. 6047 Sokak No:1 Silivri / İstanbul',
   website: 'toprakmarket.com',
   deliveryWindow: '3–5 iş günü',
+  sameDayCutoff: '14:00', // bu saate kadar verilen siparişler aynı gün kargoya verilir
   withdrawalDays: 14,
 } as const;

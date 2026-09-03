@@ -9,8 +9,10 @@ export default function KargoVeIade() {
     <LegalPage title="Kargo ve İade" updatedAt="2 Temmuz 2026">
       <LegalSection title="Teslimat">
         <p>
-          Siparişler ödemenin onaylanmasını takiben {COMPANY.deliveryWindow}{' '}
-          içinde kargoya verilir. Türkiye genelinde teslimat yapıyoruz.
+          Saat {COMPANY.sameDayCutoff}’e kadar verilen siparişler aynı gün,
+          sonrasındakiler bir sonraki iş günü kargoya verilir. Teslimat
+          genellikle {COMPANY.deliveryWindow} sürer. Türkiye genelinde
+          teslimat yapıyoruz.
           Ürünler, taşıma sırasında zarar görmemesi için özenle paketlenerek
           gönderilir.
         </p>

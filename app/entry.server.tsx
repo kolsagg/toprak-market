@@ -35,6 +35,9 @@ export default async function handleRequest(
       'https://images.unsplash.com',
       'https://*.google-analytics.com',
       'https://*.googletagmanager.com',
+      'https://*.googlesyndication.com',
+      'https://*.google.com',
+      'https://*.doubleclick.net',
       'data:',
     ],
     // Google tag scripts load after hydration (no nonce), so the domain must
@@ -44,11 +47,16 @@ export default async function handleRequest(
       'https://cdn.shopify.com',
       'https://*.googletagmanager.com',
     ],
+    // The GTM container also fires a Google Ads tag (AW-…): conversion pings go
+    // to googlesyndication / google.com / doubleclick.
     connectSrc: [
       "'self'",
       'https://*.google-analytics.com',
       'https://*.analytics.google.com',
       'https://*.googletagmanager.com',
+      'https://*.googlesyndication.com',
+      'https://*.google.com',
+      'https://*.doubleclick.net',
     ],
     // The GTM <noscript> fallback renders an iframe.
     frameSrc: ["'self'", 'https://www.googletagmanager.com'],

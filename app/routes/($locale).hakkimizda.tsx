@@ -18,14 +18,14 @@ const VALUES: Array<[title: string, body: string]> = [
   ],
   [
     'Hız ve Kargo',
-    'Saat 14:00’e kadar verilen siparişler aynı gün kargoda. Üstelik kargo bedava.',
+    `Saat ${COMPANY.sameDayCutoff}’e kadar verilen siparişler aynı gün kargoda. Üstelik kargo bedava.`,
   ],
 ];
 
 const STATS: Array<[value: string, label: string]> = [
   ['81 il', 'Türkiye’nin her yerine teslimat'],
   ['100+', 'denenmiş, analiz edilmiş ürün'],
-  ['14:00', 'öncesi siparişler aynı gün kargoda'],
+  [COMPANY.sameDayCutoff, 'öncesi siparişler aynı gün kargoda'],
 ];
 
 export default function Hakkimizda() {

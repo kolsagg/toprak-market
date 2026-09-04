@@ -38,7 +38,10 @@ export default async function handleRequest(
       'https://pagead2.googlesyndication.com',
       'https://www.google.com',
       'https://www.google.com.tr',
-      'https://googleads.g.doubleclick.net',
+      'https://google.com',
+      'https://*.g.doubleclick.net',
+      'https://www.googleadservices.com',
+      'https://*.merchant-center-analytics.goog',
       'data:',
     ],
     // Google tag scripts load after hydration (no nonce), so the domain must
@@ -47,6 +50,10 @@ export default async function handleRequest(
       "'self'",
       'https://cdn.shopify.com',
       'https://*.googletagmanager.com',
+      'https://www.googleadservices.com',
+      'https://www.google.com',
+      'https://pagead2.googlesyndication.com',
+      'https://googleads.g.doubleclick.net',
     ],
     // The GTM container also fires a Google Ads tag (AW-…): conversion pings go
     // to googlesyndication / google.com / doubleclick.
@@ -58,7 +65,11 @@ export default async function handleRequest(
       'https://pagead2.googlesyndication.com',
       'https://www.google.com',
       'https://www.google.com.tr',
-      'https://googleads.g.doubleclick.net',
+      'https://google.com',
+      'https://*.g.doubleclick.net',
+      'https://ad.doubleclick.net',
+      'https://www.googleadservices.com',
+      'https://*.merchant-center-analytics.goog',
     ],
     // The GTM <noscript> fallback renders an iframe.
     frameSrc: ["'self'", 'https://www.googletagmanager.com'],

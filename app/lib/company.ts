@@ -9,7 +9,7 @@ export const COMPANY = {
   address: 'İncilipınar Mahallesi 1221/1 Sokak No:6 Daire:1 Pamukkale / Denizli',
   email: 'info@toprakmarket.com',
   phone: '0850 303 55 81',
-  whatsapp: '905326993520', // wa.me formatı: ülke kodu + numara, başında 0 yok
+  whatsapp: '908503035581', // wa.me formatı: ülke kodu + numara, başında 0 yok
   tckn: '13711415766',
   taxOffice: 'Pamukkale',
   taxNo: '13711415766', // şahıs şirketi: vergi no = TCKN

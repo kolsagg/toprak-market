@@ -6,7 +6,7 @@ export const meta = () => [{title: 'Toprak Market | Mesafeli Satış Sözleşmes
 
 export default function MesafeliSatisSozlesmesi() {
   return (
-    <LegalPage title="Mesafeli Satış Sözleşmesi" updatedAt="2 Temmuz 2026">
+    <LegalPage title="Mesafeli Satış Sözleşmesi" updatedAt="17 Eylül 2026">
       <LegalSection title="1. Taraflar">
         <p>
           İşbu Mesafeli Satış Sözleşmesi (“Sözleşme”); bir tarafta{' '}
@@ -54,7 +54,7 @@ export default function MesafeliSatisSozlesmesi() {
           {COMPANY.withdrawalDays} gün içinde hiçbir gerekçe göstermeksizin
           cayma hakkını kullanabilir. Cayma bildirimi {COMPANY.email} adresine
           yazılı olarak iletilir. Cayma hakkının kullanılması hâlinde ürün, iade
-          talimatlarına uygun şekilde {COMPANY.returnAddress} adresine
+          talimatlarına uygun şekilde {COMPANY.address} adresine
           gönderilir; ödemeler bildirimin ulaşmasından itibaren 14 gün içinde
           iade edilir. Detaylı süreç için{' '}
           <Link to="/kargo-ve-iade">Kargo ve İade</Link> sayfasına bakınız.
@@ -71,6 +71,7 @@ export default function MesafeliSatisSozlesmesi() {
           dışındadır.
         </p>
       </LegalSection>
+
       <LegalSection title="6. Uyuşmazlık">
         <p>
           İşbu Sözleşme’den doğan uyuşmazlıklarda, Ticaret Bakanlığı’nca ilan

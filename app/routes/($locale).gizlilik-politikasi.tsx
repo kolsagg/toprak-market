@@ -6,7 +6,7 @@ export const meta = () => [{title: 'Toprak Market | Gizlilik Politikası'}];
 
 export default function GizlilikPolitikasi() {
   return (
-    <LegalPage title="Gizlilik Politikası" updatedAt="2 Temmuz 2026">
+    <LegalPage title="Gizlilik Politikası" updatedAt="17 Eylül 2026">
       <LegalSection title="1. Veri Sorumlusu">
         <p>
           6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca
@@ -16,54 +16,62 @@ export default function GizlilikPolitikasi() {
         </p>
       </LegalSection>
       <LegalSection title="2. İşlenen Kişisel Veriler">
+        <p>Kimlik ve iletişim: ad-soyad, e-posta, telefon, adres.</p>
+        <p>
+          Sipariş ve işlem güvenliği: sipariş geçmişi, fatura/teslimat
+          bilgileri, IP adresi.
+        </p>
+        <p>
+          Pazarlama (açık rızaya bağlı): e-posta, telefon, e-bülten tercihi.
+        </p>
+        <p>
+          Çerez verileri:{' '}
+          <Link to="/cerez-politikasi">Çerez Politikası</Link>’na bakınız.
+        </p>
+      </LegalSection>
+      <LegalSection title="3. İşleme Amaçları ve Hukuki Sebepler">
         <ul>
-          <li>Kimlik ve iletişim: ad-soyad, e-posta, telefon, adres.</li>
+          <li>Siparişin kurulması ve ifası (m.5/2-c)</li>
+          <li>Yasal yükümlülükler (m.5/2-ç)</li>
+          <li>Site güvenliği ve iyileştirme - meşru menfaat (m.5/2-f)</li>
           <li>
-            İşlem güvenliği ve sipariş: sipariş geçmişi, fatura ve teslimat
-            bilgileri, IP adresi.
-          </li>
-          <li>
-            Pazarlama (açık rızaya bağlı): e-bülten tercihi, kampanya
-            etkileşimleri.
-          </li>
-          <li>
-            Çerez verileri: detay için{' '}
-            <Link to="/cerez-politikasi">Çerez Politikası</Link>.
+            Açık rızanıza bağlı olarak (m.5/1): ticari ileti gönderimi ve
+            kişiselleştirilmiş reklam / benzer kitle oluşturma
           </li>
         </ul>
       </LegalSection>
-      <LegalSection title="3. İşleme Amaçları ve Hukuki Sebepler">
-        <p>
-          Verileriniz; siparişin kurulması ve ifası (KVKK m.5/2-c),
-          yasal yükümlülüklerin yerine getirilmesi (m.5/2-ç), meşru menfaat
-          kapsamında site güvenliği ve hizmet iyileştirme (m.5/2-f) ve açık
-          rızanıza bağlı pazarlama iletişimi (m.5/1) amaçlarıyla işlenir.
-        </p>
-      </LegalSection>
       <LegalSection title="4. Aktarım">
-        <p>
-          Veriler; teslimat için kargo firmalarına, ödeme için ödeme
-          kuruluşlarına, altyapı hizmeti için Shopify Inc.’e (yurt dışı
-          aktarım, KVKK m.9 kapsamında) ve yasal zorunluluk hâlinde yetkili
-          kurumlara aktarılabilir.
-        </p>
+        <p>Verileriniz;</p>
+        <ul>
+          <li>Kargo firmalarına (teslimat için)</li>
+          <li>Ödeme kuruluşlarına (ödeme için)</li>
+          <li>
+            Shopify Inc.’e (altyapı için - Kanada/ABD, yurt dışı aktarım)
+          </li>
+          <li>
+            Açık rızanız var ise; e-posta ve telefon bilgileriniz tek yönlü
+            şifrelenerek, geri döndürülemez hale getirilerek (hash
+            algoritması ile) benzer ilgi alanına sahip kişilere reklam
+            göstermek amacıyla Meta Platforms Inc. (Facebook/Instagram) ve
+            Google LLC gibi reklam platformlarına
+          </li>
+        </ul>
+        <p>KVKK m.5 ve m.9 kapsamında aktarılabilir.</p>
       </LegalSection>
       <LegalSection title="5. Saklama Süresi">
         <p>
-          Veriler, ilgili mevzuatta öngörülen süreler (örn. 6563 sayılı kanun
-          ve vergi mevzuatı) boyunca; süre öngörülmeyen hâllerde işleme
-          amacının gerektirdiği süre kadar saklanır ve sonrasında silinir,
-          yok edilir veya anonim hâle getirilir.
+          Mevzuatta öngörülen süreler (fatura için 10 yıl) boyunca, süre
+          öngörülmeyen hallerde amacın gerektirdiği kadar saklanır, sonra
+          silinir / yok edilir. Reklam için verilen açık rıza geri alınana
+          kadar saklanır.
         </p>
       </LegalSection>
-      <LegalSection title="6. Haklarınız (KVKK m.11)">
+      <LegalSection title="6. Haklarınız (m.11)">
         <p>
-          Verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya
-          silinmesini isteme, aktarıldığı üçüncü kişileri bilme, otomatik
-          sistemlerce analiz sonucuna itiraz etme ve zararın giderilmesini
-          talep etme haklarına sahipsiniz. Başvurularınızı {COMPANY.email}{' '}
-          adresine veya {COMPANY.address} adresine yazılı olarak
-          iletebilirsiniz; başvurular en geç 30 gün içinde yanıtlanır.
+          İşlenip işlenmediğini öğrenme, düzeltme, silme, aktarıldığı
+          kişileri bilme, itiraz etme ve zarar giderimi haklarına
+          sahipsiniz. Başvurularınızı {COMPANY.email} veya yukarıdaki
+          adrese yapabilirsiniz, 30 gün içinde yanıtlanır.
         </p>
       </LegalSection>
     </LegalPage>

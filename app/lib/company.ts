@@ -13,9 +13,8 @@ export const COMPANY = {
   tckn: '13711415766',
   taxOffice: 'Pamukkale',
   taxNo: '13711415766', // şahıs şirketi: vergi no = TCKN
-  returnAddress: 'Selimpaşa Mah. 6047 Sokak No:1 Silivri / İstanbul',
   website: 'toprakmarket.com',
-  deliveryWindow: '3–5 iş günü',
+  deliveryWindow: '1–3 gün',
   sameDayCutoff: '14:00', // bu saate kadar verilen siparişler aynı gün kargoya verilir
-  withdrawalDays: 14,
+  withdrawalDays: 30,
 } as const;

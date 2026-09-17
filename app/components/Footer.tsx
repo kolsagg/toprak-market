@@ -25,6 +25,7 @@ const MORE_LINKS: FooterLink[] = [
   {label: 'İletişim', url: '/iletisim'},
   {label: 'SSS', url: '/sss'},
   {label: 'Mesafeli Satış Sözleşmesi', url: '/mesafeli-satis-sozlesmesi'},
+  {label: 'Yasal Bildirim', url: '/yasal-bildirim'},
 ];
 
 const SHOP_LINKS: FooterLink[] = [

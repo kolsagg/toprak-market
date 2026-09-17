@@ -11,6 +11,7 @@ const STATIC_PAGES = [
   '/kargo-ve-iade',
   '/cerez-politikasi',
   '/hakkimizda',
+  '/yasal-bildirim',
 ];
 
 test.describe('Statik sayfalar', () => {

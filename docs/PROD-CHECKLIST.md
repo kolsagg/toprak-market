@@ -36,7 +36,7 @@ sağlayıcı aktif.
 ### 5. Şirket bilgileri — `app/lib/company.ts`
 ✅ Tüm alanlar dolu (2026-08-26): şahıs şirketi — `legalName`, `address`,
 `tckn` (MERSİS yerine), `taxOffice`, `taxNo`, `email`, `phone`,
-`returnAddress`, `deliveryWindow`. Bu dosya tek kaynak; yasal sayfalar ve
+`deliveryWindow`. Bu dosya tek kaynak; yasal sayfalar ve
 `/iletisim` buradan okuyor.
 
 ### 6. Logo görseli

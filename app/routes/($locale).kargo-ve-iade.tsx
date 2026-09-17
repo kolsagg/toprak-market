@@ -6,7 +6,7 @@ export const meta = () => [{title: 'Toprak Market | Kargo ve İade'}];
 
 export default function KargoVeIade() {
   return (
-    <LegalPage title="Kargo ve İade" updatedAt="2 Temmuz 2026">
+    <LegalPage title="Kargo ve İade" updatedAt="17 Eylül 2026">
       <LegalSection title="Teslimat">
         <p>
           Saat {COMPANY.sameDayCutoff}’e kadar verilen siparişler aynı gün,
@@ -31,21 +31,31 @@ export default function KargoVeIade() {
           edelim.
         </p>
       </LegalSection>
-      <LegalSection title="Cayma ve İade Süreci">
-        <ul>
-          <li>
-            Teslimden itibaren {COMPANY.withdrawalDays} gün içinde{' '}
-            {COMPANY.email} adresine cayma bildiriminizi iletin.
-          </li>
-          <li>
-            Ürünü orijinal ambalajı ve aksesuarlarıyla birlikte{' '}
-            {COMPANY.returnAddress} adresine gönderin.
-          </li>
-          <li>
-            İade onayından sonra ödemeniz 14 gün içinde, ödediğiniz yöntemle
-            iade edilir.
-          </li>
-        </ul>
+      <LegalSection title="İade Politikası">
+        <p>
+          {COMPANY.withdrawalDays} günlük iade politikamız olduğundan
+          ürününüzü aldıktan sonra iade talebinde bulunmak için{' '}
+          {COMPANY.withdrawalDays} gününüz vardır.
+        </p>
+        <p>
+          İade edebilmeniz için, ürününüzün size ulaştığı zamanki durumunda,
+          yani orijinal ambalajı açılmamış, bozulmamış veya kullanılmamış
+          olması, etiketli ve orijinal ambalajında olması gerekir. Ayrıca,
+          faturaya veya satın alma belgesine sahip olmanız gerekir.
+        </p>
+        <p>
+          Bir iade başlatmak için {COMPANY.email} adresinden bizimle
+          iletişime geçebilirsiniz. Lütfen iadelerin şu adrese gönderilmesi
+          gerektiğini unutmayın: {COMPANY.legalName} - {COMPANY.address}.
+          İadeniz kabul edilirse size bir iade kargo etiketi ve paketinizi
+          nasıl ve nereye göndereceğinize dair talimatlar göndeririz. İade
+          talebinde bulunulmadan tarafımıza gönderilen ürünler kabul
+          edilmeyecektir.
+        </p>
+        <p>
+          İadelerle ilgili tüm sorularınız için her zaman {COMPANY.email}{' '}
+          adresinden bizimle iletişime geçebilirsiniz.
+        </p>
         <p>
           Çabuk bozulabilen ürünlerde (ör. safran soğanı gibi canlı bitkisel
           materyaller) cayma hakkı istisnaları için{' '}

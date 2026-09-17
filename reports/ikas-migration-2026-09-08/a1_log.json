@@ -1,0 +1,238 @@
+[
+ [
+  "ince-tarim-perliti-0-5-2-0-mm-tane-boyutu",
+  "rename+price",
+  "Adet Litre Seçeneği",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "50 Litre",
+    "482.00"
+   ],
+   [
+    "100 Litre",
+    "920.00"
+   ],
+   [
+    "200 Litre",
+    "1428.00"
+   ]
+  ],
+  [
+   [
+    "50 Litre",
+    "482"
+   ],
+   [
+    "100 Litre",
+    "920"
+   ],
+   [
+    "200 Litre",
+    "1428"
+   ]
+  ]
+ ],
+ [
+  "kalin-tarim-perliti-2-08-0-mm-tane-boyutu",
+  "rename+price",
+  "Seçenek",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "50 LT",
+    "604.00"
+   ],
+   [
+    "Seçenek 2",
+    "1210.00"
+   ],
+   [
+    "Seçenek 3",
+    "1796.00"
+   ]
+  ],
+  [
+   [
+    "50 Litre",
+    "604"
+   ],
+   [
+    "100 Litre",
+    "1210"
+   ],
+   [
+    "200 Litre",
+    "1796"
+   ]
+  ]
+ ],
+ [
+  "coco-fiber-yuksek-lifli-coco-coir-mix",
+  "rename+price",
+  "Seçenek",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "490.00"
+   ],
+   [
+    "Seçenek 2",
+    "891.00"
+   ]
+  ],
+  [
+   [
+    "10 Litre",
+    "490"
+   ],
+   [
+    "20 Litre",
+    "891"
+   ]
+  ]
+ ],
+ [
+  "premium-elenmis-kirmizi-pomza-lav-tasi-4-8-mm-35-litre",
+  "price",
+  "527.00",
+  "579"
+ ],
+ [
+  "premium-elenmis-beyaz-pomza-volkanik-tas-4-8-mm-35-litre",
+  "price",
+  "527.00",
+  "579"
+ ],
+ [
+  "semillas-fito-dayanikli-ve-dusuk-bakimli-ithal-cim-tohumu-5-tur",
+  "rename+price",
+  "Seçenek",
+  "Fito Sparring",
+  [
+   [
+    "Seçenek 1",
+    "963.80"
+   ],
+   [
+    "Seçenek 2",
+    "1695.80"
+   ],
+   [
+    "Seçenek 3",
+    "2427.80"
+   ],
+   [
+    "Seçenek 4",
+    "3159.80"
+   ],
+   [
+    "Seçenek 5",
+    "3891.80"
+   ],
+   [
+    "Seçenek 6",
+    "7307.80"
+   ],
+   [
+    "Seçenek 7",
+    "9747.80"
+   ],
+   [
+    "Seçenek 8",
+    "11943.80"
+   ],
+   [
+    "Seçenek 9",
+    "14176.40"
+   ]
+  ],
+  [
+   [
+    "1 Kg",
+    "963.8"
+   ],
+   [
+    "2 Kg",
+    "1695.8"
+   ],
+   [
+    "3 Kg",
+    "2427.8"
+   ],
+   [
+    "4 Kg",
+    "3159.8"
+   ],
+   [
+    "5 Kg",
+    "3891.8"
+   ],
+   [
+    "10 Kg",
+    "7307.8"
+   ],
+   [
+    "15 Kg",
+    "9747.8"
+   ],
+   [
+    "20 Kg",
+    "11943.8"
+   ],
+   [
+    "25 Kg",
+    "14176.4"
+   ]
+  ]
+ ],
+ [
+  "premium-elenmis-kirmizi-pomza-lav-tasi-8-16-mm-35-litre",
+  "price",
+  "527.00",
+  "579"
+ ],
+ [
+  "pomsan-10-litre-mekanik-basincli-bahce-ilaclama-pompasi-sera-bitki-pus",
+  "price",
+  "1137.35",
+  "1099"
+ ],
+ [
+  "pomsan-5-litre-mekanik-basincli-bahce-ilaclama-pompasi-sera-bitki-pusk",
+  "price",
+  "929.00",
+  "1029"
+ ],
+ [
+  "ik-e-15-bs-18v-akulu-sirt-pompasi-15-l-profesyonel-dezenfeksiyon-ve-il",
+  "price",
+  "19538.00",
+  "21499"
+ ],
+ [
+  "solucan-gubresi-organik-10-kg",
+  "price",
+  "750.00",
+  "825"
+ ],
+ [
+  "solucan-gubresi-organik-20-kg",
+  "price",
+  "1200.00",
+  "1400"
+ ],
+ [
+  "genel-saksi-topragi-50-litre-ic-ve-dis-mekan-bitkileri-icin-profesyone",
+  "price",
+  "713.00",
+  "880"
+ ],
+ [
+  "cicek-actiran-osmocotelu-saksi-topragi-50-litre-akilli-gubreli-no-5",
+  "price",
+  "910.00",
+  "970"
+ ]
+]

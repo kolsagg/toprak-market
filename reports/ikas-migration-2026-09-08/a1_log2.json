@@ -1,0 +1,759 @@
+[
+ [
+  "ince-tarim-perliti-0-5-2-0-mm-tane-boyutu",
+  "rename+price",
+  "Adet Litre Seçeneği",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "50 Litre",
+    "482.00"
+   ],
+   [
+    "100 Litre",
+    "920.00"
+   ],
+   [
+    "200 Litre",
+    "1428.00"
+   ]
+  ],
+  [
+   [
+    "50 Litre",
+    "482"
+   ],
+   [
+    "100 Litre",
+    "920"
+   ],
+   [
+    "200 Litre",
+    "1428"
+   ]
+  ]
+ ],
+ [
+  "kalin-tarim-perliti-2-08-0-mm-tane-boyutu",
+  "rename+price",
+  "Adet Litre Seçeneği",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "50 Litre",
+    "604.00"
+   ],
+   [
+    "100 Litre",
+    "1210.00"
+   ],
+   [
+    "200 Litre",
+    "1796.00"
+   ]
+  ],
+  [
+   [
+    "50 Litre",
+    "604"
+   ],
+   [
+    "100 Litre",
+    "1210"
+   ],
+   [
+    "200 Litre",
+    "1796"
+   ]
+  ]
+ ],
+ [
+  "coco-fiber-yuksek-lifli-coco-coir-mix",
+  "rename+price",
+  "Adet Litre Seçeneği",
+  "Adet Litre Seçeneği",
+  [
+   [
+    "10 Litre",
+    "490.00"
+   ],
+   [
+    "20 Litre",
+    "891.00"
+   ]
+  ],
+  [
+   [
+    "10 Litre",
+    "490"
+   ],
+   [
+    "20 Litre",
+    "891"
+   ]
+  ]
+ ],
+ [
+  "semillas-fito-dayanikli-ve-dusuk-bakimli-ithal-cim-tohumu-5-tur",
+  "rename+price",
+  "Fito Sparring",
+  "Fito Sparring",
+  [
+   [
+    "1 Kg",
+    "963.80"
+   ],
+   [
+    "2 Kg",
+    "1695.80"
+   ],
+   [
+    "3 Kg",
+    "2427.80"
+   ],
+   [
+    "4 Kg",
+    "3159.80"
+   ],
+   [
+    "5 Kg",
+    "3891.80"
+   ],
+   [
+    "10 Kg",
+    "7307.80"
+   ],
+   [
+    "15 Kg",
+    "9747.80"
+   ],
+   [
+    "20 Kg",
+    "11943.80"
+   ],
+   [
+    "25 Kg",
+    "14176.40"
+   ]
+  ],
+  [
+   [
+    "1 Kg",
+    "963.8"
+   ],
+   [
+    "2 Kg",
+    "1695.8"
+   ],
+   [
+    "3 Kg",
+    "2427.8"
+   ],
+   [
+    "4 Kg",
+    "3159.8"
+   ],
+   [
+    "5 Kg",
+    "3891.8"
+   ],
+   [
+    "10 Kg",
+    "7307.8"
+   ],
+   [
+    "15 Kg",
+    "9747.8"
+   ],
+   [
+    "20 Kg",
+    "11943.8"
+   ],
+   [
+    "25 Kg",
+    "14176.4"
+   ]
+  ]
+ ],
+ [
+  "tropikal-bitki-topragi-5-6-ay-tam-besin",
+  "add-option+create",
+  "Paket Seçeneği",
+  [
+   "5 Litre",
+   "10 Litre"
+  ]
+ ],
+ [
+  "cicek-actiran-bitki-topragi-2-3-ay-tam-besin",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "266.91"
+   ],
+   [
+    "Seçenek 2",
+    "332.70"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "266.91"
+   ],
+   [
+    "10 Litre",
+    "332.7"
+   ]
+  ]
+ ],
+ [
+  "vampir-saksi-topragi-diatomitli-hasere-onleyici-toprak",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "327.75"
+   ],
+   [
+    "Seçenek 2",
+    "369.15"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "327.75"
+   ],
+   [
+    "10 Litre",
+    "369.15"
+   ]
+  ]
+ ],
+ [
+  "premium-bonsai-topragi",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "256.45"
+   ],
+   [
+    "Seçenek 2",
+    "342.70"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "382"
+   ],
+   [
+    "10 Litre",
+    "528"
+   ]
+  ]
+ ],
+ [
+  "lotus-ve-nilufer-su-alti-topragi",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "502.00"
+   ],
+   [
+    "Seçenek 2",
+    "784.00"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "502"
+   ],
+   [
+    "10 Litre",
+    "784"
+   ]
+  ]
+ ],
+ [
+  "genel-saksi-topragi-ic-ve-dis-mekan-bitkileri-icin-dogal-karisim",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "233.45"
+   ],
+   [
+    "Seçenek 2",
+    "323.15"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "233.45"
+   ],
+   [
+    "10 Litre",
+    "323.15"
+   ]
+  ]
+ ],
+ [
+  "vermikulit-02-mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "295.55"
+   ],
+   [
+    "Seçenek 2",
+    "449.65"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "295.55"
+   ],
+   [
+    "10 Litre",
+    "449.65"
+   ]
+  ]
+ ],
+ [
+  "tarim-perliti-0-52-mm-ince",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "223.59"
+   ],
+   [
+    "Seçenek 2",
+    "316.93"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "223.59"
+   ],
+   [
+    "10 Litre",
+    "316.93"
+   ]
+  ]
+ ],
+ [
+  "tarim-perliti-16-mm-kalin",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "254.56"
+   ],
+   [
+    "Seçenek 2",
+    "363.10"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "254.56"
+   ],
+   [
+    "10 Litre",
+    "363.1"
+   ]
+  ]
+ ],
+ [
+  "cocopeat-hindistan-cevizi-torfu-kullanima-hazir",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "242.65"
+   ],
+   [
+    "Seçenek 2",
+    "343.85"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "242.65"
+   ],
+   [
+    "10 Litre",
+    "343.85"
+   ]
+  ]
+ ],
+ [
+  "coco-fiber",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "303.60"
+   ],
+   [
+    "Seçenek 2",
+    "469.20"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "303.6"
+   ],
+   [
+    "10 Litre",
+    "469.2"
+   ]
+  ]
+ ],
+ [
+  "toprak-resarj-topraginizi-sarj-edin",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "341.55"
+   ],
+   [
+    "Seçenek 2",
+    "552.00"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "341.55"
+   ],
+   [
+    "10 Litre",
+    "552"
+   ]
+  ]
+ ],
+ [
+  "leonardit-02-mm-toprak-besleyici-ve-yapi-guclendirici",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "326.60"
+   ],
+   [
+    "Seçenek 2",
+    "492.20"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "326.6"
+   ],
+   [
+    "10 Litre",
+    "492.2"
+   ]
+  ]
+ ],
+ [
+  "bentonit-sodyum-yuksek-su-tutma-kapasiteli-dogal-toprak-duzenleyici",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "485.30"
+   ],
+   [
+    "Seçenek 2",
+    "911.95"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "485.3"
+   ],
+   [
+    "10 Litre",
+    "911.95"
+   ]
+  ]
+ ],
+ [
+  "sepiyolit-toprak-nem-dengeleyici-ve-havalandirma-destegi",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "420.90"
+   ],
+   [
+    "Seçenek 2",
+    "818.80"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "420.9"
+   ],
+   [
+    "10 Litre",
+    "818.8"
+   ]
+  ]
+ ],
+ [
+  "zeolit-toz-0-2mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "266.80"
+   ],
+   [
+    "Seçenek 2",
+    "365.70"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "266.8"
+   ],
+   [
+    "10 Litre",
+    "365.7"
+   ]
+  ]
+ ],
+ [
+  "kirmizi-pomza-lav-tasi-4-8mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "223.10"
+   ],
+   [
+    "Seçenek 2",
+    "303.60"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "225"
+   ],
+   [
+    "10 Litre",
+    "305"
+   ]
+  ]
+ ],
+ [
+  "kirmizi-pomza-lav-tasi-8-16mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "223.10"
+   ],
+   [
+    "Seçenek 2",
+    "303.60"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "223.1"
+   ],
+   [
+    "10 Litre",
+    "303.6"
+   ]
+  ]
+ ],
+ [
+  "kosole-organomineral-toprak-duzenleyici",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "323.15"
+   ],
+   [
+    "Seçenek 2",
+    "526.70"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "323.15"
+   ],
+   [
+    "10 Litre",
+    "526.7"
+   ]
+  ]
+ ],
+ [
+  "zeolit-granul-2-4mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "288.65"
+   ],
+   [
+    "Seçenek 2",
+    "394.45"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "288.65"
+   ],
+   [
+    "10 Litre",
+    "394.45"
+   ]
+  ]
+ ],
+ [
+  "sphagnum-ham-torf-05-mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "227.70"
+   ],
+   [
+    "Seçenek 2",
+    "312.80"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "227.7"
+   ],
+   [
+    "10 Litre",
+    "312.8"
+   ]
+  ]
+ ],
+ [
+  "beyaz-pomza-lav-tasi-4-8mm",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "223.10"
+   ],
+   [
+    "Seçenek 2",
+    "303.60"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "225"
+   ],
+   [
+    "10 Litre",
+    "305"
+   ]
+  ]
+ ],
+ [
+  "peygamber-kilici-saksi-topragi",
+  "rename+price",
+  "Seçenek",
+  "Paket Seçeneği",
+  [
+   [
+    "Seçenek 1",
+    "313.64"
+   ],
+   [
+    "Seçenek 2",
+    "443.27"
+   ]
+  ],
+  [
+   [
+    "5 Litre",
+    "249"
+   ],
+   [
+    "10 Litre",
+    "324"
+   ]
+  ]
+ ]
+]

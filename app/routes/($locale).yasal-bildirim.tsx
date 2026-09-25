@@ -13,7 +13,7 @@ export default function YasalBildirim() {
           firması tarafından yasal olarak yürütülmektedir:
         </p>
         <ul>
-          <li>Ticari Unvan (İşletme Sahibi): {COMPANY.legalName}</li>
+          <li>Ticari Unvan (İşletme Sahibi): {COMPANY.legalName} – {COMPANY.brand}</li>
           <li>İşletme Adresi: {COMPANY.address}</li>
           <li>Telefon Numarası: {COMPANY.phone}</li>
           <li>Kurumsal E-posta Adresi: {COMPANY.email}</li>

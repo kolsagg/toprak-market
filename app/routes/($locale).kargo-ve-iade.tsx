@@ -46,7 +46,7 @@ export default function KargoVeIade() {
         <p>
           Bir iade başlatmak için {COMPANY.email} adresinden bizimle
           iletişime geçebilirsiniz. Lütfen iadelerin şu adrese gönderilmesi
-          gerektiğini unutmayın: {COMPANY.legalName} - {COMPANY.address}.
+          gerektiğini unutmayın: {COMPANY.legalName} – {COMPANY.brand}, {COMPANY.address}.
           İadeniz kabul edilirse size bir iade kargo etiketi ve paketinizi
           nasıl ve nereye göndereceğinize dair talimatlar göndeririz. İade
           talebinde bulunulmadan tarafımıza gönderilen ürünler kabul

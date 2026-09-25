@@ -10,13 +10,13 @@ export default function MesafeliSatisSozlesmesi() {
       <LegalSection title="1. Taraflar">
         <p>
           İşbu Mesafeli Satış Sözleşmesi (“Sözleşme”); bir tarafta{' '}
-          {COMPANY.legalName} (“Satıcı”) ile diğer tarafta {COMPANY.website}{' '}
+          {COMPANY.legalName} – {COMPANY.brand} (“Satıcı”) ile diğer tarafta {COMPANY.website}{' '}
           sitesi üzerinden sipariş veren müşteri (“Alıcı”) arasında, 6502
           sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler
           Yönetmeliği hükümlerine uygun olarak elektronik ortamda kurulmuştur.
         </p>
         <ul>
-          <li>Satıcı unvanı: {COMPANY.legalName}</li>
+          <li>Satıcı unvanı: {COMPANY.legalName} – {COMPANY.brand}</li>
           <li>Adres: {COMPANY.address}</li>
           <li>TCKN: {COMPANY.tckn}</li>
           <li>E-posta: {COMPANY.email}</li>

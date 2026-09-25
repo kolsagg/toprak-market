@@ -20,6 +20,14 @@ export default function Iletisim() {
       </p>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="border border-neutral-200 p-6">
+          <p className="mb-1 font-sans text-[12px] font-semibold tracking-[0.18em] text-neutral-400 uppercase">
+            İşletme
+          </p>
+          <p className="font-sans text-[15px] text-neutral-700">
+            {COMPANY.brand} – {COMPANY.legalName}
+          </p>
+        </div>
         <Channel label="E-posta" value={EMAIL} href={`mailto:${EMAIL}`} />
         <Channel label="Telefon" value={PHONE} href={`tel:${PHONE_DIGITS}`} />
         <div className="border border-neutral-200 p-6">

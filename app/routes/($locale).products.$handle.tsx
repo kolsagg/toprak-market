@@ -173,8 +173,10 @@ async function loadSoilMixGroups(context: Route.LoaderArgs['context']) {
       description: group.description,
       multi: group.multi,
       required: group.required,
-      ingredients: (data[group.key]?.products.nodes ??
-        []) as SoilMixIngredient[],
+      // Lechuza ürünü elle bu koleksiyonlara eklense bile karışımda çıkmasın.
+      ingredients: (data[group.key]?.products.nodes ?? []).filter(
+        (p) => !isLechuza(p),
+      ) as SoilMixIngredient[],
     })),
   };
 }
@@ -819,6 +821,7 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
 const SOIL_MIX_INGREDIENT_FRAGMENT = `#graphql
   fragment SoilMixIngredient on Product {
     id
+    vendor
     handle
     title
     featuredImage {

@@ -1356,7 +1356,7 @@ export type ProductRecommendationsQuery = {
 
 export type SoilMixIngredientFragment = Pick<
   StorefrontAPI.Product,
-  'id' | 'handle' | 'title'
+  'id' | 'vendor' | 'handle' | 'title'
 > & {
   featuredImage?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
@@ -1388,7 +1388,7 @@ export type SoilMixCollectionsQuery = {
   anaTorf?: StorefrontAPI.Maybe<{
     products: {
       nodes: Array<
-        Pick<StorefrontAPI.Product, 'id' | 'handle' | 'title'> & {
+        Pick<StorefrontAPI.Product, 'id' | 'vendor' | 'handle' | 'title'> & {
           featuredImage?: StorefrontAPI.Maybe<
             Pick<
               StorefrontAPI.Image,
@@ -1415,7 +1415,7 @@ export type SoilMixCollectionsQuery = {
   duzenleyici?: StorefrontAPI.Maybe<{
     products: {
       nodes: Array<
-        Pick<StorefrontAPI.Product, 'id' | 'handle' | 'title'> & {
+        Pick<StorefrontAPI.Product, 'id' | 'vendor' | 'handle' | 'title'> & {
           featuredImage?: StorefrontAPI.Maybe<
             Pick<
               StorefrontAPI.Image,
@@ -1442,7 +1442,7 @@ export type SoilMixCollectionsQuery = {
   gubre?: StorefrontAPI.Maybe<{
     products: {
       nodes: Array<
-        Pick<StorefrontAPI.Product, 'id' | 'handle' | 'title'> & {
+        Pick<StorefrontAPI.Product, 'id' | 'vendor' | 'handle' | 'title'> & {
           featuredImage?: StorefrontAPI.Maybe<
             Pick<
               StorefrontAPI.Image,
@@ -1805,7 +1805,7 @@ interface GeneratedQueryTypes {
     return: ProductRecommendationsQuery;
     variables: ProductRecommendationsQueryVariables;
   };
-  '#graphql\n  query SoilMixCollections(\n    $country: CountryCode\n    $language: LanguageCode\n    $anaTorf: String!\n    $duzenleyici: String!\n    $gubre: String!\n  ) @inContext(country: $country, language: $language) {\n    anaTorf: collection(handle: $anaTorf) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n    duzenleyici: collection(handle: $duzenleyici) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n    gubre: collection(handle: $gubre) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n  }\n  #graphql\n  fragment SoilMixIngredient on Product {\n    id\n    handle\n    title\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Ingredients carry one variant per amount option; the merchant uses up to 28\n    # (1-10L, then 15-100L). Keep well clear of that so added amounts never vanish.\n    variants(first: 100) {\n      nodes {\n        id\n        title\n        availableForSale\n        price {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query SoilMixCollections(\n    $country: CountryCode\n    $language: LanguageCode\n    $anaTorf: String!\n    $duzenleyici: String!\n    $gubre: String!\n  ) @inContext(country: $country, language: $language) {\n    anaTorf: collection(handle: $anaTorf) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n    duzenleyici: collection(handle: $duzenleyici) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n    gubre: collection(handle: $gubre) {\n      products(first: 50) {\n        nodes {\n          ...SoilMixIngredient\n        }\n      }\n    }\n  }\n  #graphql\n  fragment SoilMixIngredient on Product {\n    id\n    vendor\n    handle\n    title\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    # Ingredients carry one variant per amount option; the merchant uses up to 28\n    # (1-10L, then 15-100L). Keep well clear of that so added amounts never vanish.\n    variants(first: 100) {\n      nodes {\n        id\n        title\n        availableForSale\n        price {\n          amount\n          currencyCode\n        }\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n  }\n\n': {
     return: SoilMixCollectionsQuery;
     variables: SoilMixCollectionsQueryVariables;
   };

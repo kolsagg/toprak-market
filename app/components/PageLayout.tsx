@@ -19,6 +19,9 @@ import {
   SearchFormPredictive,
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
+import {LechuzaHeader} from '~/components/lechuza/LechuzaHeader';
+import {LechuzaFooter} from '~/components/lechuza/LechuzaFooter';
+import {isLechuzaPath} from '~/lib/lechuza';
 
 export type {HeaderCollection} from '~/lib/nav';
 
@@ -45,6 +48,23 @@ export function PageLayout({
   // Home renders a full-bleed hero under the transparent fixed header; every
   // other route needs top padding so content clears the fixed header.
   const isHome = /^\/(?:[a-z]{2}-[a-z]{2}\/?)?$/i.test(pathname);
+
+  // Lechuza Türkiye alt sitesi kendi başlık/alt bilgisini kullanır; aynı sepet
+  // çekmecesi ve çerez bildirimi paylaşılır, ana site çekmeceleri takılmaz.
+  if (isLechuzaPath(pathname)) {
+    return (
+      <Aside.Provider>
+        <RouteProgress />
+        <CartAside cart={cart} />
+        <div className="lechuza-theme">
+          <LechuzaHeader cart={cart} />
+          <main>{children}</main>
+          <LechuzaFooter />
+        </div>
+        <CookieConsent />
+      </Aside.Provider>
+    );
+  }
 
   return (
     <Aside.Provider>

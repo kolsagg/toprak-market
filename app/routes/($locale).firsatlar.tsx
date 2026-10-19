@@ -4,6 +4,7 @@ import {useEffect, useState, startTransition} from 'react';
 import type {Route} from './+types/($locale).firsatlar';
 import {ProductCard} from '~/components/ProductCard';
 import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
+import {isLechuza} from '~/lib/lechuza';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Toprak Market | Fırsatlar'}];
@@ -32,9 +33,10 @@ export async function loader({context}: Route.LoaderArgs) {
 export default function Firsatlar() {
   const {collection} = useLoaderData<typeof loader>();
   // Defensive: keep mix ingredients out even if one is added to the deals
-  // collection by hand.
+  // collection by hand. Same for Lechuza (sub-site only).
   const products = (collection?.products?.nodes ?? []).filter(
-    (product) => !product.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+    (product) =>
+      !product.tags?.includes(SOIL_MIX_INGREDIENT_TAG) && !isLechuza(product),
   );
   const endsAt = collection?.campaignEnds?.value ?? null;
 
@@ -138,6 +140,7 @@ const FIRSATLAR_QUERY = `#graphql
     handle
     title
     tags
+    vendor
     featuredImage {
       id
       altText

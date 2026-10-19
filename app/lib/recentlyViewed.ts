@@ -1,4 +1,5 @@
 import {startTransition, useEffect, useState} from 'react';
+import {LECHUZA_HANDLE_PREFIX} from '~/lib/lechuza';
 
 /**
  * Client-side "recently viewed" products, persisted in localStorage.
@@ -44,8 +45,12 @@ export function useRecentlyViewed(excludeId?: string): RecentProduct[] {
       const list = JSON.parse(
         window.localStorage.getItem(KEY) || '[]',
       ) as RecentProduct[];
+      // Lechuza kayıtları (eski depolamadan kalmış olsa da) ana sitede görünmez.
+      const visible = list.filter(
+        (p) => !p.handle?.startsWith(LECHUZA_HANDLE_PREFIX),
+      );
       startTransition(() =>
-        setItems(excludeId ? list.filter((p) => p.id !== excludeId) : list),
+        setItems(excludeId ? visible.filter((p) => p.id !== excludeId) : visible),
       );
     } catch {
       setItems([]);

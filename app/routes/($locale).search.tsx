@@ -17,6 +17,8 @@ import {
   SOIL_MIX_COLLECTION_HANDLES,
 } from '~/lib/soilMix';
 
+import {isLechuza, isLechuzaCollection} from '~/lib/lechuza';
+
 export const meta: Route.MetaFunction = () => {
   return [{title: `Toprak Market | Arama`}];
 };
@@ -298,8 +300,11 @@ async function regularSearch({
     ...items,
     products: {
       ...items.products,
+      // Lechuza: `search(query:)` içinde `-vendor:` terimi bozduğu için
+      // istemci tarafında süzülür.
       nodes: items.products.nodes.filter(
-        (node) => !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+        (node) =>
+          !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG) && !isLechuza(node),
       ),
     },
   };
@@ -372,6 +377,7 @@ const PREDICTIVE_SEARCH_PRODUCT_FRAGMENT = `#graphql
     title
     handle
     tags
+    vendor
     trackingParameters
     selectedOrFirstAvailableVariant(
       selectedOptions: []
@@ -489,10 +495,13 @@ async function predictiveSearch({
   const filteredItems = {
     ...items,
     products: items.products.filter(
-      (node) => !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+      (node) =>
+        !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG) && !isLechuza(node),
     ),
     collections: items.collections.filter(
-      (node) => !SOIL_MIX_COLLECTION_HANDLES.includes(node.handle),
+      (node) =>
+        !SOIL_MIX_COLLECTION_HANDLES.includes(node.handle) &&
+        !isLechuzaCollection(node),
     ),
   };
 

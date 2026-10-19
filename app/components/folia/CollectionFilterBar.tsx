@@ -1,6 +1,7 @@
 import {Link} from 'react-router';
 import type {CategoryNavFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
+import {isLechuzaCollection} from '~/lib/lechuza';
 
 /**
  * Horizontal chip row for jumping between collections on the product-listing
@@ -17,7 +18,9 @@ export function CollectionFilterBar({
   // The three ingredient collections back the mix builder; they are not
   // browsable categories.
   const visible = collections.filter(
-    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+    (collection) =>
+      !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle) &&
+      !isLechuzaCollection(collection),
   );
 
   if (!visible.length) return null;

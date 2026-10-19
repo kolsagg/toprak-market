@@ -20,6 +20,16 @@
   --color-folia-gold: #e8b53d; /* underline / stars */
   --color-folia-mist: #7a6a5d; /* muted body copy */
   --color-folia-blue: #2f6690; /* shop nav accent */
+
+  /* Lechuza Türkiye alt sitesi */
+  --font-lechuza: 'Hind', ui-sans-serif, system-ui, sans-serif;
+  --color-lechuza-ink: #000;
+  --color-lechuza-soft: #f9f9f9;
+  --color-lechuza-muted: #787878;
+  --color-lechuza-faint: #bebdbd;
+  --color-lechuza-line: #d8d8d8;
+  --color-lechuza-magenta: #b40070;
+  --color-lechuza-graphite: #4e4e4e;
 }
 
 @layer base {
@@ -199,4 +209,78 @@
       transform: translateX(0);
     }
   }
+}
+
+/* Lechuza Türkiye alt sitesi: kapsam .lechuza-theme ile sınırlı. Katmansız
+   yazıldı, temel renk/yazı tipi çocuklara miras kalır. */
+.lechuza-theme {
+  font-family: var(--font-lechuza);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--color-lechuza-ink);
+  background: #fff;
+}
+
+.lechuza-theme a {
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+}
+
+/* Metin alanlarında odak çerçevesi yok; imleç yeterli. */
+.lechuza-theme input:focus,
+.lechuza-theme input:focus-visible,
+.lechuza-theme select:focus,
+.lechuza-theme select:focus-visible,
+.lechuza-theme textarea:focus,
+.lechuza-theme textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.lechuza-theme .lechuza-nav-link {
+  position: relative;
+  display: inline-block;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.lechuza-theme .lechuza-nav-link:hover,
+.lechuza-theme .lechuza-nav-link[aria-current='page'] {
+  background: var(--color-lechuza-soft);
+  font-weight: 700;
+  border-bottom-color: var(--color-lechuza-magenta);
+}
+
+.lechuza-theme .lechuza-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-lechuza-graphite);
+  border-radius: 5px;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.lechuza-theme .lechuza-btn:hover:not(:disabled) {
+  background: var(--color-lechuza-graphite);
+  color: #fff;
+}
+
+.lechuza-theme .lechuza-btn:active:not(:disabled) {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+
+.lechuza-theme .lechuza-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

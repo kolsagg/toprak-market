@@ -18,6 +18,7 @@ import {
   sortCollectionsByPreferredOrder,
 } from '~/lib/collectionOrder';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
+import {isLechuzaCollection} from '~/lib/lechuza';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -81,7 +82,7 @@ export function links() {
     },
     {
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap',
+      href: 'https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Hind:wght@300;500;600;700&display=swap',
     },
     {rel: 'icon', type: 'image/png', href: '/favicon.png'},
     {rel: 'apple-touch-icon', href: '/apple-touch-icon.png'},
@@ -145,7 +146,9 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   const orderedCollections = sortCollectionsByPreferredOrder(
     headerCollectionsData?.collections?.nodes ?? [],
   ).filter(
-    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+    (collection) =>
+      !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle) &&
+      !isLechuzaCollection(collection),
   );
 
   // Pin the discount collection to the top of the "Kategoriler" panel.

@@ -24,6 +24,7 @@ import {
   SOIL_MIX_COLLECTION_HANDLES,
   SOIL_MIX_INGREDIENT_TAG,
 } from '~/lib/soilMix';
+import {isLechuza, LECHUZA_EXCLUDE_QUERY} from '~/lib/lechuza';
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
 import {CategoryIconGrid} from '~/components/folia/CategoryIconGrid';
 import {AnnouncementMarquee} from '~/components/folia/AnnouncementMarquee';
@@ -65,7 +66,10 @@ function loadDeferredData({context}: Route.LoaderArgs) {
   const recommendedProducts = context.storefront
     .query(RECOMMENDED_PRODUCTS_QUERY, {
       // Mix ingredients are building blocks, not standalone catalog products.
-      variables: {query: `-tag:${SOIL_MIX_INGREDIENT_TAG}`},
+      // Lechuza ürünleri yalnız /lechuzaturkiye alt sitesinde görünür.
+      variables: {
+        query: `-tag:${SOIL_MIX_INGREDIENT_TAG} ${LECHUZA_EXCLUDE_QUERY}`,
+      },
     })
     .catch((error: Error) => {
       console.error(error);
@@ -338,7 +342,10 @@ function DiscountedProducts({
     <Suspense fallback={null}>
       <Await resolve={products}>
         {(response) => {
-          const nodes = response?.collection?.products.nodes ?? [];
+          // Savunmacı: Lechuza ürünü bu koleksiyona elle eklenirse de gizle.
+          const nodes = (response?.collection?.products.nodes ?? []).filter(
+            (product) => !isLechuza(product),
+          );
           if (!nodes.length) return null;
           return (
             <section className="mx-auto max-w-[1320px] px-6 pt-6 pb-8 md:px-12">
@@ -547,6 +554,7 @@ const DISCOUNTED_PRODUCTS_QUERY = `#graphql
     id
     title
     handle
+    vendor
     priceRange {
       minVariantPrice {
         amount

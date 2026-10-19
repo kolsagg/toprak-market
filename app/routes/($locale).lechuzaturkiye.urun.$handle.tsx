@@ -17,14 +17,13 @@ import {LECHUZA_ITEM_FRAGMENT} from '~/components/lechuza/lechuzaQueries';
 import {lechuzaBasePath} from '~/components/lechuza/paths';
 import {isLechuza, lechuzaProductPath} from '~/lib/lechuza';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {getLocaleFromRequest} from '~/lib/i18n';
 
 export const meta: Route.MetaFunction = ({data}) => [
   {title: `Lechuza Türkiye | ${data?.product.title ?? ''}`},
-  {
-    tagName: 'link',
-    rel: 'canonical',
-    href: lechuzaProductPath(data?.product.handle ?? ''),
-  },
+  ...(data?.canonical
+    ? [{tagName: 'link' as const, rel: 'canonical', href: data.canonical}]
+    : []),
 ];
 
 export const links: Route.LinksFunction = () => [
@@ -59,7 +58,14 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
       return null;
     });
 
-  return {product, recommended};
+  // Mutlak canonical: istek origin'i + locale öneki + ürün yolu.
+  const {pathPrefix} = getLocaleFromRequest(request);
+  const canonical = `${new URL(request.url).origin}${lechuzaProductPath(
+    product.handle,
+    pathPrefix,
+  )}`;
+
+  return {product, recommended, canonical};
 }
 
 export default function LechuzaProduct() {
@@ -109,10 +115,14 @@ export default function LechuzaProduct() {
             {product.title}
           </h1>
           <div className="mt-4 text-[22px] font-bold">
-            <ProductPrice
-              price={selectedVariant?.price}
-              compareAtPrice={selectedVariant?.compareAtPrice}
-            />
+            {Number(selectedVariant?.price?.amount) > 0 ? (
+              <ProductPrice
+                price={selectedVariant?.price}
+                compareAtPrice={selectedVariant?.compareAtPrice}
+              />
+            ) : (
+              <span>Fiyat yakında</span>
+            )}
             <p className="mt-1 text-[13px] font-light text-lechuza-muted">
               KDV dahil
             </p>

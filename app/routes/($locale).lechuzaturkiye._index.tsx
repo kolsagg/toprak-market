@@ -4,15 +4,18 @@ import {getPaginationVariables, Pagination} from '@shopify/hydrogen';
 import {LechuzaProductCard} from '~/components/lechuza/LechuzaProductCard';
 import {LECHUZA_ITEM_FRAGMENT} from '~/components/lechuza/lechuzaQueries';
 import {LECHUZA_BASE_PATH, LECHUZA_ONLY_QUERY} from '~/lib/lechuza';
+import {getLocaleFromRequest} from '~/lib/i18n';
 
-export const meta: Route.MetaFunction = () => [
+export const meta: Route.MetaFunction = ({data}) => [
   {title: 'Lechuza Türkiye | Kendi Kendini Sulayan Saksılar'},
   {
     name: 'description',
     content:
       'Lechuza kendi kendini sulayan saksılar ve PON substrat, Toprak Market güvencesiyle Türkiye’de.',
   },
-  {tagName: 'link', rel: 'canonical', href: LECHUZA_BASE_PATH},
+  ...(data?.canonical
+    ? [{tagName: 'link' as const, rel: 'canonical', href: data.canonical}]
+    : []),
 ];
 
 export const links: Route.LinksFunction = () => [
@@ -31,8 +34,17 @@ const TYPE_TITLE: Record<string, string> = {
 };
 
 export async function loader({context, request}: Route.LoaderArgs) {
-  const tur = new URL(request.url).searchParams.get('tur') ?? '';
-  const typeQuery = TYPE_QUERY[tur];
+  const url = new URL(request.url);
+  const rawTur = url.searchParams.get('tur') ?? '';
+  // Prototip zincirine (ör. ?tur=constructor) düşmemek için yalnız kendi anahtarlar.
+  const isKnownTur =
+    Object.hasOwn(TYPE_QUERY, rawTur) && Object.hasOwn(TYPE_TITLE, rawTur);
+  const tur = isKnownTur ? rawTur : '';
+  const typeQuery = isKnownTur ? TYPE_QUERY[tur] : undefined;
+  const {pathPrefix} = getLocaleFromRequest(request);
+  const canonical = `${url.origin}${pathPrefix}${LECHUZA_BASE_PATH}${
+    tur ? `?tur=${tur}` : ''
+  }`;
   const query = typeQuery
     ? `${LECHUZA_ONLY_QUERY} AND ${typeQuery}`
     : LECHUZA_ONLY_QUERY;
@@ -40,7 +52,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const {products} = await context.storefront.query(LECHUZA_CATALOG_QUERY, {
     variables: {query, ...getPaginationVariables(request, {pageBy: 15})},
   });
-  return {products, tur: typeQuery ? tur : ''};
+  return {products, tur, canonical};
 }
 
 export default function LechuzaIndex() {

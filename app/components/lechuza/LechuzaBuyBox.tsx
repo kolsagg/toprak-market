@@ -20,6 +20,9 @@ export function LechuzaBuyBox({
   const navigate = useNavigate();
   const {open} = useAside();
   const inStock = !!selectedVariant?.availableForSale;
+  // Fiyatı henüz girilmemiş (0) ürün satın alınamaz.
+  const hasPrice = Number(selectedVariant?.price?.amount) > 0;
+  const canBuy = inStock && hasPrice;
 
   return (
     <div>
@@ -97,7 +100,10 @@ export function LechuzaBuyBox({
           >
             &#8722;
           </button>
-          <span className="w-8 text-center font-bold tabular-nums">
+          <span
+            aria-live="polite"
+            className="w-8 text-center font-bold tabular-nums"
+          >
             {quantity}
           </span>
           <button
@@ -111,7 +117,7 @@ export function LechuzaBuyBox({
           </button>
         </div>
         <AddToCartButton
-          disabled={!selectedVariant || !inStock}
+          disabled={!selectedVariant || !canBuy}
           className="lechuza-btn flex-1"
           onClick={() => open('cart')}
           lines={
@@ -120,7 +126,7 @@ export function LechuzaBuyBox({
               : []
           }
         >
-          {inStock ? 'Sepete Ekle' : 'Tükendi'}
+          {!inStock ? 'Tükendi' : hasPrice ? 'Sepete Ekle' : 'Fiyat yakında'}
         </AddToCartButton>
       </div>
     </div>

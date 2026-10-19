@@ -18,16 +18,26 @@ export function LechuzaProductCard({
   const to = lechuzaProductPath(product.handle, prefix);
   const price = product.priceRange.minVariantPrice;
   const compareAt = product.compareAtPriceRange?.minVariantPrice;
+  const hasPrice = Number(price.amount) > 0;
   const onSale = compareAt && Number(compareAt.amount) > Number(price.amount);
   const colors =
     product.options.find((o) => o.name === 'Renk')?.optionValues ?? [];
 
   return (
     <article className="flex flex-col border-b border-lechuza-line pb-4">
-      <Link to={to} prefetch="intent" className="block bg-white">
+      <Link
+        to={to}
+        prefetch="intent"
+        aria-hidden="true"
+        tabIndex={-1}
+        className="block bg-white"
+      >
         {product.featuredImage ? (
           <Image
-            data={product.featuredImage}
+            data={{
+              ...product.featuredImage,
+              altText: product.featuredImage.altText || product.title,
+            }}
             aspectRatio="1/1"
             loading={loading}
             sizes="(min-width: 1024px) 25vw, 50vw"
@@ -46,9 +56,9 @@ export function LechuzaProductCard({
       </Link>
       <div className="mt-2 flex items-baseline gap-2 px-1">
         <span className="font-bold">
-          <Money data={price} />
+          {hasPrice ? <Money data={price} /> : 'Fiyat yakında'}
         </span>
-        {onSale && compareAt ? (
+        {hasPrice && onSale && compareAt ? (
           <s className="text-[14px] text-lechuza-faint">
             <Money data={compareAt} />
           </s>
@@ -60,9 +70,11 @@ export function LechuzaProductCard({
             <li
               key={c.name}
               title={c.name}
-              className="h-5 w-5 border border-lechuza-line"
+              className="relative h-5 w-5 border border-lechuza-line"
               style={{backgroundColor: swatchColor(c.name, c.swatch?.color)}}
-            />
+            >
+              <span className="sr-only">{c.name}</span>
+            </li>
           ))}
         </ul>
       ) : null}

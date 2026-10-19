@@ -10,6 +10,7 @@ import {
 } from '~/components/folia/CollectionFilterBar';
 import type {CollectionItemFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_INGREDIENT_TAG} from '~/lib/soilMix';
+import {LECHUZA_EXCLUDE_QUERY} from '~/lib/lechuza';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Toprak Market | Tüm Ürünler`}];
@@ -46,7 +47,8 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
         sortKey: sort.sortKey,
         reverse: sort.reverse,
         // Mix ingredients are building blocks, not standalone catalog products.
-        query: `-tag:${SOIL_MIX_INGREDIENT_TAG}`,
+        // Lechuza ürünleri yalnız /lechuzaturkiye alt sitesinde görünür.
+        query: `-tag:${SOIL_MIX_INGREDIENT_TAG} ${LECHUZA_EXCLUDE_QUERY}`,
         ...paginationVariables,
       },
     }),

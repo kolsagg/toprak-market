@@ -25,6 +25,8 @@ import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
 import {getReviews, averageRating, type Review} from '~/lib/reviews';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {getLocaleFromRequest} from '~/lib/i18n';
+import {isLechuza, lechuzaProductPath} from '~/lib/lechuza';
 import {
   SOIL_MIX_HANDLE,
   SOIL_MIX_GROUPS,
@@ -78,6 +80,17 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   if (!product?.id) {
     throw new Response('Ürün bulunamadı', {status: 404});
+  }
+
+  // Lechuza ürünleri ana sitede satılmaz; alt sitedeki ürün sayfasına kalıcı
+  // yönlendir. Sorgu dizesi (ör. ?Renk=slate varyant seçimi) korunur.
+  if (isLechuza(product)) {
+    const {search} = new URL(request.url);
+    const {pathPrefix} = getLocaleFromRequest(request);
+    throw redirect(
+      `${lechuzaProductPath(product.handle, pathPrefix)}${search}`,
+      301,
+    );
   }
 
   // The API handle might be localized, so redirect to the localized handle
@@ -326,6 +339,8 @@ export default function Product() {
     // Never record a mix ingredient in "Son Gezdiklerin" (only reachable by a
     // hand-typed URL, but keep it out anyway).
     if (product.tags?.includes(SOIL_MIX_INGREDIENT_TAG)) return;
+    // Lechuza ürünü ana sitenin "Son Gezdiklerin" listesine girmez.
+    if (isLechuza({vendor: product.vendor})) return;
     recordProductView({
       id: product.id,
       handle: product.handle,
@@ -336,7 +351,14 @@ export default function Product() {
       variantId: selectedVariant?.id,
       available: selectedVariant?.availableForSale,
     });
-  }, [product.id, product.handle, product.title, product.tags, selectedVariant]);
+  }, [
+    product.id,
+    product.handle,
+    product.title,
+    product.tags,
+    product.vendor,
+    selectedVariant,
+  ]);
 
   // New product, fresh quantity — the route component is reused across
   // PDP→PDP navigations.
@@ -637,7 +659,8 @@ function RecommendedProducts({
             const items =
               response?.productRecommendations
                 ?.filter(
-                  (p) => !p.tags?.includes(SOIL_MIX_INGREDIENT_TAG),
+                  (p) =>
+                    !p.tags?.includes(SOIL_MIX_INGREDIENT_TAG) && !isLechuza(p),
                 )
                 .slice(0, 4) ?? [];
             if (!items.length) return null;
@@ -771,6 +794,7 @@ const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
       title
       handle
       tags
+      vendor
       selectedOrFirstAvailableVariant {
         id
         availableForSale

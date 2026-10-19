@@ -1,4 +1,5 @@
 import {startTransition, useCallback, useEffect, useState} from 'react';
+import {LECHUZA_HANDLE_PREFIX} from '~/lib/lechuza';
 
 /**
  * Guest-first wishlist persisted in localStorage. Stores a minimal product
@@ -32,6 +33,12 @@ function read(): WishlistItem[] {
   }
 }
 
+// Gösterim için okuma: Lechuza kayıtları ana sitede çıkmaz. Yazma yolları
+// (toggle/remove) ham `read()` kullanır ki depodaki diğer kayıtlar bozulmasın.
+function readVisible(): WishlistItem[] {
+  return read().filter((i) => !i.handle?.startsWith(LECHUZA_HANDLE_PREFIX));
+}
+
 function write(items: WishlistItem[]) {
   window.localStorage.setItem(KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(EVENT));
@@ -41,8 +48,8 @@ export function useWishlist() {
   const [items, setItems] = useState<WishlistItem[]>([]);
 
   useEffect(() => {
-    startTransition(() => setItems(read()));
-    const sync = () => setItems(read());
+    startTransition(() => setItems(readVisible()));
+    const sync = () => setItems(readVisible());
     window.addEventListener(EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {

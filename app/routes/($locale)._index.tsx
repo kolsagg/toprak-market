@@ -24,7 +24,11 @@ import {
   SOIL_MIX_COLLECTION_HANDLES,
   SOIL_MIX_INGREDIENT_TAG,
 } from '~/lib/soilMix';
-import {isLechuza, LECHUZA_EXCLUDE_QUERY} from '~/lib/lechuza';
+import {
+  isLechuza,
+  isLechuzaCollection,
+  LECHUZA_EXCLUDE_QUERY,
+} from '~/lib/lechuza';
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
 import {CategoryIconGrid} from '~/components/folia/CategoryIconGrid';
 import {AnnouncementMarquee} from '~/components/folia/AnnouncementMarquee';
@@ -52,7 +56,9 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   const orderedCollections = sortCollectionsByPreferredOrder(
     collections.nodes,
   ).filter(
-    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+    (collection) =>
+      !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle) &&
+      !isLechuzaCollection(collection),
   );
 
   return {

@@ -11,7 +11,12 @@ import {
 } from '~/components/folia/CollectionFilterBar';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_COLLECTION_HANDLES, SOIL_MIX_HANDLE} from '~/lib/soilMix';
-import {isLechuza} from '~/lib/lechuza';
+import {
+  isLechuza,
+  isLechuzaCollection,
+  LECHUZA_BASE_PATH,
+} from '~/lib/lechuza';
+import {getLocaleFromRequest} from '~/lib/i18n';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Toprak Market | ${data?.collection.title ?? 'Koleksiyon'}`}];
@@ -68,6 +73,12 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   if (!collection) {
     throw new Response(`"${handle}" koleksiyonu bulunamadı`, {status: 404});
+  }
+
+  // Lechuza koleksiyonları ana sitede listelenmez; alt siteye yönlendir.
+  if (isLechuzaCollection(collection)) {
+    const {pathPrefix} = getLocaleFromRequest(request);
+    throw redirect(`${pathPrefix}${LECHUZA_BASE_PATH}`, 302);
   }
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});

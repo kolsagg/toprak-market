@@ -20,8 +20,25 @@ export const LECHUZA_EXCLUDE_QUERY = `-vendor:${LECHUZA_VENDOR}`;
 /** `products(query:)` için yalnız Lechuza ürünlerini seçen filtre. */
 export const LECHUZA_ONLY_QUERY = `vendor:${LECHUZA_VENDOR}`;
 
+/** Import CSV'si her Lechuza ürününe 'lechuza-' önekli handle verir. Yalnız
+ * vendor bilgisi taşımayan yerel depolama kayıtlarını süzmek için kullanılır. */
+export const LECHUZA_HANDLE_PREFIX = 'lechuza-';
+
+/** Vendor karşılaştırması büyük/küçük harf ve baştaki/sondaki boşluğa duyarsızdır. */
 export function isLechuza(product: {vendor?: string | null}): boolean {
-  return product.vendor === LECHUZA_VENDOR;
+  return product.vendor?.trim().toLowerCase() === LECHUZA_VENDOR.toLowerCase();
+}
+
+/** Lechuza koleksiyonu mu (handle ya da başlıkta 'lechuza' geçer). Ana sitenin
+ * koleksiyon listelerinde çıkmaz. */
+export function isLechuzaCollection(c: {
+  handle: string;
+  title?: string | null;
+}): boolean {
+  return (
+    c.handle.toLowerCase().includes('lechuza') ||
+    (c.title?.toLowerCase().includes('lechuza') ?? false)
+  );
 }
 
 /** Yol (locale önekli ya da öneksiz) Lechuza alt sitesine mi ait. */

@@ -4,6 +4,7 @@ import {getPaginationVariables, Image} from '@shopify/hydrogen';
 import type {CollectionFragment} from 'storefrontapi.generated';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
+import {isLechuzaCollection} from '~/lib/lechuza';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Toprak Market | Koleksiyonlar'}];
@@ -40,7 +41,8 @@ async function loadCriticalData({context, request}: Route.LoaderArgs) {
       ...collections,
       nodes: collections.nodes.filter(
         (collection) =>
-          !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+          !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle) &&
+          !isLechuzaCollection(collection),
       ),
     },
   };

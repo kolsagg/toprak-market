@@ -18,6 +18,7 @@ import {
   sortCollectionsByPreferredOrder,
 } from '~/lib/collectionOrder';
 import {SOIL_MIX_COLLECTION_HANDLES} from '~/lib/soilMix';
+import {isLechuzaCollection} from '~/lib/lechuza';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
@@ -145,7 +146,9 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
   const orderedCollections = sortCollectionsByPreferredOrder(
     headerCollectionsData?.collections?.nodes ?? [],
   ).filter(
-    (collection) => !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle),
+    (collection) =>
+      !SOIL_MIX_COLLECTION_HANDLES.includes(collection.handle) &&
+      !isLechuzaCollection(collection),
   );
 
   // Pin the discount collection to the top of the "Kategoriler" panel.

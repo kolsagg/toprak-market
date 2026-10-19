@@ -82,14 +82,14 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     throw new Response('Ürün bulunamadı', {status: 404});
   }
 
-  // Lechuza ürünleri ana sitede satılmaz; alt sitedeki ürün sayfasına kalıcı
-  // yönlendir. Sorgu dizesi (ör. ?Renk=slate varyant seçimi) korunur.
+  // Lechuza ürünleri ana sitede satılmaz; alt sitedeki ürün sayfasına
+  // yönlendir (302: Lechuza satıştan kalkarsa önbellekte kalmasın). Sorgu dizesi (ör. ?Renk=slate varyant seçimi) korunur.
   if (isLechuza(product)) {
     const {search} = new URL(request.url);
     const {pathPrefix} = getLocaleFromRequest(request);
     throw redirect(
       `${lechuzaProductPath(product.handle, pathPrefix)}${search}`,
-      301,
+      302,
     );
   }
 

@@ -17,7 +17,7 @@ import {
   SOIL_MIX_COLLECTION_HANDLES,
 } from '~/lib/soilMix';
 
-import {isLechuza} from '~/lib/lechuza';
+import {isLechuza, isLechuzaCollection} from '~/lib/lechuza';
 
 export const meta: Route.MetaFunction = () => {
   return [{title: `Toprak Market | Arama`}];
@@ -499,7 +499,9 @@ async function predictiveSearch({
         !node.tags?.includes(SOIL_MIX_INGREDIENT_TAG) && !isLechuza(node),
     ),
     collections: items.collections.filter(
-      (node) => !SOIL_MIX_COLLECTION_HANDLES.includes(node.handle),
+      (node) =>
+        !SOIL_MIX_COLLECTION_HANDLES.includes(node.handle) &&
+        !isLechuzaCollection(node),
     ),
   };
 

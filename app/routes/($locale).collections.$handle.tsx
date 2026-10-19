@@ -11,6 +11,7 @@ import {
 } from '~/components/folia/CollectionFilterBar';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 import {SOIL_MIX_COLLECTION_HANDLES, SOIL_MIX_HANDLE} from '~/lib/soilMix';
+import {isLechuza} from '~/lib/lechuza';
 
 export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `Toprak Market | ${data?.collection.title ?? 'Koleksiyon'}`}];
@@ -102,7 +103,12 @@ export default function Collection() {
       </div>
 
       <PaginatedResourceSection<ProductItemFragment>
-        connection={collection.products}
+        // Lechuza ürünü koleksiyona elle eklense de ana sitede görünmez
+        // (sayfa başına ürün sayısı azalabilir, kabul edildi).
+        connection={{
+          ...collection.products,
+          nodes: collection.products.nodes.filter((p) => !isLechuza(p)),
+        }}
         resourcesClassName="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5"
       >
         {({node: product, index}) => (
@@ -157,6 +163,7 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
     id
     handle
     title
+    vendor
     featuredImage {
       id
       altText

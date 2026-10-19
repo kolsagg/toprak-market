@@ -22,7 +22,8 @@ test.describe('Lechuza Türkiye alt sitesi', () => {
 
     await expect(
       page.getByRole('link', {name: 'LECHUZA Türkiye ana sayfa'}),
-    ).toContainText('LECHUZA');
+    ).toBeVisible();
+    await expect(page.getByRole('img', {name: 'Lechuza Türkiye'})).toBeVisible();
     // Toprak Market başlık logosu bu alt sitede yok.
     await expect(page.locator('img[src*="/logo.webp"]')).toHaveCount(0);
 

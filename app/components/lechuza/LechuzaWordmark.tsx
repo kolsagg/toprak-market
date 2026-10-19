@@ -1,24 +1,25 @@
-/** Kendi yazı işaretimiz: "LECHUZA" ve yanında küçük "Türkiye". Dış logo dosyası kullanılmaz. */
+/** Lechuza Türkiye logosu: orijinal Lechuza el yazısı, altında "TÜRKİYE".
+ * Dosyalar public/ altında; koyu zemin için beyaz sürüm. */
 export function LechuzaWordmark({
   size = 'md',
-  stacked = false,
+  variant = 'dark',
 }: {
   size?: 'md' | 'lg';
-  stacked?: boolean;
+  variant?: 'dark' | 'light';
 }) {
-  const main = size === 'lg' ? 'text-[34px]' : 'text-[26px]';
+  const height = size === 'lg' ? 'h-14 md:h-16' : 'h-11 md:h-[56px]';
+  const src =
+    variant === 'light'
+      ? '/lechuza-turkiye-logo-white.webp'
+      : '/lechuza-turkiye-logo.webp';
   return (
-    <span
-      className={`inline-flex ${stacked ? 'flex-col items-center gap-1' : 'items-baseline gap-2'} leading-none`}
-    >
-      <span
-        className={`${main} font-semibold uppercase tracking-[0.12em] text-lechuza-ink`}
-      >
-        LECHUZA
-      </span>
-      <span className="text-[13px] font-medium tracking-[0.04em] text-lechuza-muted">
-        Türkiye
-      </span>
-    </span>
+    <img
+      src={src}
+      alt="Lechuza Türkiye"
+      width={1200}
+      height={278}
+      className={`${height} w-auto`}
+      decoding="async"
+    />
   );
 }

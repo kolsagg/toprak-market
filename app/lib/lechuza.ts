@@ -29,16 +29,13 @@ export function isLechuza(product: {vendor?: string | null}): boolean {
   return product.vendor?.trim().toLowerCase() === LECHUZA_VENDOR.toLowerCase();
 }
 
-/** Lechuza koleksiyonu mu (handle ya da başlıkta 'lechuza' geçer). Ana sitenin
- * koleksiyon listelerinde çıkmaz. */
+/** Lechuza koleksiyonu mu (handle'da 'lechuza' geçer). Başlığa bakılmaz: ana
+ * sitede başlığında Lechuza geçen bir koleksiyon yanlışlıkla gizlenmesin. */
 export function isLechuzaCollection(c: {
   handle: string;
   title?: string | null;
 }): boolean {
-  return (
-    c.handle.toLowerCase().includes('lechuza') ||
-    (c.title?.toLowerCase().includes('lechuza') ?? false)
-  );
+  return c.handle.toLowerCase().includes('lechuza');
 }
 
 /** Yol (locale önekli ya da öneksiz) Lechuza alt sitesine mi ait. */

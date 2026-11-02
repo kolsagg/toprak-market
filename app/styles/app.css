@@ -29,6 +29,9 @@ aside {
   background: var(--color-light);
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
   height: 100vh;
+  /* Mobilde adres çubuğu açıkken 100vh görünen alandan uzundur; dvh görünen
+     yüksekliği izler. Eski tarayıcılar üstteki 100vh ile kalır. */
+  height: 100dvh;
   width: min(var(--aside-width), 100vw);
   position: fixed;
   right: calc(-1 * var(--aside-width));
@@ -421,6 +424,7 @@ button.reset:hover:not(:has(> *)) {
 .overlay.cart aside main {
   margin: 0;
   height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
   display: flex;
   flex-direction: column;
 }

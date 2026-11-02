@@ -39,4 +39,12 @@ test.describe('Kendin Seç mix builder', () => {
     // rendered — the mix builder must have replaced it.
     await expect(page.getByRole('button', {name: 'Adedi artır'})).toHaveCount(0);
   });
+
+  test('ingredient rows show no product images', async ({page}) => {
+    await page.goto(SOIL_MIX_PATH);
+    const rows = page.locator('li:has(input[name^="mix-group-"])');
+    await expect(rows.first()).toBeVisible();
+    // İçerik satırları yalnız onay kutusu + ad gösterir; ürün görseli yok.
+    await expect(rows.locator('img')).toHaveCount(0);
+  });
 });

@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useFetcher} from 'react-router';
-import {Money, Image, CartForm} from '@shopify/hydrogen';
+import {Money, CartForm} from '@shopify/hydrogen';
 import type {CurrencyCode} from '@shopify/hydrogen/storefront-api-types';
 import {
   buildMixLines,
@@ -346,17 +346,6 @@ function IngredientRow({
         onChange={onToggle}
         className="h-4 w-4 shrink-0 accent-folia-teal"
       />
-      {product.featuredImage ? (
-        <Image
-          alt={product.featuredImage.altText || product.title}
-          data={product.featuredImage}
-          aspectRatio="1/1"
-          height={56}
-          width={56}
-          loading="lazy"
-          className="h-14 w-14 shrink-0 object-cover"
-        />
-      ) : null}
       <label htmlFor={inputId} className="min-w-0 flex-1 cursor-pointer">
         <span className="block font-sans text-[14px] text-folia-ink">
           {product.title}

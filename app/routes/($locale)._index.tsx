@@ -30,6 +30,7 @@ import {
   LECHUZA_EXCLUDE_QUERY,
 } from '~/lib/lechuza';
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
+import {LechuzaPromo} from '~/components/folia/LechuzaPromo';
 import {CategoryIconGrid} from '~/components/folia/CategoryIconGrid';
 import {AnnouncementMarquee} from '~/components/folia/AnnouncementMarquee';
 
@@ -110,6 +111,9 @@ export default function Homepage() {
       </Reveal>
       <Reveal>
         <SoilMixPromo />
+      </Reveal>
+      <Reveal>
+        <LechuzaPromo />
       </Reveal>
       <Reveal>
         <ProductGrid products={data.recommendedProducts} />

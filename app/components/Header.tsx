@@ -9,6 +9,7 @@ import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {DISCOUNT_COLLECTION_HANDLE} from '~/lib/collectionOrder';
 import {ABOUT_LINKS, type HeaderCollection} from '~/lib/nav';
+import {LECHUZA_BASE_PATH} from '~/lib/lechuza';
 import {usePendingMixIdByMerchandiseId} from '~/components/CartMain';
 import {groupLinesByMix} from '~/lib/soilMix';
 
@@ -218,6 +219,17 @@ function MobileMenu({
           ))}
         </ul>
       )}
+
+      <NavLink
+        to={LECHUZA_BASE_PATH}
+        prefetch="intent"
+        onClick={close}
+        style={{'--i': 3} as React.CSSProperties}
+        className={`${DRAWER_ITEM} inline-block text-folia-ink`}
+      >
+        Lechuza Türkiye
+        <span className="nav-underline" aria-hidden />
+      </NavLink>
     </nav>
   );
 }
@@ -281,6 +293,10 @@ export function HeaderMenu({
         Hakkımızda
         <NavUnderline />
       </button>
+      <NavLink to={LECHUZA_BASE_PATH} prefetch="intent" className={NAV_ITEM}>
+        Lechuza Türkiye
+        <NavUnderline />
+      </NavLink>
     </nav>
   );
 }

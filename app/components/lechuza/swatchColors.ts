@@ -11,10 +11,21 @@ const COLOR_MAP: Record<string, string> = {
   papaya: '#f0974e',
 };
 
+/** Ad, rengin yanında yüzey bilgisi ve ürün kodu da taşıyabilir:
+ * "White highgloss (13702)", "charcoal metallic", "taupe high gloss". */
+function baseColorName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/\b(high\s*gloss|metallic|matt?e?)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function swatchColor(
   name: string,
   shopifyColor?: string | null,
 ): string {
   if (shopifyColor) return shopifyColor;
-  return COLOR_MAP[name.trim().toLowerCase()] ?? '#bebdbd';
+  return COLOR_MAP[baseColorName(name)] ?? '#bebdbd';
 }

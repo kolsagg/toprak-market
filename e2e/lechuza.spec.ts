@@ -51,4 +51,31 @@ test.describe('Lechuza Türkiye alt sitesi', () => {
     expect(response?.status()).toBe(200);
     await expect(page.locator('header img[src*="/logo.webp"]').first()).toBeAttached();
   });
+
+  test('ana sayfa başlığı ve Lechuza bandı alt siteye bağlanır', async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 1280, height: 800});
+    await page.goto('/');
+    await waitForHydration(page);
+
+    await expect(
+      page.locator('header a[href$="/lechuzaturkiye"]').first(),
+    ).toBeVisible();
+
+    const band = page.getByRole('region', {name: 'Lechuza Türkiye'});
+    await expect(band).toContainText('Akıllı Saksılar');
+    await band.getByRole('link', {name: /KEŞFET/}).click();
+    await expect(page).toHaveURL(/\/lechuzaturkiye$/);
+    await expect(
+      page.getByRole('heading', {level: 1, name: 'Akıllı saksılar'}),
+    ).toBeVisible();
+    await expect(page.getByText('Akıllı saksı nasıl çalışır?')).toBeVisible();
+
+    await page.getByRole('link', {name: 'Toprak Market’e dön'}).click();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+    await expect(
+      page.locator('header img[src*="/logo.webp"]').first(),
+    ).toBeAttached();
+  });
 });

@@ -19,7 +19,7 @@ export function LechuzaFooter() {
   return (
     <footer>
       <div className="bg-black px-6 py-5 text-center text-[15px] text-white">
-        Kendi kendini sulayan saksılar - Türkiye&apos;de Toprak Market güvencesiyle
+        Akıllı saksılar - Türkiye&apos;de Toprak Market güvencesiyle
       </div>
       <div className="bg-lechuza-soft">
         <div className="mx-auto grid max-w-[1320px] gap-10 px-6 py-12 md:grid-cols-3 md:px-12">

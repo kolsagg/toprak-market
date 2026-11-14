@@ -2,16 +2,20 @@ import type {Route} from './+types/($locale).lechuzaturkiye._index';
 import {useLoaderData} from 'react-router';
 import {getPaginationVariables, Pagination} from '@shopify/hydrogen';
 import {LechuzaProductCard} from '~/components/lechuza/LechuzaProductCard';
+import {
+  LechuzaFeatures,
+  LechuzaHowItWorks,
+} from '~/components/lechuza/LechuzaIntro';
 import {LECHUZA_ITEM_FRAGMENT} from '~/components/lechuza/lechuzaQueries';
 import {LECHUZA_BASE_PATH, LECHUZA_ONLY_QUERY} from '~/lib/lechuza';
 import {getLocaleFromRequest} from '~/lib/i18n';
 
 export const meta: Route.MetaFunction = ({data}) => [
-  {title: 'Lechuza Türkiye | Kendi Kendini Sulayan Saksılar'},
+  {title: 'Lechuza Türkiye | Akıllı Saksılar'},
   {
     name: 'description',
     content:
-      'Lechuza kendi kendini sulayan saksılar ve PON substrat, Toprak Market güvencesiyle Türkiye’de.',
+      'Lechuza akıllı saksılar ve PON substrat, Toprak Market güvencesiyle Türkiye’de.',
   },
   ...(data?.canonical
     ? [{tagName: 'link' as const, rel: 'canonical', href: data.canonical}]
@@ -61,8 +65,11 @@ export default function LechuzaIndex() {
   return (
     <div>
       <section className="mx-auto max-w-[900px] px-6 py-14 text-center md:py-20">
+        <p className="mb-4 text-[13px] font-bold tracking-[0.3em] text-lechuza-magenta">
+          LECHUZA TÜRKİYE
+        </p>
         <h1 className="text-[clamp(30px,4.4vw,48px)] font-semibold leading-tight">
-          Kendi kendini sulayan saksılar
+          Akıllı saksılar
         </h1>
         <p className="mx-auto mt-4 max-w-[620px] text-[18px] leading-[28px] text-lechuza-muted">
           Su deposu sayesinde bitkileriniz haftalarca kendi kendine yetsin.
@@ -70,7 +77,9 @@ export default function LechuzaIndex() {
         </p>
       </section>
 
-      <section className="mx-auto max-w-[1320px] px-4 pb-20 md:px-12">
+      <LechuzaFeatures />
+
+      <section className="mx-auto max-w-[1320px] px-4 pt-12 pb-20 md:px-12 md:pt-16">
         {tur ? (
           <h2 className="mb-6 text-[22px] font-bold">{TYPE_TITLE[tur]}</h2>
         ) : null}
@@ -111,6 +120,8 @@ export default function LechuzaIndex() {
           </Pagination>
         )}
       </section>
+
+      <LechuzaHowItWorks />
     </div>
   );
 }

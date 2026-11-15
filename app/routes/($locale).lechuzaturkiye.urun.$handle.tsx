@@ -130,6 +130,7 @@ export default function LechuzaProduct() {
 
           <div className="mt-8">
             <LechuzaBuyBox
+              handle={product.handle}
               productOptions={productOptions}
               selectedVariant={selectedVariant}
               quantity={quantity}

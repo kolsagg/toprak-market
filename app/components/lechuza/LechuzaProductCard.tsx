@@ -71,7 +71,13 @@ export function LechuzaProductCard({
               key={c.name}
               title={c.name}
               className="relative h-5 w-5 border border-lechuza-line"
-              style={{backgroundColor: swatchColor(c.name, c.swatch?.color)}}
+              style={{
+                backgroundColor: swatchColor(
+                  c.name,
+                  c.swatch?.color,
+                  product.handle,
+                ),
+              }}
             >
               <span className="sr-only">{c.name}</span>
             </li>

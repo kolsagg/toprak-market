@@ -7,11 +7,13 @@ import {swatchColor} from './swatchColors';
 
 /** Lechuza PDP satın alma kutusu: kare renk örnekleri, adet, sepete ekle. */
 export function LechuzaBuyBox({
+  handle,
   productOptions,
   selectedVariant,
   quantity,
   onQuantityChange,
 }: {
+  handle: string;
   productOptions: MappedProductOptions[];
   selectedVariant: LechuzaProductVariantFragment;
   quantity: number;
@@ -75,6 +77,7 @@ export function LechuzaBuyBox({
                           backgroundColor: swatchColor(
                             value.name,
                             value.swatch?.color,
+                            handle,
                           ),
                         }}
                       />

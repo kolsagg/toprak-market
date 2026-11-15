@@ -35,6 +35,19 @@ test.describe('Statik sayfalar', () => {
     }
   });
 
+  test('/referanslar başlıktan açılır ve listeyi gösterir', async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 800});
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    await page.locator('header a[href="/referanslar"]').first().click();
+    await expect(page).toHaveURL(/\/referanslar$/);
+    await expect(
+      page.getByRole('heading', {level: 1, name: 'Referanslar'}),
+    ).toBeVisible();
+    expect(await page.locator('main section li').count()).toBeGreaterThan(200);
+    await expect(page.getByText('Hilton Ankara')).toBeVisible();
+  });
+
   test('/blogs renders the magazine landing', async ({page}) => {
     const response = await page.goto('/blogs');
     expect(response?.status()).toBe(200);

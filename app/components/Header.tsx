@@ -91,7 +91,7 @@ export function Header({
             grid centers the nav between them. The logo must not shrink — as a
             grid/flex item it was being squeezed to a quarter of its width while
             keeping its height, distorting the artwork. */}
-        <div className="mx-auto flex max-w-[1560px] items-center justify-between px-3 py-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-12">
+        <div className="mx-auto flex max-w-[1560px] items-center justify-between px-3 py-4 md:px-12 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           <NavLink
             prefetch="intent"
             to="/"
@@ -230,6 +230,17 @@ function MobileMenu({
         Lechuza Türkiye
         <span className="nav-underline" aria-hidden />
       </NavLink>
+
+      <NavLink
+        to="/referanslar"
+        prefetch="intent"
+        onClick={close}
+        style={{'--i': 4} as React.CSSProperties}
+        className={`${DRAWER_ITEM} inline-block text-folia-ink`}
+      >
+        Referanslar
+        <span className="nav-underline" aria-hidden />
+      </NavLink>
     </nav>
   );
 }
@@ -270,7 +281,7 @@ export function HeaderMenu({
 
   return (
     <nav
-      className="hidden justify-self-center font-sans text-[13px] font-medium tracking-[0.17em] md:flex md:items-center md:gap-[clamp(16px,2vw,38px)]"
+      className="hidden justify-self-center font-sans text-[12px] font-medium tracking-[0.12em] xl:flex xl:items-center xl:gap-4 2xl:gap-[clamp(16px,2vw,38px)] 2xl:text-[13px] 2xl:tracking-[0.17em]"
       role="navigation"
     >
       <NavLink to="/" end prefetch="intent" className={NAV_ITEM}>
@@ -295,6 +306,10 @@ export function HeaderMenu({
       </button>
       <NavLink to={LECHUZA_BASE_PATH} prefetch="intent" className={NAV_ITEM}>
         Lechuza Türkiye
+        <NavUnderline />
+      </NavLink>
+      <NavLink to="/referanslar" prefetch="intent" className={NAV_ITEM}>
+        Referanslar
         <NavUnderline />
       </NavLink>
     </nav>
@@ -358,7 +373,7 @@ function HeaderMenuMobileToggle() {
   const {open} = useAside();
   return (
     <button
-      className="reset flex h-11 w-11 items-center justify-center md:hidden"
+      className="reset flex h-11 w-11 items-center justify-center xl:hidden"
       aria-label="Menü"
       onClick={() => open('mobile')}
     >

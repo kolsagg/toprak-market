@@ -29,13 +29,38 @@ import {
   isLechuzaCollection,
   LECHUZA_EXCLUDE_QUERY,
 } from '~/lib/lechuza';
+import {COMPANY} from '~/lib/company';
 import {SoilMixPromo} from '~/components/folia/SoilMixPromo';
 import {LechuzaPromo} from '~/components/folia/LechuzaPromo';
 import {CategoryIconGrid} from '~/components/folia/CategoryIconGrid';
 import {AnnouncementMarquee} from '~/components/folia/AnnouncementMarquee';
 
+const META_DESCRIPTION =
+  'Toprak Market; torf, perlit, gübre, saksı ve bahçe ürünleri sunan bağımsız bir online tarım ve bahçe mağazasıdır. Türkiye geneline hızlı kargo.';
+
 export const meta: Route.MetaFunction = () => {
-  return [{title: 'Toprak Market | Tarım & Bahçe Market'}];
+  return [
+    {title: 'Toprak Market | Tarım & Bahçe Market'},
+    {name: 'description', content: META_DESCRIPTION},
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'OnlineStore',
+        name: COMPANY.brand,
+        url: `https://${COMPANY.website}`,
+        description: META_DESCRIPTION,
+        email: COMPANY.email,
+        telephone: `+${COMPANY.whatsapp}`,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'İncirlipınar Mahallesi 1221/1 Sokak No:6 Daire:1',
+          addressLocality: 'Pamukkale',
+          addressRegion: 'Denizli',
+          addressCountry: 'TR',
+        },
+      },
+    },
+  ];
 };
 
 export async function loader(args: Route.LoaderArgs) {

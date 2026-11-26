@@ -1,6 +1,7 @@
 import {Suspense} from 'react';
 import {Await, NavLink} from 'react-router';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
+import {COMPANY} from '~/lib/company';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -54,7 +55,35 @@ export function Footer({
                 <FooterColumn title="Daha Fazla" links={MORE_LINKS} />
               </div>
 
-              <div className="mt-14 flex flex-col gap-8 border-t border-neutral-100 pt-8 md:flex-row md:items-end md:justify-between">
+              <div className="mt-14 flex flex-col gap-2 border-t border-neutral-100 pt-8 font-sans text-[13px] text-neutral-400">
+                <p className="font-semibold text-neutral-500">
+                  {COMPANY.brand}
+                </p>
+                <p>{COMPANY.address}</p>
+                <p>
+                  <a
+                    href={`tel:+${COMPANY.whatsapp}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {COMPANY.phone}
+                  </a>
+                  {' · '}
+                  <a
+                    href={`mailto:${COMPANY.email}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {COMPANY.email}
+                  </a>
+                </p>
+                <p className="max-w-3xl">
+                  Toprak Market (toprakmarket.com) tarım, toprak ve bahçe
+                  ürünleri sunan bağımsız ve özel bir e-ticaret mağazasıdır;
+                  Toprak Mahsulleri Ofisi (TMO) ile hiçbir kurumsal bağı veya
+                  ortaklığı bulunmamaktadır.
+                </p>
+              </div>
+
+              <div className="mt-8 flex flex-col gap-8 border-t border-neutral-100 pt-8 md:flex-row md:items-end md:justify-between">
                 <div className="flex flex-col gap-2">
                   <p className="font-sans text-[13px] text-neutral-400">
                     © {new Date().getFullYear()} Toprak Market. Tüm hakları saklıdır.

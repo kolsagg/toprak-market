@@ -21,7 +21,10 @@ test.describe('Ana sayfa SEO ve footer', () => {
 
     const ld = page.locator('script[type="application/ld+json"]');
     await expect(ld).toHaveCount(1);
-    const json = JSON.parse((await ld.textContent()) ?? '{}');
+    const json = JSON.parse((await ld.textContent()) ?? '{}') as Record<
+      string,
+      any
+    >;
     expect(json['@context']).toBe('https://schema.org');
     expect(json['@type']).toBe('OnlineStore');
     expect(json.name).toBe('Toprak Market');

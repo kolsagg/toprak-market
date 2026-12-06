@@ -16,6 +16,12 @@ import {LechuzaProductCard} from '~/components/lechuza/LechuzaProductCard';
 import {LECHUZA_ITEM_FRAGMENT} from '~/components/lechuza/lechuzaQueries';
 import {lechuzaBasePath} from '~/components/lechuza/paths';
 import {isLechuza, lechuzaProductPath} from '~/lib/lechuza';
+import {
+  ProductJsonLd,
+  ProductRatingRow,
+  ProductReviews,
+} from '~/components/folia/ProductReviews';
+import {getJudgemeReviews, parseRatingMetafields} from '~/lib/judgeme';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {getLocaleFromRequest} from '~/lib/i18n';
 
@@ -65,11 +71,23 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     pathPrefix,
   )}`;
 
-  return {product, recommended, canonical};
+  // Yorumlar Judge.me'den (akışlı), özet puan `reviews.*` metafield'larından.
+  const reviews = getJudgemeReviews(
+    context.env,
+    {waitUntil: context.waitUntil, request},
+    product.id,
+  );
+  const rating = parseRatingMetafields(
+    product.ratingValue?.value,
+    product.ratingCount?.value,
+  );
+
+  return {product, recommended, canonical, reviews, rating};
 }
 
 export default function LechuzaProduct() {
-  const {product, recommended} = useLoaderData<typeof loader>();
+  const {product, recommended, canonical, reviews, rating} =
+    useLoaderData<typeof loader>();
 
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -114,6 +132,7 @@ export default function LechuzaProduct() {
           <h1 className="text-[clamp(26px,3vw,36px)] font-semibold leading-tight">
             {product.title}
           </h1>
+          <ProductRatingRow summary={rating} variant="lechuza" />
           <div className="mt-4 text-[22px] font-bold">
             {Number(selectedVariant?.price?.amount) > 0 ? (
               <ProductPrice
@@ -171,6 +190,21 @@ export default function LechuzaProduct() {
         }}
       />
 
+      <ProductJsonLd
+        product={{
+          title: product.title,
+          vendor: product.vendor,
+          description: product.description,
+          handle: product.handle,
+          image: product.images.nodes[0]?.url,
+          price: selectedVariant?.price.amount,
+          currencyCode: selectedVariant?.price.currencyCode,
+          availableForSale: selectedVariant?.availableForSale,
+        }}
+        url={canonical}
+        summary={rating}
+      />
+      <ProductReviews reviews={reviews} summary={rating} variant="lechuza" />
       <Recommended recommended={recommended} />
     </div>
   );
@@ -252,7 +286,14 @@ const LECHUZA_PRODUCT_QUERY = `#graphql
       title
       vendor
       handle
+      description
       descriptionHtml
+      ratingValue: metafield(namespace: "reviews", key: "rating") {
+        value
+      }
+      ratingCount: metafield(namespace: "reviews", key: "rating_count") {
+        value
+      }
       images(first: 10) {
         nodes {
           id

@@ -8,8 +8,8 @@ import '@total-typescript/ts-reset';
 
 declare global {
   interface Env {
-    PRIVATE_ADMIN_CLIENT_ID?: string;
-    PRIVATE_ADMIN_CLIENT_SECRET?: string;
+    JUDGEME_SHOP_DOMAIN?: string;
+    JUDGEME_PRIVATE_API_TOKEN?: string;
     STOREFRONT_PASSWORD?: string;
   }
 }

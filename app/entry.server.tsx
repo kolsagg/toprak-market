@@ -33,6 +33,9 @@ export default async function handleRequest(
       "'self'",
       'https://cdn.shopify.com',
       'https://images.unsplash.com',
+      // Judge.me yorum fotoğrafları: Amazon'dan aktarılanlar + Judge.me'nin imgix barındırması.
+      'https://m.media-amazon.com',
+      'https://judgeme.imgix.net',
       'https://*.google-analytics.com',
       'https://*.googletagmanager.com',
       'https://pagead2.googlesyndication.com',

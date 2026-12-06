@@ -20,10 +20,14 @@ import {ProductForm} from '~/components/ProductForm';
 import {SoilMixBuilder} from '~/components/folia/SoilMixBuilder';
 import {WishlistButton} from '~/components/folia/WishlistButton';
 import {RecentlyViewed} from '~/components/folia/RecentlyViewed';
-import {RatingStars} from '~/components/folia/RatingStars';
+import {
+  ProductJsonLd,
+  ProductRatingRow,
+  ProductReviews,
+} from '~/components/folia/ProductReviews';
 import {StickyBuyBar} from '~/components/folia/StickyBuyBar';
 import {recordProductView} from '~/lib/recentlyViewed';
-import {getReviews, averageRating, type Review} from '~/lib/reviews';
+import {getJudgemeReviews, parseRatingMetafields} from '~/lib/judgeme';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {getLocaleFromRequest} from '~/lib/i18n';
 import {isLechuza, lechuzaProductPath} from '~/lib/lechuza';
@@ -120,15 +124,25 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
       return null;
     });
 
-  const reviews = getReviews(storefront, {
-    productId: product.id,
-    first: 50,
-  }).catch(() => [] as Review[]);
+  // Yorum listesi Judge.me'den (sunucu tarafı, akışlı); özet puan Judge.me'nin
+  // senkronladığı `reviews.*` metafield'larından gelir.
+  const reviews = getJudgemeReviews(
+    context.env,
+    {waitUntil: context.waitUntil, request},
+    product.id,
+  );
+  const rating = parseRatingMetafields(
+    product.ratingValue?.value,
+    product.ratingCount?.value,
+  );
+  const canonical = `${new URL(request.url).origin}/products/${product.handle}`;
 
   return {
     product,
     recommended,
     reviews,
+    rating,
+    canonical,
     soilMix,
     editMix,
   };
@@ -308,7 +322,7 @@ export async function action({request, context}: Route.ActionArgs) {
 }
 
 export default function Product() {
-  const {product, recommended, reviews, soilMix, editMix} =
+  const {product, recommended, reviews, rating, canonical, soilMix, editMix} =
     useLoaderData<typeof loader>();
 
   // Optimistically selects a variant with given available variant information
@@ -381,7 +395,7 @@ export default function Product() {
           <h1 className="font-display text-[clamp(26px,3vw,38px)] font-semibold">
             {title}
           </h1>
-          <ProductRatingRow reviews={reviews} />
+          <ProductRatingRow summary={rating} />
           {isSoilMixProduct ? null : (
             <div className="mt-3 text-[20px] text-folia-ink">
               <ProductPrice
@@ -496,7 +510,23 @@ export default function Product() {
           }}
         />
       )}
-      <ProductReviews reviews={reviews} />
+      {isSoilMixProduct ? null : (
+        <ProductJsonLd
+          product={{
+            title: product.title,
+            vendor: product.vendor,
+            description: product.description,
+            handle: product.handle,
+            image: product.images.nodes[0]?.url,
+            price: selectedVariant?.price.amount,
+            currencyCode: selectedVariant?.price.currencyCode,
+            availableForSale: selectedVariant?.availableForSale,
+          }}
+          url={canonical}
+          summary={rating}
+        />
+      )}
+      <ProductReviews reviews={reviews} summary={rating} />
       <RecommendedProducts recommended={recommended} />
       <RecentlyViewed excludeId={product.id} />
       {isSoilMixProduct ? null : (
@@ -535,105 +565,6 @@ function ProductAccordion({
         {children}
       </div>
     </details>
-  );
-}
-
-function ProductRatingRow({reviews}: {reviews: Promise<Review[]>}) {
-  return (
-    <Suspense fallback={<div aria-hidden="true" className="mt-2 min-h-[24px]" />}>
-      <Await resolve={reviews}>
-        {(list) => {
-          const avg = averageRating(list ?? []);
-          if (avg == null) return null;
-          return (
-            <button
-              type="button"
-              data-testid="rating-row"
-              className="mt-2 flex min-h-[24px] items-center gap-2 self-start"
-              onClick={() => {
-                document
-                  .getElementById('reviews')
-                  ?.scrollIntoView({behavior: 'smooth'});
-              }}
-            >
-              <RatingStars rating={avg} className="text-[16px]" />
-              <span className="font-sans text-[13px] text-folia-mist underline-offset-4 hover:underline">
-                {avg} · {list.length} değerlendirme
-              </span>
-            </button>
-          );
-        }}
-      </Await>
-    </Suspense>
-  );
-}
-
-function ProductReviews({reviews}: {reviews: Promise<Review[]>}) {
-  return (
-    <section
-      id="reviews"
-      className="mx-auto max-w-[1320px] scroll-mt-[120px] px-6 py-12 md:px-12"
-    >
-      <h2 className="mb-6 font-display text-[clamp(22px,2.6vw,30px)] font-semibold">
-        Değerlendirmeler
-      </h2>
-      <p className="mb-6 font-sans text-[14px] text-folia-mist">
-        Bu ürünü satın aldıysan{' '}
-        <Link
-          to="/account/orders"
-          className="underline underline-offset-4"
-        >
-          siparişlerinden değerlendirebilirsin
-        </Link>
-        .
-      </p>
-      <Suspense fallback={null}>
-        <Await resolve={reviews}>
-          {(list) => {
-            if (!list?.length) {
-              return (
-                <p className="font-sans text-[15px] text-folia-mist">
-                  Bu ürün için henüz değerlendirme yok. İlk yorumu sen bırak!
-                </p>
-              );
-            }
-            const avg = averageRating(list);
-            return (
-              <div>
-                <div className="mb-6 flex items-center gap-3">
-                  <RatingStars rating={avg ?? 0} className="text-[18px]" />
-                  <span className="font-sans text-[14px] text-folia-mist">
-                    {avg} / 5 · {list.length} değerlendirme
-                  </span>
-                </div>
-                <ul className="grid gap-6 md:grid-cols-2">
-                  {list.map((r) => (
-                    <li key={r.id} className="border border-neutral-100 p-5">
-                      <div className="mb-1">
-                        <RatingStars rating={r.rating} className="text-[14px]" />
-                      </div>
-                      {r.title && (
-                        <p className="font-display text-[16px] font-medium">
-                          {r.title}
-                        </p>
-                      )}
-                      <p className="mt-1 font-sans text-[14px] leading-relaxed text-neutral-700">
-                        {r.body}
-                      </p>
-                      {r.author && (
-                        <p className="mt-2 font-sans text-[13px] italic text-neutral-500">
-                          — {r.author}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          }}
-        </Await>
-      </Suspense>
-    </section>
   );
 }
 
@@ -736,6 +667,12 @@ const PRODUCT_FRAGMENT = `#graphql
       }
     }
     careGuide: metafield(namespace: "custom", key: "care_guide") {
+      value
+    }
+    ratingValue: metafield(namespace: "reviews", key: "rating") {
+      value
+    }
+    ratingCount: metafield(namespace: "reviews", key: "rating_count") {
       value
     }
     encodedVariantExistence

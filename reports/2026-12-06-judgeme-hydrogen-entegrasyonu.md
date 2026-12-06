@@ -51,3 +51,12 @@ Ek bulgular:
 - Mevcut `review` metaobject'lerindeki yorumlar Judge.me'ye taşınacak mı (CSV import), yoksa iki kaynak birlikte mi gösterilecek?
 - Hesaptaki "yorum yaz" formu kalacak mı, yoksa yorumlar yalnız Judge.me mailinden mi gelecek?
 - Judge.me yanıtlarının Türkçe çevirisi/mail şablonları müşteri panelinde ayarlanacak.
+
+## Karar ve sonuç (2026-12-06)
+
+- Karar: Seçenek 2 benimsendi (tamamen Judge.me, kendi çizimimiz). Resmi npm paketi reddedildi (eski, Awesome planı ister, yanıp sönme).
+- Token testi: private token Free planda `/reviews` ve `/products/-1?external_id=` uçlarını okuyor; public token `/reviews`'ta 403 veriyor. Kayıtsız ürün için ürün araması 404 döner.
+- Metafield senkronu headless mağazada çalışıyor: `reviews.rating` / `reviews.rating_count` Storefront API'den okunuyor.
+- Eski `review` metaobject sayısı 0 olduğundan taşıma gerekmedi.
+- Uygulama: `app/lib/judgeme.ts` (sunucu tarafı, 2,5 sn zaman aşımı, önbellek, yorumcu adı "Ad S." biçiminde), `ProductReviews.tsx` (iki ürün sayfası + Product JSON-LD). Eski form ve Admin API yazımı silindi.
+- Açık: ürün kartlarında yıldız (ikinci aşama), 100'den fazla yorum için sayfalama, `judgeme-public-images.imgix.net` CSP ihtiyacı doğrulanmadı.

@@ -26,7 +26,7 @@ Node `^22 || ^24` gerekir.
 
 - `app/routes/` — flat-route dosyaları, tüm müşteri sayfaları `($locale)` segmenti altında
 - `app/components/` — paylaşılan bileşenler; Folia tasarım bileşenleri `app/components/folia/`
-- `app/lib/` — context, i18n, fragments ve client özellikleri (`wishlist.ts`, `recentlyViewed.ts`, `reviews.ts`)
+- `app/lib/` — context, i18n, fragments ve client özellikleri (`wishlist.ts`, `recentlyViewed.ts`; yorumlar `judgeme.ts`)
 - `app/styles/` — Tailwind v4 + `reset.css` / `app.css` (element kuralları `@layer base` içinde)
 - `e2e/` — Playwright testleri
 

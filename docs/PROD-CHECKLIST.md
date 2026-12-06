@@ -18,7 +18,7 @@ Yayın öncesi siteyi kapatan Basic Auth kapısı (`server.ts` `passwordGate`).
 
 ### 2. Test verileri
 - Test siparişlerini iptal/arşivle.
-- Test için oluşturulan `review` metaobject entry'lerini sil.
+- Judge.me panelinde test yorumlarını sil.
 - Test müşteri hesabını sil.
 
 ### 3. `.env.bak` ve benzeri yedekler
@@ -62,8 +62,8 @@ Hydrogen kanalı > Environments > Production:
 | Key | Tip | Not |
 |---|---|---|
 | `SESSION_SECRET` | secret | yoksa worker boot etmez |
-| `PRIVATE_ADMIN_CLIENT_ID` | secret | yorum gönderimi |
-| `PRIVATE_ADMIN_CLIENT_SECRET` | secret | yorum gönderimi |
+| `JUDGEME_SHOP_DOMAIN` | public | Judge.me yorum listesi (sunucu tarafı) |
+| `JUDGEME_PRIVATE_API_TOKEN` | secret | Judge.me özel token; yalnız Oxygen Production env'inde, asla `PUBLIC_` değil |
 | `STOREFRONT_PASSWORD` | — | **olmamalı** (madde 1) |
 
 ---
@@ -97,8 +97,9 @@ Türkiye market + kargo bölgesi aktif. Eksikse tüm ürünler "Stokta Yok".
 karar ver.
 
 ### 16. Yorum akışı prod'da
-Custom app müşterinin mağazasında kurulu, secret'lar Production environment'ta.
-Test: sipariş → fulfil → `/account/orders/<id>` → yorum → admin'de `pending`.
+`JUDGEME_*` değişkenleri Production environment'ta. Test: Judge.me'li bir
+ürünün sayfasında yıldız satırı + yorum listesi görünüyor mu (örn.
+`/lechuzaturkiye/urun/lechuza-mini-deltini`); sayfa kaynağında e-posta/token yok.
 
 ### 17. E2E
 `npm run test:e2e` yeşil.

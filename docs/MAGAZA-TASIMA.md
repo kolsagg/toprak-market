@@ -6,7 +6,7 @@ Shopify tarafında beklediği her şeyi** listeler. Bir madde eksikse ilgili bö
 sessizce fallback'e düşer (hata vermez) — bu yüzden tek tek doğrula.
 
 Kaynak sabitler: `app/lib/soilMix.ts`, `app/lib/collectionOrder.ts`,
-`app/lib/{announcements,homeSections,faq,reviews}.ts`, `app/root.tsx`.
+`app/lib/{announcements,homeSections,faq,judgeme}.ts`, `app/root.tsx`.
 
 ---
 
@@ -50,7 +50,6 @@ Hepsi **Storefront access = `public_read`** olmalı. Alan `key`'leri birebir.
 | `announcement` | `message`, `position` |
 | `home_section` | `type` (hero/usp), `eyebrow`, `heading`, `body`, `cta_label`, `cta_url`, `image` (file), `position` |
 | `faq_item` | `question`, `answer`, `position` |
-| `review` | `rating`, `title`, `body`, `author_name`, `status` (pending/approved), `product` (product reference) |
 
 Entry içerikleri ve örnek metinler: `docs/icerik-metaobjectleri.md`.
 
@@ -77,7 +76,7 @@ Entry içerikleri ve örnek metinler: `docs/icerik-metaobjectleri.md`.
 ## 7. Kod tarafında kalanlar
 
 - `.env`: `shopify hydrogen link` + `shopify hydrogen env pull`, ardından elle
-  `SESSION_SECRET`, `PRIVATE_ADMIN_CLIENT_ID`, `PRIVATE_ADMIN_CLIENT_SECRET`.
+  `SESSION_SECRET`, `JUDGEME_SHOP_DOMAIN`, `JUDGEME_PRIVATE_API_TOKEN`.
 - Prod değişkenleri Hydrogen kanalı > Environments altına ayrıca girilmeli.
 - `context.ts` `useCustomAuthDomain` ve `.env.example` `SHOP_ID` notu — Hydrogen
   kanalına geçince gözden geçir.
@@ -94,9 +93,9 @@ Entry içerikleri ve örnek metinler: `docs/icerik-metaobjectleri.md`.
 3. **Metaobject `public_read` yoksa sessizce statik fallback görünür.** Site
    "çalışıyor" gibi durur ama içerik CMS'ten gelmez. Bir entry'yi değiştirip
    sitede değişti mi diye bak.
-4. **Yorumları (`review`) en sona bırak.** `product` alanı ürün GID'sine referans
-   verir; ürünler taşınınca GID'ler değişir. Ürünler yeni mağazada oluştuktan
-   sonra yorumları oluştur, referansları yeniden bağla.
+4. **Yorumlar Judge.me'de.** Yorumlar ürünün Shopify ID'sine (`external_id`)
+   bağlıdır; ürünler taşınınca ID'ler değişir. Judge.me'yi yeni mağazaya bağla,
+   ürünleri yeniden eşle ve `reviews.*` metafield'larının Storefront erişimini kontrol et.
 5. **`Litre` option adı birebir** (büyük/küçük harf dahil) — `SOIL_MIX_OPTION_NAME`.
    Farklıysa builder litre seçemiyor.
 6. **`kendin-sec-icerik` tag'i eksikse** içerik ürünleri katalog, arama, ana sayfa
@@ -119,6 +118,6 @@ Entry içerikleri ve örnek metinler: `docs/icerik-metaobjectleri.md`.
 5. Koleksiyonları oluştur/import et (handle'lar!) → publish et → görselleri yükle.
 6. Menüleri kur (`main-menu`, `footer`).
 7. Metaobject entry'lerini gir (announcement, home_section, faq_item).
-8. Yorumları (`review`) en son, ürün referanslarıyla.
+8. Judge.me'yi yeni mağazaya bağla (yorumlar + `reviews.*` metafield senkronu).
 9. `shopify hydrogen link` + `env pull`, eksik secret'ları ekle, `npm run dev` ile doğrula.
 10. Prod env değişkenleri + deploy + domain.

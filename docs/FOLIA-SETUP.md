@@ -23,11 +23,11 @@ shopify hydrogen env pull   # .env'i bağlı mağazadan çek
 ```
 Bağlandıktan sonra ürünler/fiyatlar/menüler otomatik gelir.
 
-### 2. Metaobject tanımları (Reviews + içerik) — Shopify Admin'de oluşturulmalı
+### 2. Metaobject tanımları (içerik) — Shopify Admin'de oluşturulmalı
 Storefront API metaobject'leri yalnızca **okur**; tanımları admin'de açmak gerekir.
 Açıldığında ilgili okuma katmanını (fallback'li) birlikte bağlarız. Önerilen şema:
 
-- **`review`**: `rating` (integer 1–5), `title` (single line), `body` (multi line), `author_name` (single line), `product` (product reference), `status` (single line: pending/approved), `created_at` (date), `media` (file list, opsiyonel).
+- Ürün yorumları metaobject değil, **Judge.me**'dendir (bkz. `docs/MAGAZA-KULLANIM-KILAVUZU.md` 4.4).
 - **`home_section`**: `type` (single line: hero/usp/promo/rooms/giveaway), `heading`, `body`, `media` (file), `cta_label`, `cta_url` (url), `products`/`collection` (reference), `position` (integer).
 - **`announcement`**: `messages` (list.single_line).
 - **`lookbook`**: `image` (file), `products` (list.product_reference).

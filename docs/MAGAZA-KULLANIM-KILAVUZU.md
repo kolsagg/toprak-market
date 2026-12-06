@@ -155,7 +155,7 @@ ayrı hazırla.
 
 ---
 
-## 4. İçerik kartları (Metaobjects) — ana sayfa, kayan yazı, SSS, yorumlar
+## 4. İçerik kartları (Metaobjects) — ana sayfa, kayan yazı, SSS
 
 **Settings → Custom data → Metaobjects**
 
@@ -225,23 +225,16 @@ Her soru ayrı kayıt.
 | `answer` | Cevap (uzun metin yazabilirsin) |
 | `position` | Sıra |
 
-### 4.4 `review` — ürün yorumları
+### 4.4 Ürün yorumları — Judge.me
 
-Müşteri sitede yorum yazdığında burada **yeni bir kayıt** oluşur ve **`status`
-alanı `pending` (onay bekliyor)** olarak gelir. Yorum, sen onaylayana kadar
-sitede görünmez.
+Yorumlar artık Shopify'da değil **Judge.me** panelinde yönetilir. Müşteriye
+teslimattan sonra Judge.me e-postayla değerlendirme daveti gönderir (e-posta
+metni ve zamanlaması Judge.me panelinde ayarlanır). Yorumu yayınlamak ya da
+gizlemek için Judge.me panelindeki **Reviews** listesini kullan; sitede yalnız
+yayında ve gizli olmayan yorumlar görünür.
 
-**Yorumu yayınlamak:** kaydı aç → `status` alanını **`approved`** yap → kaydet.
-**Yayınlamamak:** kaydı sil, ya da `status`'u `pending` bırak.
-
-| Alan | Anlamı |
-|---|---|
-| `rating` | Puan (1–5). Ürün sayfasındaki yıldız ortalamasını bu belirler. |
-| `title` | Yorum başlığı |
-| `body` | Yorum metni |
-| `author_name` | Yorumu yazan kişi |
-| `product` | Yorumun ait olduğu ürün |
-| `status` | `pending` = beklemede, `approved` = yayında |
+Ürün sayfasındaki yıldız ortalaması Judge.me'nin Shopify'a yazdığı `reviews.rating`
+ve `reviews.rating_count` metafield'larından gelir (Storefront erişimi açık olmalı).
 
 ### 4.5 Metaobject alan adlarını değiştirme
 
@@ -302,7 +295,8 @@ Shopify ürünü "satılamaz" sayar.
 düşürmek üstü çizili eski fiyatı göstermez.
 
 **"Yorum yazıldı ama sitede yok."**
-Normal. `review` kaydının `status` alanını `approved` yapman gerekiyor (4.4).
+Judge.me panelinde yorumun yayında ve gizli olmadığını kontrol et (4.4). Site
+yorumları kısa süre önbelleğe aldığı için birkaç dakika sürebilir.
 
 **"Kayan şeritteki / ana sayfadaki eski yazı hâlâ duruyor."**
 O yazı, ilgili metaobject kaydı olmadığında gösterilen yedek metindir. Kendi

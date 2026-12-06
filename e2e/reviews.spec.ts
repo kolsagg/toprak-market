@@ -20,7 +20,7 @@ test.describe('Judge.me reviews', () => {
     await expect(row).toBeVisible();
 
     // Liste akışla gelir; en az bir yorum görünene kadar bekle.
-    await expect(page.locator('#reviews ul > li').first()).toBeVisible({
+    await expect(page.locator('#reviews li').first()).toBeVisible({
       timeout: 15_000,
     });
 
@@ -40,7 +40,7 @@ test.describe('Judge.me reviews', () => {
 
     // KVKK: yorumcu adı "Ad S." biçiminde (soyadı yalnız baş harf) ya da tek sözcük.
     const names = await page
-      .locator('#reviews ul > li p.italic')
+      .locator('#reviews li p.italic')
       .allTextContents();
     for (const n of names) {
       expect(n.replace(/^—\s*/, '').trim()).toMatch(
@@ -53,5 +53,27 @@ test.describe('Judge.me reviews', () => {
     for (const needle of ['@judge.me', '"email"', 'ip_address', 'api_token']) {
       expect(html, `page leaks ${needle}`).not.toContain(needle);
     }
+  });
+
+  test('carousel stays short and next button scrolls the track', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name.includes('mobile'), 'desktop only');
+    await page.addInitScript(
+      "try{localStorage.setItem('folia_cookie_consent_v1', JSON.stringify({analytics:true,marketing:true}))}catch(e){}",
+    );
+    await page.goto(PRODUCT);
+    const track = page.locator('[data-testid="review-track"]');
+    await expect(track).toBeVisible({timeout: 15_000});
+    const box = await track.boundingBox();
+    expect(box?.height ?? 9999).toBeLessThan(700);
+
+    const next = page.getByRole('button', {name: 'Sonraki yorumlar'});
+    await expect(next).toBeEnabled();
+    const before = await track.evaluate((el) => el.scrollLeft);
+    await next.click();
+    await expect
+      .poll(() => track.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(before);
   });
 });

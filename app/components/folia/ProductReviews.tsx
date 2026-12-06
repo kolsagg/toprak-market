@@ -1,4 +1,4 @@
-import {Suspense} from 'react';
+import {Suspense, startTransition, useRef, useState} from 'react';
 import {Await} from 'react-router';
 import {RatingStars} from '~/components/folia/RatingStars';
 import type {PublicReview} from '~/lib/judgeme';
@@ -57,6 +57,62 @@ export function ProductRatingRow({
   );
 }
 
+const LONG_BODY = 220;
+
+function ReviewCard({
+  r,
+  s,
+}: {
+  r: PublicReview;
+  s: (typeof STYLES)[ReviewsVariant];
+}) {
+  const [open, setOpen] = useState(false);
+  const long = r.body.length > LONG_BODY;
+  return (
+    <li
+      className={`${s.card} flex shrink-0 basis-[85%] snap-start flex-col p-5 md:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]`}
+    >
+      <RatingStars rating={r.rating} className="text-[14px]" />
+      {r.title && <p className={`mt-1 ${s.title}`}>{r.title}</p>}
+      <p
+        className={`mt-1 text-[14px] leading-relaxed ${s.text} ${open ? '' : 'line-clamp-5'}`}
+      >
+        {r.body}
+      </p>
+      {long && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className={`mt-1 self-start text-[13px] underline underline-offset-4 ${s.muted}`}
+        >
+          {open ? 'Daha az göster' : 'Devamını oku'}
+        </button>
+      )}
+      {r.pictures.length > 0 && (
+        <div className="mt-3 flex gap-2">
+          {r.pictures.slice(0, 3).map((url) => (
+            <img
+              key={url}
+              src={url}
+              alt=""
+              loading="lazy"
+              width={56}
+              height={56}
+              className="h-14 w-14 object-cover"
+            />
+          ))}
+        </div>
+      )}
+      {r.authorName && (
+        <p className={`mt-auto pt-3 text-[13px] italic ${s.muted}`}>
+          — {r.authorName}
+        </p>
+      )}
+    </li>
+  );
+}
+
 export function ProductReviews({
   reviews,
   summary,
@@ -67,9 +123,51 @@ export function ProductReviews({
   variant?: ReviewsVariant;
 }) {
   const s = STYLES[variant];
+  const trackRef = useRef<HTMLUListElement | null>(null);
+  const [edge, setEdge] = useState({prev: false, next: false});
+
+  const measure = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const prev = el.scrollLeft > 4;
+    const next = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdge((e) => (e.prev === prev && e.next === next ? e : {prev, next}));
+  };
+  const scrollTrack = (dir: 1 | -1) =>
+    trackRef.current?.scrollBy({
+      left: dir * trackRef.current.clientWidth,
+      behavior: 'smooth',
+    });
+
+  // Ok düğmeleri yalnız taşma varken görünür (hiç yorum yoksa hiç çıkmaz).
+  const arrow = `h-9 w-9 items-center justify-center border text-[18px] disabled:opacity-30 ${s.card}`;
   return (
     <section id="reviews" className={`mx-auto scroll-mt-[120px] ${s.wrap}`}>
-      <h2 className={`mb-6 ${s.heading}`}>Değerlendirmeler</h2>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h2 className={s.heading}>Değerlendirmeler</h2>
+        {edge.prev || edge.next ? (
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              aria-label="Önceki yorumlar"
+              disabled={!edge.prev}
+              onClick={() => scrollTrack(-1)}
+              className={`flex ${arrow}`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              aria-label="Sonraki yorumlar"
+              disabled={!edge.next}
+              onClick={() => scrollTrack(1)}
+              className={`flex ${arrow}`}
+            >
+              ›
+            </button>
+          </div>
+        ) : null}
+      </div>
       {summary ? (
         <div className="mb-6 flex items-center gap-3">
           <RatingStars rating={summary.rating} className="text-[18px]" />
@@ -82,35 +180,17 @@ export function ProductReviews({
         <Await resolve={reviews}>
           {(list) =>
             list?.length ? (
-              <ul className="grid gap-6 md:grid-cols-2">
+              <ul
+                data-testid="review-track"
+                ref={(node) => {
+                  trackRef.current = node;
+                  if (node) startTransition(measure);
+                }}
+                onScroll={measure}
+                className="flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 {list.map((r) => (
-                  <li key={r.id} className={`${s.card} p-5`}>
-                    <RatingStars rating={r.rating} className="text-[14px]" />
-                    {r.title && <p className={`mt-1 ${s.title}`}>{r.title}</p>}
-                    <p className={`mt-1 text-[14px] leading-relaxed ${s.text}`}>
-                      {r.body}
-                    </p>
-                    {r.pictures.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {r.pictures.map((url) => (
-                          <img
-                            key={url}
-                            src={url}
-                            alt=""
-                            loading="lazy"
-                            width={72}
-                            height={72}
-                            className="h-[72px] w-[72px] object-cover"
-                          />
-                        ))}
-                      </div>
-                    )}
-                    {r.authorName && (
-                      <p className={`mt-2 text-[13px] italic ${s.muted}`}>
-                        — {r.authorName}
-                      </p>
-                    )}
-                  </li>
+                  <ReviewCard key={r.id} r={r} s={s} />
                 ))}
               </ul>
             ) : (

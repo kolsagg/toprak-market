@@ -68,10 +68,7 @@ export function ProductReviews({
 }) {
   const s = STYLES[variant];
   return (
-    <section
-      id="reviews"
-      className={`mx-auto scroll-mt-[120px] ${s.wrap}`}
-    >
+    <section id="reviews" className={`mx-auto scroll-mt-[120px] ${s.wrap}`}>
       <h2 className={`mb-6 ${s.heading}`}>Değerlendirmeler</h2>
       {summary ? (
         <div className="mb-6 flex items-center gap-3">
@@ -160,15 +157,20 @@ export function ProductJsonLd({
     ...(product.image ? {image: [product.image]} : {}),
     description: product.description,
     brand: {'@type': 'Brand', name: product.vendor},
-    offers: {
-      '@type': 'Offer',
-      url,
-      price: product.price,
-      priceCurrency: product.currencyCode,
-      availability: product.availableForSale
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-    },
+    // Fiyat yoksa ya da sıfırsa geçersiz Offer yayınlanmaz.
+    ...(Number(product.price) > 0
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url,
+            price: product.price,
+            priceCurrency: product.currencyCode,
+            availability: product.availableForSale
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+          },
+        }
+      : {}),
     ...(summary && summary.count > 0
       ? {
           aggregateRating: {
@@ -184,7 +186,10 @@ export function ProductJsonLd({
       type="application/ld+json"
       // `<` kaçışlanır: açıklama içindeki "</script>" bloğu kapatamasın.
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(json).replace(/</g, '\u003c'),
+        __html: JSON.stringify(json)
+          .replace(/</g, '\\u003c')
+          .replace(/\u2028/g, '\\u2028')
+          .replace(/\u2029/g, '\\u2029'),
       }}
     />
   );

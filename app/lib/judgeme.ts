@@ -38,13 +38,26 @@ type JudgemeReview = {
   pictures?: JudgemePicture[];
 };
 
+/**
+ * KVKK: "Ayşe Kaya" -> "Ayşe K.", "Mehmet Ali Yılmaz" -> "Mehmet Ali Y.",
+ * tek sözcük olduğu gibi kalır, boş -> "".
+ */
+export function shortAuthorName(name?: string | null): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return parts[0] ?? '';
+  const initial = Array.from(parts[parts.length - 1])[0].toLocaleUpperCase(
+    'tr-TR',
+  );
+  return `${parts.slice(0, -1).join(' ')} ${initial}.`;
+}
+
 export function toPublicReview(r: JudgemeReview): PublicReview {
   return {
     id: r.id,
     rating: Math.max(0, Math.min(5, Number(r.rating) || 0)),
     title: r.title ?? '',
     body: r.body ?? '',
-    authorName: r.reviewer?.name ?? '',
+    authorName: shortAuthorName(r.reviewer?.name),
     createdAt: r.created_at ?? '',
     pictures: (r.pictures ?? [])
       .filter((p) => !p.hidden)
@@ -53,8 +66,9 @@ export function toPublicReview(r: JudgemeReview): PublicReview {
   };
 }
 
-async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url);
+async function getJson(url: string): Promise<unknown | null> {
+  const res = await fetch(url, {signal: AbortSignal.timeout(2500)});
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Judge.me ${res.status}`);
   return res.json();
 }
@@ -89,15 +103,17 @@ export async function getJudgemeReviews(
       },
       async () => {
         const auth = `shop_domain=${encodeURIComponent(shop)}&api_token=${encodeURIComponent(token)}`;
+        // Judge.me'de olmayan ürün 404 döner: yorum yok say (önbelleğe girer).
         const mapped = (await getJson(
           `${API}/products/-1?${auth}&external_id=${encodeURIComponent(externalId)}`,
-        )) as {product?: {id?: number}};
-        const judgemeId = mapped.product?.id;
+        )) as {product?: {id?: number}} | null;
+        const judgemeId = mapped?.product?.id;
         if (!judgemeId) return [];
+        // shortcut: yalnız ilk 100 yorum çekilir, ürün başına 100+ yorum olunca sayfalama ekle
         const list = (await getJson(
           `${API}/reviews?${auth}&per_page=100&product_id=${judgemeId}`,
-        )) as {reviews?: JudgemeReview[]};
-        return (list.reviews ?? [])
+        )) as {reviews?: JudgemeReview[]} | null;
+        return (list?.reviews ?? [])
           .filter((r) => r.published && !r.hidden)
           .map(toPublicReview);
       },

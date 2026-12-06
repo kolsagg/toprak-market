@@ -28,9 +28,25 @@ test.describe('Judge.me reviews', () => {
       .locator('script[type="application/ld+json"]')
       .allTextContents();
     const product = ld
-      .map((t) => JSON.parse(t) as {'@type'?: string; aggregateRating?: {reviewCount?: number}})
+      .map(
+        (t) =>
+          JSON.parse(t) as {
+            '@type'?: string;
+            aggregateRating?: {reviewCount?: number};
+          },
+      )
       .find((j) => j['@type'] === 'Product');
     expect(product?.aggregateRating?.reviewCount ?? 0).toBeGreaterThan(0);
+
+    // KVKK: yorumcu adı "Ad S." biçiminde (soyadı yalnız baş harf) ya da tek sözcük.
+    const names = await page
+      .locator('#reviews ul > li p.italic')
+      .allTextContents();
+    for (const n of names) {
+      expect(n.replace(/^—\s*/, '').trim()).toMatch(
+        /^[^\s]+( [^\s]+)* [A-ZÇĞİÖŞÜ]\.$|^[^\s]+$/,
+      );
+    }
 
     // Yorumcu e-postası, ip ve token sayfaya hiçbir biçimde sızmamalı.
     const html = await page.content();
